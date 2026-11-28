@@ -316,6 +316,72 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .seg{flex-wrap:wrap}
 .rp-checkline{list-style:none;margin:8px 0 0;padding:10px 12px;background:var(--inset);border:1px solid var(--line);border-radius:10px;display:grid;gap:4px;font-size:13px;line-height:1.45}.rp-checkline li span{display:inline-block;width:18px;font-weight:800}.rp-checkline li.ok span{color:var(--ok)}.rp-checkline li.bad span{color:var(--bad)}.rp-checkline li.warn span{color:var(--warn)}.rp-checkline b{margin-right:3px}
 .ln-why{margin:8px 0 0;padding:10px 12px 10px 28px;background:var(--inset);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.5;display:grid;gap:6px}
+
+/* Shared spatial layout with Reparto de cargas */
+#lab-reto .rp-calc .panel,#lab-reto .rp-board .phase-col{min-width:0}
+#lab-reto .rp-board{display:grid;grid-template-columns:minmax(170px,.68fr) minmax(0,2.4fr);gap:12px;align-items:start;margin-top:12px}
+#lab-reto .rp-bank{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--inset)}
+#lab-reto .rp-bank .tray{padding:7px;gap:6px;border:0;background:transparent;max-height:570px;overflow:auto;margin-top:8px}
+#lab-reto .rp-bank .chip{width:100%;padding:8px 9px;border-radius:8px}
+#lab-reto .rp-board .phases{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lab-reto .rp-board .phase-col{padding:9px;gap:8px;border-radius:12px}
+#lab-reto .rp-board .slot{padding:6px;min-height:62px;border-radius:9px}
+#lab-reto .rp-board .slot .sh{flex-wrap:wrap;gap:3px;letter-spacing:0;font-size:10px}
+#lab-reto .rp-board .slot .chip{padding:7px 8px;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+#lab-reto .rp-board .ptot{flex-wrap:wrap;gap:3px;font-size:12px}
+#lab-reto .rp-board h4{font-size:15px;flex-wrap:wrap}
+#lab-reto .rp-scheme{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--inset);padding:10px 12px}
+#lab-reto .rp-scheme summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+#lab-reto .rp-scheme .scheme{margin-top:10px}
+#lab-reto .rp-stagefooter{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#lab-reto .rp-help{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+#lab-reto .rp-count{font:700 12px var(--mono);color:var(--accent)}
+@media(max-width:1050px){#lab-reto .rp-board{grid-template-columns:1fr}#lab-reto .rp-bank .tray{max-height:none;display:flex;flex-wrap:wrap}#lab-reto .rp-bank .chip{width:auto;max-width:100%}}
+@media(max-width:730px){#lab-reto .rp-calc{grid-template-columns:1fr}#lab-reto .rp-board .phases{grid-template-columns:1fr}#lab-reto .rp-table{max-height:390px}#lab-reto .rp-worknav button{padding:10px}}
+#lab-reto .rp-board{display:flex;flex-direction:column;gap:12px}
+#lab-reto .rp-board>div{width:100%;box-sizing:border-box}
+#lab-reto .rp-bank .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(137px,1fr));gap:7px;max-height:205px;overflow:auto;padding:2px}
+#lab-reto .rp-bank .chip,#lab-reto .rp-board .slot .chip{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:7px;width:100%;max-width:none;min-height:48px}
+#lab-reto .rp-chiptext{min-width:0;display:block;overflow-wrap:anywhere;line-height:1.2}
+#lab-reto .rp-chiptext small{display:block;margin-top:3px;font-size:11px}
+#lab-reto .rp-miniature{width:36px;height:36px;display:block;flex:none;pointer-events:none}
+#lab-reto .rp-scheme{padding:0;margin:0;overflow:auto;background:#08141c;border-radius:14px}
+#lab-reto .rp-scheme .scheme{margin:0;border:0;border-radius:0;min-width:620px}
+#lab-reto .scheme .sk.hot .rp-hit{fill:#36e2e81b;stroke:#36e2e8;stroke-dasharray:4 3}
+#lab-reto .scheme .sk:focus-visible .rp-hit{stroke:#36e2e8}
+#lab-reto .rp-board .phase-col{padding:12px}
+@media(max-width:730px){#lab-reto .rp-bank .tray{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));max-height:225px}}
+#lab-reto .rp-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+#lab-reto .rp-stat{background:var(--inset);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-width:0}
+#lab-reto .rp-stat span{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+#lab-reto .rp-stat b{display:block;font:800 clamp(16px,2.2vw,24px) var(--mono);color:var(--accent);margin-top:5px}
+#lab-reto .rp-stat small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+#lab-reto .rp-board{display:grid;grid-template-columns:minmax(155px,.75fr) minmax(0,2.6fr);align-items:start;gap:12px}
+#lab-reto .rp-bank .tray{grid-template-columns:1fr;max-height:300px}
+#lab-reto .rp-board .rp-scheme{max-width:820px;justify-self:center}
+#lab-reto .rp-scheme .scheme{min-width:540px}
+#lab-reto .rp-board #rtPhases{grid-column:1/-1}
+@media(max-width:850px){#lab-reto .rp-board{grid-template-columns:1fr}#lab-reto .rp-bank .tray{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));max-height:180px}#lab-reto .rp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lab-reto .rp-board .slot .rp-socketstatus{font-size:11px;color:var(--muted)}
+#lab-reto .rp-board .slot.over .rp-socketstatus{color:var(--bad)}
+#lab-reto .rp-scheme .scheme{min-width:540px}
+#lab-reto .rp-board #rtPhases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lab-reto .rp-board #rtPhases .phase-col{padding:8px;gap:6px;border-radius:10px}
+#lab-reto .rp-ph-h{display:flex;align-items:center;gap:6px;font-size:14px;flex-wrap:wrap}#lab-reto .rp-ph-h .dot{width:12px;height:12px;border-radius:50%;border:1px solid #ffffff55}
+#lab-reto .rp-ph-cn{font-size:11px;color:var(--dim)}#lab-reto .rp-ph-i{margin-left:auto;font:700 13px var(--mono);color:var(--accent)}#lab-reto .rp-ph-i.bad,#lab-reto .rp-ph-s.bad{color:var(--bad)}
+#lab-reto .rp-ph-s{font-size:11px;color:var(--muted)}
+#lab-reto .rp-sks{display:flex;gap:5px;align-items:stretch}
+#lab-reto .rp-board .rp-sks .slot{flex:1 1 0;min-width:0;min-height:54px;padding:5px;gap:4px}
+#lab-reto .rp-board .rp-sks .slot .chip{display:block;min-height:0;width:100%;padding:5px 6px;font-size:11px;line-height:1.25}
+#lab-reto .rp-board .rp-sks .slot .chip .rp-miniature{display:none}#lab-reto .rp-board .rp-sks .slot .chip small{font-size:10px;margin-top:2px}
+#lab-reto .rp-free{font-size:10px;color:var(--dim)}
+@media(max-width:730px){#lab-reto .rp-board #rtPhases{grid-template-columns:1fr}}
+#lab-reto .rp-board{display:flex!important;flex-direction:column;gap:10px}
+#lab-reto .rp-board>.rp-bank{padding:10px 12px}
+#lab-reto .rp-board .rp-bank .tray{display:flex!important;flex-wrap:wrap;gap:6px;max-height:none;margin-top:6px;padding:0}
+#lab-reto .rp-board .rp-bank .tray .chip{width:auto;max-width:250px;min-height:44px}
+#lab-reto .rp-board .rp-scheme{max-width:none;width:100%;justify-self:stretch}
+#lab-reto .rp-board .rp-scheme .scheme{width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -1143,8 +1209,9 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <div class="row" style="margin-top:12px"><button class="btn primary" id="rtC1">Comprobar</button><button class="btn alt" id="rtV1">Ver la resolución</button></div><div id="rtM1"></div></div>
 <div class="panel rtstep" id="rtForecast"><h3>Paso 2 · Previsión de cargas</h3><p class="rt-intro">Calcula la corriente total de los equipos y el objetivo de reparto equilibrado por fase, antes de conectarlos al cuadro.</p><div class="rt-transfer" id="rtDep2" aria-live="polite"></div><div class="grid2"><div class="rt-calcbox"><h4>Corrientes de los equipos</h4><table class="data rt-source" id="rtSource2"></table></div><div class="rt-calcbox"><div class="mini"><label for="rtTotal">Corriente total (A)<input id="rtTotal" inputmode="decimal" autocomplete="off"></label><label for="rtPer">Objetivo por fase (A)<input id="rtPer" inputmode="decimal" autocomplete="off"></label></div><div class="row"><button class="btn primary" id="rtCF">Comprobar</button><button class="btn alt" id="rtVF">Ver la resolución</button></div><div id="rtMF" aria-live="polite"></div></div></div></div>
 <div class="panel rtstep" id="rtS2"><h3>Paso 3 · Reparto en el cuadro del escenario</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Asigna los equipos a los seis Schukos del cuadro. Máximo <b>16 A por base</b>; las tres fases deben quedar equilibradas.</p>
-<div class="rt-transfer" id="rtDep3" aria-live="polite"></div><div class="rt-scheme-wrap"><svg class="scheme" id="rtScheme" viewBox="0 0 960 350" role="img" aria-label="Esquema del distribuidor trifásico con seis Schukos y sus intensidades"></svg></div><div class="grid2"><table class="eq" id="rtT2"></table><div id="rtBoard"></div></div>
-<div class="row" style="margin-top:12px"><button class="btn primary" id="rtC2">Comprobar</button><button class="btn alt" id="rtV2">Ver una solución</button></div><div id="rtM2"></div></div>
+<div class="rp-summary" id="rtDep3" aria-live="polite"></div><p class="rp-help">Arrastra cada equipo a un Schuko, o selecciónalo y después pulsa el Schuko. Pulsa dos veces un equipo conectado para devolverlo.</p>
+<div class="rp-board"><div class="rp-bank"><div class="row" style="justify-content:space-between"><h4 style="margin:0;font-size:14px">Equipos disponibles</h4><span class="rp-count" id="rtCount" aria-live="polite"></span></div><div class="tray" id="rtTray" aria-label="Equipos sin conectar"></div></div><div class="rp-scheme"><svg class="scheme" id="rtScheme" viewBox="0 0 960 350" role="group" aria-label="Cuadro interactivo: selecciona un Schuko para conectar un equipo"></svg></div><div class="phases" id="rtPhases"></div></div>
+<div class="rp-stagefooter"><div class="row"><button class="btn primary" id="rtC2">Comprobar reparto</button><button class="btn alt" id="rtV2">Ver una solución</button></div><button class="btn ghost" id="rtEmpty">Vaciar</button></div><div id="rtM2"></div></div>
 <div class="panel rtstep" id="rtS3"><h3>Paso 4 · Línea general, protección y manguera</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Dimensiona la línea general trifásica (3F + N + PE, 230/400 V). Datos del ejercicio: <b>Fs = 0,8</b> y <b>cos φ = 0,8</b>. Elige la protección y la sección mínima que cumple por intensidad.</p><div class="rt-transfer" id="rtDep4" aria-live="polite"></div>
 <div class="grid2"><div><div class="rt-calcbox"><h4>Potencias de los equipos · datos de partida</h4><table class="data rt-source" id="rtSource4"></table></div><div class="mini" id="rtI3" style="margin-top:12px"></div>
 <div class="mini" style="margin-top:12px"><label for="rtCal">Protección (A)<select id="rtCal" style="height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 15px var(--mono)"></select></label><label for="rtCab">Manguera (mm²)<select id="rtCab" style="height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 15px var(--mono)"></select></label></div></div>
@@ -2433,11 +2500,11 @@ function rtLock(){RT_STAGES.forEach((id,i)=>{$(id).hidden=i+1!==rt.view});
  const totalOK=rt.done[1],lineOK=rt.done[3];
  $('rtDep2').innerHTML=fact('Intensidades verificadas',rt.verified.size+' / '+rt.loads.length,rt.verified.size===rt.loads.length);
  $('rtSource2').innerHTML='<tr><th>Equipo</th><th>Intensidad</th></tr>'+rt.loads.map((l,i)=>'<tr><td>'+l.name+'</td><td class="num" style="color:'+(rtKnown(i)?'var(--ok)':'var(--dim)')+'">'+val(l.I,rtKnown(i),'A')+'</td></tr>').join('');
- $('rtDep3').innerHTML=item('Corriente total',rt.T*3,totalOK,'A')+item('Objetivo por fase',rt.T,totalOK,'A')+fact('Schukos','6 × 16 A');
+ $('rtDep3').innerHTML=[['Suma prevista',val(rt.T*3,totalOK,'A'),totalOK?'Verificada':'Paso 2 · pendiente'],['Objetivo previsto por fase',val(rt.T,totalOK,'A'),totalOK?'Verificado':'Paso 2 · pendiente'],['Ideal por Schuko',val(rt.T/2,totalOK,'A'),'Referencia · máximo 16 A'],['Bases disponibles','6 × 16 A','Dos Schukos por fase']].map(([label,value,note])=>'<div class="rp-stat"><span>'+label+'</span><b>'+value+'</b><small>'+note+'</small></div>').join('');
  $('rtDep4').innerHTML=item('Corriente total',rt.T*3,totalOK,'A')+item('Objetivo por fase',rt.T,totalOK,'A')+fact('Reparto',rt.done[2]?'Correcto':'Pendiente',rt.done[2]);
  $('rtSource4').innerHTML='<tr><th>Equipo</th><th>Potencia</th></tr>'+rt.loads.map(l=>'<tr><td>'+l.name+'</td><td class="num">'+fW(l.P)+' W</td></tr>').join('');
  $('rtDep5').innerHTML=item('P instalada',rt.Pi,lineOK,'W')+item('P de cálculo',rt.Pc,lineOK,'W')+item('I línea',rt.I,lineOK,'A')+item('Protección',rt.cal,lineOK,'A')+item('Sección inicial',CAB[rt.ci][0],lineOK,'mm²')+fact('Longitud',rt.l+' m')+fact('Conductividad σ','48 m/(Ω·mm²)')+fact('Tensión','400 V');
- rt.loads.forEach((l,i)=>{$('rtKnown'+i).textContent=rtKnown(i)?fmt(l.I)+' A':'? A'});rtBoard();
+ rtBoard();
  if(!rt.done.every(Boolean))$('rtEnd').style.display='none';
 }
 function rtInvalidate(k){for(let i=k-1;i<5;i++){rt.done[i]=false;$(RT_MSG[i]).innerHTML=''}if(k<=5)$('rtScene').innerHTML=sceneSVG(rt.l,4,null,'Sección por determinar',true).replaceAll('cde','rte');}
@@ -2462,7 +2529,7 @@ function rtScheme(){const targetKnown=rt.done[1];const tg=targetKnown?rt.T:null;
   g+=(pi===1?`<path d="M${xs[0]} 172H${xs[k-1]}" stroke="#6b7782" stroke-width="7"/>`:'')+`<path d="M${xs[0]} 172H${xs[k-1]}" stroke="${PC[pi]}" stroke-width="5"/>`;
   sl.forEach((s,j)=>{n++;const x=xs[j];const I=s.items.reduce((a,id)=>a+rt.loads[id].I,0),W=s.items.reduce((a,id)=>a+rt.loads[id].P,0);const kn=s.items.every(rtKnown);const over=kn&&I>16+1e-9;const has=s.items.length>0;
    const names=s.items.map(id=>rt.loads[id].name).join(', ')||'vacío';
-   g+=`<g class="rt-sk" role="img" aria-label="Schuko S${n} de ${PHN[pi][0]}: ${names}"><title>S${n}: ${names}</title><rect class="rt-hit" x="${x-43}" y="186" width="86" height="120" rx="9" fill="transparent" stroke="transparent"/>`;
+   g+=`<g class="sk" data-s="${pi*2+j}" role="button" tabindex="0" aria-label="Schuko S${n} de ${PHN[pi][0]}: ${names}"><title>S${n}: ${names}</title><rect class="rp-hit" x="${x-43}" y="186" width="86" height="120" rx="9" fill="transparent" stroke="transparent"/>`;
    g+=`<path d="M${x} 172V196" stroke="${PC[pi]}" stroke-width="4"/>${pi===1?`<path d="M${x} 172V196" stroke="#5c6670" stroke-width="1.2"/>`:''}`;
    g+=`<rect x="${x-32}" y="191" width="64" height="65" rx="8" fill="#070e14"/><rect x="${x-31}" y="189" width="62" height="64" rx="7" fill="url(#rtPlate)" stroke="${over?'#ff7a7a':has?'#36e2e8':'#647985'}" stroke-width="1.8"/><path d="M${x-26} 195H${x+24}" stroke="#a8b6bd" stroke-opacity=".35"/><circle cx="${x}" cy="221" r="25" fill="#111b22" stroke="#8a979f" stroke-width="1.3"/><circle cx="${x}" cy="221" r="22.5" fill="url(#rtSocket)" stroke="#10171d" stroke-width="1.8"/><circle cx="${x-9.5}" cy="221" r="4.3" fill="#050a0d" stroke="#73818b" stroke-width="1"/><circle cx="${x+9.5}" cy="221" r="4.3" fill="#050a0d" stroke="#73818b" stroke-width="1"/><rect x="${x-4}" y="198" width="8" height="7" rx="1.8" fill="url(#rtContact)" stroke="#64717a"/><rect x="${x-4}" y="237" width="8" height="7" rx="1.8" fill="url(#rtContact)" stroke="#64717a"/><g fill="#89949b"><circle cx="${x-25}" cy="195" r="1.7"/><circle cx="${x+25}" cy="247" r="1.7"/></g>`;
    g+=`<text x="${x}" y="184" text-anchor="middle" fill="#a9c6cc" font-size="11" font-weight="800">S${n}</text>`;
@@ -2471,19 +2538,36 @@ function rtScheme(){const targetKnown=rt.done[1];const tg=targetKnown?rt.T:null;
    g+=`<text x="${x}" y="301" text-anchor="middle" fill="#7d8aa6" font-size="11">${s.items.length?s.items.length+(s.items.length>1?' equipos':' equipo'):''}</text></g>`});
   const ids=sl.flatMap(s=>s.items),I=ids.reduce((a,i)=>a+rt.loads[i].I,0),W=ids.reduce((a,i)=>a+rt.loads[i].P,0),pk=ids.every(rtKnown);const st=pk&&targetKnown&&Math.abs(I-tg)<1e-6&&I>0?'ok':'';const col=st==='over'?'#ff7a7a':st==='ok'?'#36e2e8':'#ff9f43';
   g+=`<rect x="${cx-95}" y="312" width="190" height="32" rx="8" fill="#0b1a24" stroke="${W?col:'#3c4960'}" stroke-width="2"/><text x="${cx}" y="333" text-anchor="middle" fill="${W?col:'#7d8aa6'}" font-size="14" font-weight="800" font-family="JetBrains Mono,monospace">${PHN[pi][0]} · ${(pk?fmt(I):'?')+' A / '+(targetKnown?fmt(tg)+' A':'? A')}</text>`});
- $('rtScheme').innerHTML=g;
+ $('rtScheme').innerHTML=g; $('rtScheme').querySelectorAll('.sk').forEach(el=>rtBindSocket(el,+el.dataset.s));
 }
-function rtBoard(){const sk=[0,0,0,0,0,0],known=[true,true,true,true,true,true];rt.loads.forEach((l,i)=>{if(rt.asg[i]>=0){sk[rt.asg[i]]+=l.I;if(!rtKnown(i))known[rt.asg[i]]=false}});
- const target=rt.done[1]?fmt(rt.T)+' A':'? A';
- $('rtBoard').innerHTML='<div class="rt-phasegrid">'+PHN.map(([n,col],p)=>'<div class="rt-phase" style="--phase:'+col+'"><div class="rt-phasehead"><span>'+n+'</span><span>'+(known[p*2]&&known[p*2+1]?fmt(sk[p*2]+sk[p*2+1])+' A':'? A')+' / '+target+'</span></div><div class="rt-sockets">'+[0,1].map(j=>{const z=p*2+j,v=sk[z],ok=known[z];return '<div class="rt-socket '+(ok&&v>16?'over':'')+'"><span>S'+(z+1)+' · 16 A máx.</span><strong>'+(ok?fmt(v)+' A':'? A')+'</strong><i style="width:'+(ok?Math.min(100,v/16*100):0)+'%"></i></div>'}).join('')+'</div></div>').join('')+'</div><p class="rt-intro">Objetivo: '+target+' por fase.</p>';rtScheme();return sk}
+function rtChip(i){const l=rt.loads[i];return '<button type="button" class="chip" draggable="true" data-c="'+i+'" aria-pressed="'+(rt.sel===i)+'">'+rpMini(l)+'<span class="rp-chiptext">'+l.name+'<small>'+fW(l.P)+' W · '+(rtKnown(i)?'<span class="ia">'+fmt(l.I)+' A ✓</span>':'? A')+'</small></span></button>'}
+function rtPlace(i,z){if(!Number.isInteger(i)||i<0||i>=rt.loads.length||!Number.isInteger(z)||z< -1||z>5)return;const changed=rt.asg[i]!==z;rt.asg[i]=z;rt.sel=null;if(changed)rtInvalidate(3);rtLock()}
+function rtBindSocket(el,z){
+ const put=()=>{if(rt.sel!==null)rtPlace(rt.sel,z)};
+ el.onclick=put;el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();put()}};
+ el.ondragover=e=>{e.preventDefault();el.classList.add('hot')};el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('hot')};
+ el.ondrop=e=>{e.preventDefault();el.classList.remove('hot');const raw=e.dataTransfer.getData('text/plain');if(/^rt:[0-9]+$/.test(raw))rtPlace(+raw.slice(3),z)};
+}
+function rtBoard(){const sk=[0,0,0,0,0,0],ids=Array.from({length:6},()=>[]);rt.loads.forEach((l,i)=>{if(rt.asg[i]>=0){sk[rt.asg[i]]+=l.I;ids[rt.asg[i]].push(i)}});
+ const known=ids.map(arr=>arr.every(rtKnown)),targetOK=rt.done[1],target=rt.T,limit=32;
+ const available=rt.loads.map((l,i)=>i).filter(i=>rt.asg[i]<0);
+ $('rtCount').textContent=available.length+' / '+rt.loads.length;
+ $('rtTray').innerHTML=available.map(rtChip).join('')||'<span style="color:var(--dim);font-size:14px">Todos los equipos están conectados.</span>';
+ $('rtPhases').innerHTML=PHN.map(([n,c,cn],p)=>{const I=sk[p*2]+sk[p*2+1],pk=known[p*2]&&known[p*2+1],over=pk&&I>limit+1e-9;
+ const st=!pk?'Calcula las intensidades pendientes del paso 1':over?'Alguna carga supera la capacidad conjunta de las dos bases':!targetOK?'Completa la previsión (paso 2)':Math.abs(I-target)<1e-6?'Objetivo '+fmt(target)+' A ✓':I>target?'Objetivo '+fmt(target)+' A · sobran '+fmt(I-target)+' A':'Objetivo '+fmt(target)+' A · faltan '+fmt(target-I)+' A';
+ return '<div class="phase-col"><div class="rp-ph-h"><span class="dot" style="background:'+c+'"></span><b>'+n+'</b><span class="rp-ph-cn">'+cn+'</span><span class="rp-ph-i'+(over?' bad':'')+'">'+(pk?fmt(I):'?')+' / '+limit+' A</span></div><div class="bar" aria-hidden="true"><i style="width:'+(pk?Math.min(100,I/limit*100):0)+'%;'+(over?'background:var(--bad)':'')+'"></i>'+(targetOK?'<span class="tg" style="left:'+Math.min(100,target/limit*100)+'%" title="Objetivo"></span>':'')+'</div><div class="rp-ph-s'+(over?' bad':'')+'">'+st+'</div><div class="rp-sks">'+[0,1].map(j=>{const z=p*2+j,ov=known[z]&&sk[z]>16+1e-9;return '<div class="slot'+(ov?' over':'')+'" data-s="'+z+'" role="button" tabindex="0" aria-label="Schuko S'+(z+1)+' de '+n+'"><div class="sh"><span>S'+(z+1)+'</span><b>'+(known[z]?fmt(sk[z]):'?')+'/16 A</b></div>'+(ids[z].map(rtChip).join('')||'<span class="rp-free">Libre</span>')+'</div>'}).join('')+'</div></div>'}).join('');
+ document.querySelectorAll('#lab-reto .rp-board .chip').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();const i=+ch.dataset.c;if(rt.sel===i){if(rt.asg[i]>=0){rtPlace(i,-1);return}rt.sel=null}else rt.sel=i;rtBoard()};ch.ondragstart=e=>{rt.sel=+ch.dataset.c;e.dataTransfer.setData('text/plain','rt:'+ch.dataset.c)}});
+ document.querySelectorAll('#lab-reto .rp-board .slot').forEach(el=>rtBindSocket(el,+el.dataset.s));
+ $('rtTray').ondragover=e=>e.preventDefault();$('rtTray').ondrop=e=>{e.preventDefault();const raw=e.dataTransfer.getData('text/plain');if(/^rt:[0-9]+$/.test(raw))rtPlace(+raw.slice(3),-1)};
+ $('rtEmpty').onclick=()=>{const changed=rt.asg.some(z=>z>=0);rt.asg=rt.loads.map(()=>-1);rt.sel=null;if(changed)rtInvalidate(3);rtLock()};
+ rtScheme();return sk}
 function rtDraw(){
  rt.verified=new Set();
  $('rtTitle').textContent=rt.ev;
  $('rtSt').innerHTML=`Para este evento hay ${rt.loads.length} equipos de sonido. Tienes que repartirlos en el cuadro del escenario y calcular la línea trifásica que lo alimenta desde ${rt.where}, a <b>${rt.l} m</b> del escenario. La caída de tensión no puede pasar del 3 %.`;
  $('rtFacts').innerHTML=`<div class="fact"><span>Equipos</span><b>${rt.loads.length}</b></div><div class="fact"><span>Cuadro de escenario</span><b>6 Schukos · 16 A</b></div><div class="fact"><span>Línea general</span><b>Trifásica 400 V</b></div><div class="fact"><span>Distancia</span><b>${rt.l} m</b></div>`;
  $('rtT1').innerHTML='<tr><th>EQUIPO</th><th>POTENCIA</th><th>I (A)</th></tr>'+rt.loads.map((l,i)=>`<tr><td>${l.name}</td><td class="num">${fW(l.P)} W</td><td><input id="rtI${i}" inputmode="decimal" autocomplete="off" aria-label="Corriente de ${l.name}"></td></tr>`).join('');
- $('rtT2').innerHTML='<tr><th>EQUIPO</th><th>I</th><th>SCHUKO</th></tr>'+rt.loads.map((l,i)=>`<tr><td>${l.name}</td><td class="num" id="rtKnown${i}">? A</td><td><select id="rtA${i}" aria-label="Schuko para ${l.name}" style="height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 14px var(--mono)"><option value="-1">—</option>${[0,1,2,3,4,5].map(s=>`<option value="${s}">S${s+1} · ${PHN[Math.floor(s/2)][0]}</option>`).join('')}</select></td></tr>`).join('');
- rt.loads.forEach((l,i)=>{$('rtA'+i).onchange=e=>{rt.asg[i]=+e.target.value;rtInvalidate(3);rtLock()};$('rtI'+i).oninput=()=>{rtInvalidate(1);rtValidateCurrent(i,false);rtLock()};$('rtI'+i).onblur=()=>{rtValidateCurrent(i,true);rtLock()}});
+ rt.sel=null;rt.loads.forEach((l,i)=>{$('rtI'+i).oninput=()=>{rtInvalidate(1);rtValidateCurrent(i,false);rtLock()};$('rtI'+i).onblur=()=>{rtValidateCurrent(i,true);rtLock()}});
  $('rtI3').innerHTML=[['Pinst','W'],['Pc','W'],['I línea','A']].map(([k,u],j)=>`<label for="rt3_${j}">${k} (${u})<input id="rt3_${j}" inputmode="decimal" autocomplete="off"></label>`).join('');
  $('rtCal').innerHTML='<option value="">—</option>'+CAL.map(c=>`<option>${c}</option>`).join('');$('rtCab').innerHTML='<option value="">—</option>'+CAB.map(([s])=>`<option value="${s}">${pfTxt(s)}</option>`).join('');
  $('rtCalL').textContent=CAL.join(' · ');$('rtCabT').innerHTML='<tr><td><b>Sección</b></td><td class="num"><b>I admisible</b></td></tr>'+CAB.map(([sq,a])=>`<tr><td>${pfTxt(sq)} mm²</td><td class="num">${a} A</td></tr>`).join('');
@@ -2499,7 +2583,7 @@ $('rtC2').onclick=()=>{if(!rtRequire(3))return;const sk=rtBoard();const miss=rt.
  const over=sk.map((v,s)=>v>16+1e-9?'S'+(s+1):null).filter(Boolean);const ph=[0,1,2].map(p=>sk[p*2]+sk[p*2+1]);const eq=ph.every(v=>Math.abs(v-rt.T)<1e-6);
  if(!over.length&&eq)rtPass(3,'rtM2',`¡Reparto correcto! ${fmt(rt.T)} A en cada fase y ningún Schuko pasa de 16 A.`);
  else $('rtM2').innerHTML=`<p class="msg bad">${over.length?`${over.join(', ')} pasa${over.length>1?'n':''} de 16 A. `:''}${eq?'':`Las fases llevan ${ph.map(v=>fmt(v)+' A').join(', ')}: tienen que ser iguales (${fmt(rt.T)} A cada una).`}</p>`};
-$('rtV2').onclick=()=>{if(!rtRequire(3))return;rtInvalidate(3);rt.loads.forEach((l,i)=>{rt.asg[i]=l.sol;$('rtA'+i).value=l.sol});rtLock();$('rtM2').innerHTML=`<div class="formula">Total = ${fmt(rt.T*3)} A → ${fmt(rt.T*3)} / 3 = ${fmt(rt.T)} A por fase.\nSe empieza por los equipos que más consumen y se completa cada fase con los pequeños, sin pasar de 16 A en ningún Schuko.\nHe colocado una solución en la tabla; puede haber otras igual de válidas. Pulsa «Comprobar».</div>`};
+$('rtV2').onclick=()=>{if(!rtRequire(3))return;rtInvalidate(3);rt.loads.forEach((l,i)=>{rt.asg[i]=l.sol});rtLock();$('rtM2').innerHTML=`<div class="formula">Total = ${fmt(rt.T*3)} A → ${fmt(rt.T*3)} / 3 = ${fmt(rt.T)} A por fase.\nSe empieza por los equipos que más consumen y se completa cada fase con los pequeños, sin pasar de 16 A en ningún Schuko.\nHe colocado una solución en la tabla; puede haber otras igual de válidas. Pulsa «Comprobar».</div>`};
 $('rtC3').onclick=()=>{if(!rtRequire(4))return;const v=[rt.Pi,rt.Pc,rt.I];let ok=0;v.forEach((x,j)=>{const g=near(parse($('rt3_'+j).value),x);$('rt3_'+j).className=g?'ok':'bad';if(g)ok++});
  const c=+$('rtCal').value,s=+$('rtCab').value;const cOk=c===rt.cal,sOk=s===CAB[rt.ci][0];
  if(ok===3&&cOk&&sOk)rtPass(4,'rtM3',`¡Correcto! ${fmt(rt.I)} A &lt; ${rt.cal} A &lt; ${CAB[rt.ci][1]} A (manguera de ${pfTxt(CAB[rt.ci][0])} mm²). Falta comprobar la caída de tensión.`);
