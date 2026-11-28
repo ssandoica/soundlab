@@ -774,7 +774,26 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-caida .cd-controls .seg{width:100%;margin-inline:auto}
 #lab-caida .cd-controls .sl{width:100%;min-width:0}
 #lab-caida .cd-controls select{min-width:0;max-width:100%}
-@media(min-width:901px){#lab-caida .cd-layout{grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(0,1fr)}#lab-caida .cd-controls{justify-content:center}#lab-caida .cd-controls h4{margin-bottom:8px}}
+@media(min-width:901px){
+#lab-caida .cd-layout{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lab-caida .cd-controls{display:flex;justify-content:center;align-items:center}
+#lab-caida .cd-controls h4{width:100%;margin:0 0 8px;text-align:center}
+#lab-caida .cd-controls .seg,#lab-caida .cd-controls .sl,#lab-caida .cd-controls .cd-note{width:100%;max-width:250px;min-width:0;margin-inline:auto}
+#lab-caida .cd-controls .cd-note{text-align:center}
+}
+#lab-caida .cd-ex-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+#lab-caida .cd-ex-grid>.panel:nth-child(2){padding:16px}
+#lab-caida .trytab{min-width:0;border-spacing:0 5px}
+#lab-caida .trytab td,#lab-caida .trytab th{padding:0 3px}
+#lab-caida .trytab td.sec{font-size:13px}
+#lab-caida .trytab th{font-size:10px;letter-spacing:0;white-space:nowrap}
+#lab-caida .trytab input{min-width:0;width:100%;max-width:82px;height:34px;padding:0 5px;font-size:13px}
+#lab-caida .trytab .yn{gap:3px}
+#lab-caida .trytab .yn button{min-width:34px;min-height:34px;font-size:12px;padding:0 5px;border-radius:8px}
+#lab-caida .cd-ex-grid>.panel:first-child .scene2{margin:12px 0}
+@media(max-width:900px){#lab-caida .cd-ex-grid{grid-template-columns:1fr}}
+@media(max-width:400px){#lab-caida .trytab{min-width:315px}}
+
 
 
 </style>
