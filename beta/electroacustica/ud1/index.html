@@ -733,7 +733,17 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-caida .cd-guided .gp-feedback{margin:6px 0}
 #lab-caida .cd-visual .gauge{height:7px;margin-top:3px}
 @media(max-width:800px){#lab-caida .cd-layout{grid-template-columns:1fr}}
-#lab-caida .cd-visual .scene2{max-height:220px}
+#lab-caida .cd-visual .scene2{max-height:none;aspect-ratio:800/174}
+#lab-caida .cd-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+#lab-caida .cd-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;align-items:start}
+#lab-caida .cd-controls .seg{grid-column:1/-1;max-width:330px}
+#lab-caida .cd-controls .cd-note{grid-column:1/-1}
+@media(max-width:820px){#lab-caida .cd-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){#lab-caida .cd-controls{grid-template-columns:1fr}}
+#lab-caida .cd-controls .sl input{height:20px}
+#lab-caida .cd-controls .sl{gap:2px}
+#lab-caida .cd-bank{padding:20px}
+@media(max-width:820px){#lab-caida .cd-layout{grid-template-columns:1fr}}
 #lab-caida .cd-controls select{font:600 12px var(--ui)}
 #lab-caida .cd-controls .sl{margin:6px 0}
 #lab-caida .cd-visual .gauge{display:none}
@@ -748,14 +758,14 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 </div></details>
 <div class="labhead"><span class="kicker">SIMULACIÓN</span><h3 style="margin:4px 0">Comprende y experimenta</h3><p>Observa la tensión al principio y al final de la línea. Cambia una variable cada vez.</p></div>
 <details class="panel guided-practice cd-guided"><summary><span>Práctica guiada · 5 retos</span><span class="gp-score" id="cdGuideScore">0 / 5</span></summary><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></details>
-<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de simulación · Cuadro a FOH</h3><button class="btn ghost" id="xReset">Reiniciar</button></div>
+<div class="panel cd-bank"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de simulación · Cuadro a FOH</h3><button class="btn ghost" id="xReset">Reiniciar</button></div>
 <div class="cd-layout" style="margin-top:12px">
 <div class="cd-controls"><div class="seg" role="group" aria-label="Tipo de línea"><button id="xMono" aria-pressed="true">Mono · 230 V</button><button id="xTri" aria-pressed="false">Tri · 400 V</button></div>
 <div class="sl"><label for="xL">Longitud <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
 <div class="sl"><label for="xS">Sección <b id="xSv"></b></label><input id="xS" type="range" min="0" max="5" step="1" value="3"></div>
 <div class="sl"><label for="xSigma">Conductividad σ <b id="xSigmaV"></b></label><select id="xSigma" style="width:100%;padding:7px;border-radius:8px;background:var(--inset);color:var(--text);border:1px solid var(--line2)"><option value="56">56 · cobre, referencia 20 °C</option><option value="48" selected>48 · cobre, valor de cálculo</option><option value="44">44 · cobre, valor de cálculo</option><option value="35">35 · aluminio, referencia 20 °C</option><option value="30">30 · aluminio, valor de cálculo</option></select></div><div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
 <p class="cd-note">Más longitud o potencia aumenta la caída; más sección o conductividad la reduce. Valores de σ orientativos, no una tabla de intensidades admisibles.</p></div>
-<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 800 220" role="img" aria-label="Cuadro, manguera, FOH, perfil de tensión y presupuesto de caída"></svg>
+<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 800 174" role="img" aria-label="Cuadro de alimentación, manguera y FOH con tensiones de origen y llegada"></svg>
 <div class="cd-metrics" aria-live="polite"><div class="cd-metric"><span>Tensión origen</span><b id="xOrigin"></b></div><div class="cd-metric"><span>Llegada estimada</span><b id="xEnd"></b></div><div class="cd-metric"><span>Caída (V)</span><b id="xV"></b></div><div class="cd-metric"><span>Caída (%)</span><b id="xPct"></b></div></div>
 <div class="gauge" aria-hidden="true"><i id="xBar"></i><span class="lim" style="left:50%"></span></div><div style="display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--dim)"><span>0 %</span><span>3 % objetivo</span><span>6 % o más</span></div>
 <p class="cd-status" id="xStatus" aria-live="polite"></p><p class="formula" id="xF" style="margin:0"></p></div></div></div>
@@ -1705,7 +1715,7 @@ function sceneSVG(l,S,ok,label,tri=false,e=null){
  const metal='url(#'+id+'metal)',caseBody='url(#'+id+'case)',rubber='url(#'+id+'rubber)';
  let g='<defs><linearGradient id="'+id+'metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b3bec5"/><stop offset=".18" stop-color="#677781"/><stop offset=".52" stop-color="#35444e"/><stop offset=".83" stop-color="#5a6b75"/><stop offset="1" stop-color="#9eacb4"/></linearGradient><linearGradient id="'+id+'case" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#374650"/><stop offset=".4" stop-color="#212d35"/><stop offset="1" stop-color="#0e171d"/></linearGradient><linearGradient id="'+id+'rubber" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f5c64"/><stop offset=".35" stop-color="#222b32"/><stop offset="1" stop-color="#080e13"/></linearGradient><pattern id="'+id+'grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#afc0c9" opacity=".14"/></pattern></defs>';
  g+=rect(0,0,800,H,12,'#0b1720','#223843')+'<path d="M18 127H782" stroke="#283e49"/><ellipse cx="93" cy="125" rx="72" ry="7" fill="#03090e" opacity=".7"/><ellipse cx="704" cy="125" rx="77" ry="7" fill="#03090e" opacity=".7"/>';
- const wire='M153 110 C212 110 221 116 262 116 H285 C305 116 312 123 327 123 C347 123 352 111 341 105 C330 99 301 101 301 113 C301 124 336 128 365 116 C391 106 427 110 459 110 H630',w=6+Math.sqrt(S)*1.1;
+ const wire='M153 110 C212 110 221 116 262 116 H285 C305 116 312 123 327 123 C347 123 352 111 341 105 C330 99 301 101 301 113 C301 124 336 128 365 116 C391 106 427 110 459 110 H630',w=8+Math.sqrt(S)*1.35;
  g+='<path d="'+wire+'" fill="none" stroke="#03080b" stroke-width="'+(w+4)+'" stroke-linecap="round"/><path d="'+wire+'" fill="none" stroke="#34414a" stroke-width="'+w+'" stroke-linecap="round"/><path d="'+wire+'" fill="none" stroke="#73818a" stroke-width="1.3" opacity=".6" stroke-linecap="round"/>';
  // flight case: recessed panel, extrusion rails, corner hardware
  g+='<path d="M28 43L46 31H153L166 44V113L153 125H28Z" fill="'+caseBody+'" stroke="#8b9aa3"/><path d="M28 43L46 31H153L166 44H28Z" fill="#495963" stroke="#81939e"/><path d="M153 44L166 44V113L153 125Z" fill="#111e26" stroke="#687b87"/>';
@@ -1721,7 +1731,7 @@ function sceneSVG(l,S,ok,label,tri=false,e=null){
  g+='<path d="M630 75L646 29H763L780 75Z" fill="#263640" stroke="#9baab3" stroke-width="1.3"/><path d="M630 75H780L775 82H635Z" fill="#101c23" stroke="#788b96"/><path d="M650 34H759L770 70H639Z" fill="#17232b" stroke="#40545f"/>';
  g+=rect(677,36,46,16,2,'#071a23','#69818e');for(let i=0;i<8;i++){const bh=3+(i%4)*2;g+='<rect x="'+(681+i*5)+'" y="'+(48-bh)+'" width="3" height="'+bh+'" fill="'+(i===6?'#e4b15d':'#39c9b4')+'"/>'}
  for(let i=0;i<8;i++){const x=648+i*14.5;g+='<path d="M'+x+' 57V69" stroke="#83939c" stroke-width="1"/>'+rect(x-3,58+i%3*3,6,3,1,'#d7e0e2','#586b76')+'<circle cx="'+x+'" cy="54" r="1.8" fill="'+(i%3===0?'#36b9c9':'#899aa3')+'"/>'}
- g+=tx(91,16,'CUADRO DE DISTRIBUCIÓN','#c9dbe5',11,800)+tx(704,16,'CONTROL FOH','#c9dbe5',11,800);
+ g+=tx(91,16,'CUADRO DE ALIMENTACIÓN','#c9dbe5',11,800)+tx(704,16,'CONTROL FOH','#c9dbe5',11,800);
  // length dimension and cutaway, explicitly schematic not to scale
  g+='<path d="M178 41V49M611 41V49M178 45H611" stroke="#6e8795" stroke-width="1.1"/><path d="M178 45l7 -3v6ZM611 45l-7 -3v6Z" fill="#6e8795"/>'+rect(320,35,150,20,5,'#0b1720','#334b59')+tx(395,49,fmt(l,0)+' m de línea','#dce9ed',13,800);
  const cx=487,cy=79,cs=tri?['#8f5436','#151b21','#969fa6','#327fc3','#4c9f49']:['#8f5436','#327fc3','#4c9f49'],rr=tri?6.6:8;
@@ -1733,28 +1743,15 @@ function sceneSVG(l,S,ok,label,tri=false,e=null){
  else g+=tx(397,140,label||'',col,12,800);
  return g}
 function cdLiveSVG(s,e){
- const V=s.tri?400:230,p=pct(s.tri,e),ok=p<=3,ink=ok?'#36e2e8':'#ff8585',x0=112,x1=688,dx=x1-x0,y0=94,y1=165,scale=Math.max(6,Math.ceil(p/3)*3),dy=y1-y0,yy=v=>y0+v/scale*dy;
- const t=(x,y,v,color='#cadde7',size=12,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
- let g='<defs><linearGradient id="cdvBg" x2="0" y2="1"><stop stop-color="#132631"/><stop offset="1" stop-color="#08131c"/></linearGradient><linearGradient id="cdvArea" x2="0" y2="1"><stop stop-color="'+ink+'" stop-opacity=".32"/><stop offset="1" stop-color="'+ink+'" stop-opacity=".015"/></linearGradient><linearGradient id="cdvMetal" x2="0" y2="1"><stop stop-color="#9aaab2"/><stop offset=".25" stop-color="#526670"/><stop offset="1" stop-color="#22313a"/></linearGradient></defs><rect width="800" height="220" rx="12" fill="url(#cdvBg)"/>';
- g+=t(20,19,'PERFIL DE TENSIÓN A LO LARGO DE LA LÍNEA','#8faab9',10,800,'start')+t(780,19,'MODELO RESISTIVO · '+(s.tri?'3F EQUILIBRADA':'MONOFÁSICA'),'#8faab9',10,700,'end');
- // Compact industrial endpoint illustrations
- for(const x of [20,710])g+='<rect x="'+x+'" y="35" width="70" height="46" rx="5" fill="#050c12" stroke="#748892"/><rect x="'+(x+3)+'" y="38" width="64" height="40" rx="3" fill="url(#cdvMetal)"/><rect x="'+(x+7)+'" y="42" width="56" height="32" rx="2" fill="#17242c"/>';
- for(let i=0;i<(s.tri?4:2);i++){const x=29+i*(s.tri?13:25);g+='<rect x="'+x+'" y="47" width="'+(s.tri?11:21)+'" height="22" rx="1" fill="#c2cbd0"/><rect x="'+(x+2)+'" y="52" width="'+(s.tri?7:17)+'" height="8" rx="1" fill="#344650"/>'}
- g+='<path d="M715 49L721 40H769L775 49L770 69H720Z" fill="#263741" stroke="#738794"/><rect x="735" y="44" width="20" height="8" rx="1" fill="#246d78"/>';
- for(let i=0;i<7;i++){const x=723+i*7;g+='<path d="M'+x+' 54v11" stroke="#718691"/><rect x="'+(x-2)+'" y="'+(56+i%3*3)+'" width="4" height="3" rx="1" fill="#d0dce1"/>'}
- g+=t(55,91,'CUADRO','#9bb1bd',9,800)+t(745,91,'FOH','#9bb1bd',9,800);
- // cable with sheath, coloured longitudinal conductor marks and resistance information
- g+='<path d="M90 59H710" stroke="#02070a" stroke-width="14" stroke-linecap="round"/><path d="M90 59H710" stroke="#344750" stroke-width="10" stroke-linecap="round"/><path d="M90 56H710" stroke="#7b919b" stroke-width="1.5" opacity=".8"/>';
- const palette=s.tri?['#a56b43','#191e23','#a4aeb5','#387fca','#54a45b']:['#a56b43','#387fca','#54a45b'];
- palette.forEach((v,i)=>{g+='<path d="M350 '+(51+i*3)+'H450" stroke="'+v+'" stroke-width="2.5"/>';if(i===palette.length-1)g+='<path d="M350 '+(51+i*3)+'H450" stroke="#eddb43" stroke-dasharray="5 5" stroke-width="1.5"/>'});
- g+=t(400,42,s.l+' m · '+pfTxt(s.S)+' mm² · σ '+s.sigma,'#d7e8ee',12,800)+t(400,77,'R de un conductor: '+fmt(s.l/(s.sigma*s.S),3)+' Ω','#9bb1bd',10,600);
- // explicit scale and sampled voltage along the cable
- g+='<rect x="'+x0+'" y="'+y0+'" width="'+dx+'" height="'+(yy(3)-y0)+'" fill="#36e2e8" opacity=".045"/>';
- [0,3,scale].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{const y=yy(v);g+='<path d="M'+x0+' '+y+'H'+x1+'" stroke="'+(v===3?'#e4ad75':'#34505f')+'" stroke-dasharray="'+(v===3?'6 4':'3 5')+'"/>'+t(x0-8,y+3,v+' %',v===3?'#e4ad75':'#91aab8',10,600,'end')});
- g+='<path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'L'+x1+' '+y0+'Z" fill="url(#cdvArea)"/><path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'" stroke="'+ink+'" stroke-width="3" fill="none"/>';
- for(let i=0;i<=4;i++){const f=i/4,x=x0+dx*f,y=yy(p*f),volts=V-e*f;g+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===0||i===4?4.5:3)+'" fill="'+(i===0?'#dae7ed':ink)+'" stroke="#0a1820" stroke-width="1.4"/><path d="M'+x+' '+(y+5)+'V174" stroke="#49606d" stroke-dasharray="2 4"/>'+t(x,187,fmt(s.l*f,1)+' m','#91aab8',10)+t(x,202,volts>0?fmt(volts,1)+' V':'—',i===4?ink:'#dce8ed',13,800)}
- g+=t(780,yy(3)+3,'límite 3 %','#e4ad75',10,600,'end');
- return g}
+ const V=s.tri?400:230,pc=pct(s.tri,e),ok=pc<=3,col=ok?'#36e2e8':'#ff8585';
+ const scene=sceneSVG(s.l,s.S,ok,'',s.tri).replaceAll('cde','cdlive');
+ const text=(x,y,v,color='#c9dbe5',size=12,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
+ let g='<rect width="800" height="174" rx="12" fill="#0b1720"/>'+scene;
+ g+=text(91,145,V+' V','#dce9ed',14,800)+text(704,145,e<V?fmt(V-e)+' V':'—',col,14,800);
+ g+=text(91,159,'Tensión de origen','#8fa6b4',10)+text(704,159,'Tensión en FOH','#8fa6b4',10);
+ g+=text(397,145,'R por conductor: '+fmt(s.l/(s.sigma*s.S),3)+' Ω','#a4bac6',11)+text(397,159,'Caída: '+fmt(pc)+' % · '+(ok?'Dentro del 3 %':'Supera el 3 %'),col,11,700);
+ return g
+}
 let xs={tri:false},cdGuide=null;
 function xState(){return {tri:xs.tri,l:+$('xL').value,S:SECS[+$('xS').value],P:+$('xP').value,sigma:+$('xSigma').value}}
 function xSet(s){xs.tri=s.tri;$('xMono').setAttribute('aria-pressed',String(!s.tri));$('xTri').setAttribute('aria-pressed',String(s.tri));$('xL').value=s.l;$('xS').value=SECS.indexOf(s.S);$('xP').value=s.P;$('xSigma').value=s.sigma??48;xDraw()}
