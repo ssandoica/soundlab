@@ -279,6 +279,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .tasks li .now{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;background:var(--electro);color:#06262b;font:800 10px var(--mono);vertical-align:2px}
 .seg{flex-wrap:wrap}
 .rp-checkline{list-style:none;margin:8px 0 0;padding:10px 12px;background:var(--inset);border:1px solid var(--line);border-radius:10px;display:grid;gap:4px;font-size:13px;line-height:1.45}.rp-checkline li span{display:inline-block;width:18px;font-weight:800}.rp-checkline li.ok span{color:var(--ok)}.rp-checkline li.bad span{color:var(--bad)}.rp-checkline li.warn span{color:var(--warn)}.rp-checkline b{margin-right:3px}
+.ln-why{margin:8px 0 0;padding:10px 12px 10px 28px;background:var(--inset);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.5;display:grid;gap:6px}
 </style>
 </head>
 <body>
@@ -382,7 +383,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <summary><span class="pnum">03</span><span class="ptitle"><strong>Calcular la instalación de un evento</strong><span>Reparto de cargas, protección, cable y caída de tensión</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="cards">
 <button class="card" data-lab="reparto"><span class="tag">CÁLCULO · 9 NIVELES · INFINITOS EJERCICIOS</span><strong>Reparto de cargas</strong><small>Calcula la corriente de cada equipo y repártelos entre las tres fases y sus Schukos, sin pasar de 16 A, siguiendo el esquema del cuadro.</small><span class="go">Practicar →</span></button>
-<button class="card" data-lab="linea"><span class="tag">CÁLCULO · 8 NIVELES · INFINITOS EJERCICIOS</span><strong>De la potencia al cable</strong><small>Potencia de cálculo, intensidad de la línea, calibre de la protección y manguera: I carga &lt; I protección &lt; I cable.</small><span class="go">Practicar →</span></button>
+<button class="card" data-lab="linea"><span class="tag">CÁLCULO · 8 NIVELES · INFINITOS EJERCICIOS</span><strong>Cálculo de líneas</strong><small>Potencia de cálculo, intensidad de la línea, calibre de la protección y manguera: I carga &lt; I protección &lt; I cable.</small><span class="go">Practicar →</span></button>
 <button class="card" data-lab="caida"><span class="tag">CÁLCULO · EXPLORA + 5 NIVELES</span><strong>Caída de tensión</strong><small>La FOH está lejos del cuadro: prueba secciones hasta que la caída no pase del 3 %. Con un modo para explorar cómo influyen la longitud, la sección y la potencia.</small><span class="go">Practicar →</span></button>
 <button class="card" data-lab="reto"><span class="tag">RETO FINAL · 4 PASOS · INFINITOS EVENTOS</span><strong>Monta el evento</strong><small>Un caso completo: corriente de cada equipo, reparto en el cuadro, línea general con protección y manguera, y caída de tensión.</small><span class="go">Practicar →</span></button>
 </div>
@@ -645,14 +646,14 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 
 <!-- ================= LÍNEA ================= -->
 <section class="lab" id="lab-linea" aria-labelledby="lt">
-<div class="labhead"><span class="kicker">PARTE 03 · CÁLCULO</span><h2 id="lt">De la potencia al cable</h2><p>Calcula la línea que alimenta los equipos: potencia de cálculo, intensidad, protección y manguera. Cada paso usa el resultado del anterior.</p></div>
+<div class="labhead"><span class="kicker">PARTE 03 · CÁLCULO</span><h2 id="lt">Cálculo de líneas</h2><p>Calcula la línea que alimenta los equipos: potencia de cálculo, intensidad, protección y manguera. Cada paso usa el resultado del anterior.</p></div>
 <div class="panel"><div class="levels" id="llevels" role="list"></div></div>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Cómo se calcula una línea</summary>
 <div class="in">
-<div class="box2"><h4>Paso 1 · Potencia de cálculo</h4><p style="margin:0 0 6px">No todos los equipos funcionan a la vez a tope. La potencia instalada (la suma de todos) se multiplica por el factor de simultaneidad:</p><p class="f" style="margin:0 0 6px">Pc = P instalada × Fs</p><p style="margin:0">En sonido se toma <b>Fs = 0,8</b>.</p></div>
-<div class="box2"><h4>Paso 2 · Intensidad de la línea</h4><p style="margin:0 0 4px">Monofásica (fase + neutro, 230 V):</p><p class="f" style="margin:0 0 8px">I = Pc / (230 · cos φ)</p><p style="margin:0 0 4px">Trifásica (3 fases + neutro, 400 V entre fases), corriente por cada fase:</p><p class="f" style="margin:0 0 6px">I = Pc / (√3 · 400 · cos φ)</p><p style="margin:0">Si la ficha técnica da el cos φ, se usa ese; si no, <b>cos φ = 0,8</b>.</p></div>
-<div class="box2"><h4>Potencia activa (W) y aparente (VA)</h4><p style="margin:0 0 6px"><b>Activa (W):</b> la que el equipo convierte en trabajo útil (sonido, luz, calor). <b>Aparente (VA):</b> la total que pide a la red (V × I): la útil más la que solo va y viene por el cable. Siempre VA ≥ W, y la corriente del cable sale de los VA.</p><p style="margin:0 0 4px">Con el cos φ en el denominador se pasa de W a VA dentro de la fórmula. Si el dato <b>ya viene en VA</b>, no se pone el cos φ:</p><p class="f" style="margin:0">I = VA / 230 · trifásica: I = VA / (√3 · 400)</p></div>
-<div class="box2"><h4>cos φ no es el factor de simultaneidad</h4><p style="margin:0">Los dos valen 0,8 a menudo, pero no son lo mismo. El factor de simultaneidad dice cuánta potencia se usa a la vez (paso 1). El cos φ es el factor de potencia: con transformadores, motores o fuentes de alimentación, la red tiene que entregar más corriente de la que corresponde a los vatios (paso 2).</p></div>
+<div class="box2"><h4>Paso 1 · Potencia de cálculo</h4><p style="margin:0 0 6px">No todos los equipos funcionan a la vez a tope. La potencia instalada (Pinst, la suma de todos) se multiplica por el factor de simultaneidad (Fs):</p><p class="f" style="margin:0 0 6px">Pc = Pinst · Fs</p><p style="margin:0">En sonido se toma <b>Fs = 0,8</b>.</p></div>
+<div class="box2"><h4>Paso 2 · Intensidad de la línea</h4><p style="margin:0 0 4px">Monofásica (V = 230 V):</p><p class="f" style="margin:0 0 8px">I = Pc / (V · cos φ)</p><p style="margin:0 0 4px">Trifásica (V = 400 V), corriente por cada fase:</p><p class="f" style="margin:0 0 6px">I = Pc / (√3 · V · cos φ)</p><p style="margin:0">Si la ficha técnica da el cos φ, se usa ese; si no, <b>cos φ = 0,8</b>.</p></div>
+<div class="box2"><h4>Si los datos vienen en VA</h4><p style="margin:0 0 6px">En la fórmula de la intensidad se quita el cos φ:</p><p class="f" style="margin:0">Monofásica: I = Pc / V · Trifásica: I = Pc / (√3 · V)</p></div>
+<div class="box2"><h4>cos φ no es el factor de simultaneidad</h4><p style="margin:0">Los dos valen 0,8 a menudo, pero no son lo mismo. El Fs se usa en la potencia de cálculo (paso 1) y el cos φ, en la fórmula de la intensidad (paso 2).</p></div>
 <div class="box2"><h4>Paso 3 · Protección y manguera</h4><p class="f" style="margin:0 0 6px">I carga &lt; I protección &lt; I cable</p><p style="margin:0">La protección es el primer calibre normalizado <b>mayor</b> que la intensidad de la línea. La manguera es la de menor sección cuya intensidad admisible es <b>mayor</b> que la de la protección: así, si hay una sobrecarga, salta la protección antes de que se caliente el cable.</p></div>
 </div></details>
 <div class="grid2">
@@ -1081,7 +1082,7 @@ const parse=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.');if(s==='')
 const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<=Math.max(0.011,Math.abs(b)*0.01);
 
 /* ---------- navegación ---------- */
-const labs={circuitos:'Circuitos serie, paralelo y mixtos',polimetro:'Polímetro virtual',reparto:'Reparto de cargas',linea:'De la potencia al cable',caida:'Caída de tensión',cuadro:'Cuadro eléctrico interactivo',colores:'Colores y orden de conexión',tierra:'Toma de tierra',ipik:'Descodificador IP / IK',ohm:'Ley de Ohm y potencia',reto:'Monta el evento',pasivos:'Resistencia, bobina y condensador',filtros:'Filtros de primer orden y crossovers',orden:'Filtros de orden superior',lpad:'Resistencia en serie, L-pad y Zobel'};
+const labs={circuitos:'Circuitos serie, paralelo y mixtos',polimetro:'Polímetro virtual',reparto:'Reparto de cargas',linea:'Cálculo de líneas',caida:'Caída de tensión',cuadro:'Cuadro eléctrico interactivo',colores:'Colores y orden de conexión',tierra:'Toma de tierra',ipik:'Descodificador IP / IK',ohm:'Ley de Ohm y potencia',reto:'Monta el evento',pasivos:'Resistencia, bobina y condensador',filtros:'Filtros de primer orden y crossovers',orden:'Filtros de orden superior',lpad:'Resistencia en serie, L-pad y Zobel'};
 function route(){const k=location.hash.slice(1);if(slGuard(k))return;const on=labs[k];const ev=k==='electro';const ud=k==='ud1';const cv=k==='ces';const c3=k==='ces3';const u2=k==='ud2';const home=!on&&!ev&&!ud&&!cv&&!c3&&!u2;$('ud2Index').classList.toggle('on',u2);$('cesView').classList.toggle('on',cv);$('cesIndex').classList.toggle('on',c3);
  $('home').classList.toggle('on',home);$('electroView').classList.toggle('on',ev);$('udHero').style.display=(on||ud)?'block':'none';$('crumbs').style.display=home?'none':'flex';
  $('index').style.display=ud?'flex':'none';
@@ -1098,7 +1099,7 @@ document.querySelectorAll('.card[data-lab]').forEach(b=>b.onclick=()=>{location.
 /* ---------- acceso de los alumnos ----------
    En la web publicada solo se abren los laboratorios de SL_OPEN; el resto aparece «En preparación».
    En la vista previa (/beta/) y en local se ve todo. Para abrir un laboratorio, añade su clave aquí. */
-const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto'];
+const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto','linea'];
 const SL_ALL=location.protocol==='file:'||/\/beta\//.test(location.pathname);
 const slOk=k=>SL_ALL||SL_OPEN.includes(k);
 function slGate(){if(SL_ALL)return;
@@ -1566,7 +1567,7 @@ $('rNew').onclick=()=>{rpGen(rp.lvl);rpDraw(true)};
 rpGen(0);
 
 /* =================================================================
-   DE LA POTENCIA AL CABLE
+   CÁLCULO DE LÍNEAS
    ================================================================= */
 const fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const CAL=[10,16,20,25,32,40,50,63];
@@ -1601,7 +1602,7 @@ function lnDraw(full=true){const L=LL[ln.lvl];
  $('lCab').innerHTML='<tr><td><b>Sección</b></td><td class="num"><b>I admisible</b></td></tr>'+CAB.map(([sq,a])=>`<tr><td>${pfTxt(sq)} mm²</td><td class="num">${a} A</td></tr>`).join('');
  if(full){$('lSteps').innerHTML=`
  <div class="lstep" id="ls1"><span class="lnum">1</span><div><h4>Potencia instalada</h4><p class="q">Suma la potencia de todos los equipos.</p><label class="mini"><span class="sr-only">Potencia instalada en W</span><input id="lPi" inputmode="decimal" placeholder="${ln.va?'VA':'W'}" aria-label="Potencia instalada en vatios"></label></div></div>
- <div class="lstep" id="ls2"><span class="lnum">2</span><div><h4>Potencia de cálculo</h4><p class="q">Pc = P instalada × factor de simultaneidad.</p><div class="mini"><input id="lPc" inputmode="decimal" placeholder="${ln.va?'VA':'W'}" aria-label="Potencia de cálculo en vatios"></div></div></div>
+ <div class="lstep" id="ls2"><span class="lnum">2</span><div><h4>Potencia de cálculo</h4><p class="q">Pc = Pinst · Fs (Fs = 0,8 en sonido).</p><div class="mini"><input id="lPc" inputmode="decimal" placeholder="${ln.va?'VA':'W'}" aria-label="Potencia de cálculo en vatios"></div></div></div>
  <div class="lstep" id="ls3"><span class="lnum">3</span><div><h4>Intensidad de la línea</h4><p class="q">${ln.tri?'Trifásica: corriente por cada fase.':'Monofásica: toda la corriente por la fase.'} ${ln.va?'Los datos ya están en VA: piensa si hace falta el cos φ.':'Elige bien la fórmula y el cos φ.'}</p><div class="mini"><input id="lI" inputmode="decimal" placeholder="A" aria-label="Intensidad de la línea en amperios"></div></div></div>
  <div class="lstep" id="ls4"><span class="lnum">4</span><div><h4>Calibre de la protección</h4><p class="q">El primer calibre normalizado mayor que la intensidad.</p><div class="opts" id="lOptCal">${CAL.map(c=>`<button class="opt" data-v="${c}" aria-pressed="false">${c} A</button>`).join('')}</div></div></div>
  <div class="lstep" id="ls5"><span class="lnum">5</span><div><h4>Manguera</h4><p class="q">La menor sección cuya intensidad admisible sea mayor que la de la protección.</p><div class="opts" id="lOptCab">${CAB.map(([sq,a])=>`<button class="opt" data-v="${sq}" aria-pressed="false">${pfTxt(sq)} mm²</button>`).join('')}</div></div></div>`;
@@ -1617,14 +1618,20 @@ $('lCheck').onclick=()=>{const r={};const set=(id,ok)=>{$(id).classList.remove('
  if(ln.ans.cal!=null&&!r.cal)$('lOptCal').querySelector(`[data-v="${ln.ans.cal}"]`).classList.add('badc');if(ln.ans.cab!=null&&!r.cab)$('lOptCab').querySelector(`[data-v="${ln.ans.cab}"]`).classList.add('badc');
  lnChain(r);const n=Object.values(r).filter(Boolean).length;
  if(n===5){ln.done.add(ln.lvl);$('lMsg').innerHTML=`<p class="msg ok">¡Línea bien calculada! ${fmt(ln.I)} A &lt; ${ln.cal} A &lt; ${CAB.find(c=>c[0]===ln.cab)[1]} A (${pfTxt(ln.cab)} mm²).</p><div class="row" style="margin-top:8px"><button class="btn" id="lAgain">Otro ejercicio de este nivel</button>${ln.lvl<LL.length-1?'<button class="btn primary" id="lNext">Siguiente nivel →</button>':''}</div>`;$('lAgain').onclick=()=>{lnGen(ln.lvl);lnDraw()};if($('lNext'))$('lNext').onclick=()=>{lnGen(ln.lvl+1);lnDraw()};$('llevels').querySelectorAll('.lvl')[ln.lvl].classList.add('done');return}
- const tips=[];if(!r.Pi)tips.push('Paso 1: suma todas las potencias de la tabla.');else if(!r.Pc)tips.push('Paso 2: multiplica la potencia instalada por el factor de simultaneidad de sonido (0,8).');else if(!r.I)tips.push(ln.va?'Paso 3: los datos ya son potencia aparente (VA): no se pone el cos φ. '+(ln.tri?'I = Pc / (√3 · 400).':'I = Pc / 230.'):ln.tri?'Paso 3: en trifásica se divide entre √3 · 400 · cos φ.':'Paso 3: en monofásica se divide entre 230 · cos φ.'+(ln.ficha?' Usa el cos φ de la ficha.':' Sin ficha, cos φ = 0,8.'));
- else if(!r.cal)tips.push(ln.ans.cal!=null&&ln.ans.cal<ln.I?'Paso 4: ese calibre es menor que la intensidad: saltaría siempre.':'Paso 4: elige el primer calibre mayor que la intensidad, no uno más grande.');
- else if(!r.cab){const a=ln.ans.cab!=null?CAB.find(c=>c[0]===ln.ans.cab)[1]:0;tips.push(a&&a<=ln.cal?'Paso 5: esa manguera admite menos corriente que la protección: el cable se calentaría antes de que salte.':'Paso 5: busca la menor sección que admita más que la protección.')}
- $('lMsg').innerHTML=`<p class="msg ${n?'info':'bad'}">${n} de 5 pasos correctos. ${tips[0]||''}</p>`};
+ const tips=[],u=ln.va?'VA':'W',eq=(x,y)=>isFinite(x)&&isFinite(y)&&Math.abs(x-y)<=Math.max(0.05,Math.abs(y)*0.01);
+ if(!r.Pi)tips.push('<b>Paso 1 · Potencia instalada:</b> '+(isFinite(Pi)?'no coincide con la suma. ':'')+'Pinst es la suma de las potencias de todos los equipos de la tabla.');
+ if(!r.Pc){const base=r.Pi?ln.Pi:Pi;tips.push('<b>Paso 2 · Potencia de cálculo:</b> '+(eq(Pc,base)?'has puesto la potencia instalada tal cual. Falta multiplicar por el factor de simultaneidad (0,8): no todos los equipos funcionan a tope a la vez.':eq(Pc,base/0.8)?'has dividido entre 0,8. Hay que multiplicar: Pc = Pinst · Fs = Pinst × 0,8, que sale menor.':'Pc = Pinst · Fs = Pinst × 0,8.'))}
+ if(!r.I){const P=ln.Pc,cand=[[P/230,'monofásica sin cos φ'],[P/(230*ln.pf),'monofásica con cos φ'],[P/(Math.sqrt(3)*400),'trifásica sin cos φ'],[P/(Math.sqrt(3)*400*ln.pf),'trifásica con cos φ'],[P/(400*ln.pf),'400 sin √3'],[P/400,'400 sin √3'],[P/(3*230*ln.pf),'3 · 230'],[P/(3*230),'3 · 230']];const hit=cand.find(c=>eq(I,c[0]));let why='';
+  if(hit){const k=hit[1];if(k.startsWith('400'))why='te falta el √3: en trifásica es I = Pc / (√3 · V · cos φ), con V = 400 V.';else if(k.startsWith('3 ·'))why='en trifásica no se multiplica 3 · 230: se usa √3 · V, con V = 400 V.';else if(ln.tri&&k.startsWith('mono'))why='es una línea trifásica: I = Pc / (√3 · V'+(ln.va?'':' · cos φ')+'), con V = 400 V.';else if(!ln.tri&&k.startsWith('tri'))why='es una línea monofásica: I = Pc / '+(ln.va?'V':'(V · cos φ)')+', con V = 230 V.';else if(ln.va&&k.includes('con cos'))why='los datos ya están en VA (potencia aparente): no se divide por el cos φ, porque ya está incluido.';else if(!ln.va&&k.includes('sin cos'))why='te falta el cos φ en el denominador: los datos están en W y la corriente sale de los VA.'+(ln.ficha?' Usa el de la ficha.':' Sin ficha, cos φ = 0,8.')}
+  else if(!r.Pc&&isFinite(Pc)){const den=ln.va?(ln.tri?Math.sqrt(3)*400:230):(ln.tri?Math.sqrt(3)*400*ln.pf:230*ln.pf);if(eq(I,Pc/den))why='la fórmula está bien, pero arrastras el error de la potencia de cálculo.'}
+  tips.push('<b>Paso 3 · Intensidad:</b> '+(why||(ln.va?(ln.tri?'I = Pc / (√3 · V), con V = 400 V, sin cos φ porque los datos están en VA.':'I = Pc / V, con V = 230 V, sin cos φ porque los datos están en VA.'):ln.tri?'I = Pc / (√3 · V · cos φ), con V = 400 V.':'I = Pc / (V · cos φ), con V = 230 V.')))}
+ if(!r.cal){const c=ln.ans.cal;tips.push('<b>Paso 4 · Protección:</b> '+(c==null?'elige un calibre.':c<ln.I?'el de '+c+' A es menor que la intensidad de la línea ('+fmt(ln.I)+' A): saltaría siempre.':c===ln.I?'tiene que ser mayor que la intensidad, no igual.':'el de '+c+' A aguanta, pero no es el primero mayor que '+fmt(ln.I)+' A. Un calibre más grande protege peor el cable.'))}
+ if(!r.cab){const ab=ln.ans.cab,adm=ab!=null?CAB.find(x=>x[0]===ab)[1]:null,cal=ln.cal;tips.push('<b>Paso 5 · Manguera:</b> '+(ab==null?'elige una manguera.':adm<=cal?'la de '+pfTxt(ab)+' mm² admite '+adm+' A, que no es más que la protección ('+cal+' A): el cable se calentaría antes de que salte.':'la de '+pfTxt(ab)+' mm² vale, pero no es la menor que admite más de '+cal+' A: sería más cara y pesada sin necesidad.'))}
+ $('lMsg').innerHTML=`<p class="msg ${n?'info':'bad'}">${n} de 5 pasos correctos.</p><ul class="ln-why">${tips.map(t=>'<li>'+t+'</li>').join('')}</ul>`};
 $('lSol').onclick=()=>{const v=ln.va?(ln.tri?'√3 · 400':'230'):ln.tri?'√3 · 400 · '+pfTxt(ln.pf):'230 · '+pfTxt(ln.pf);const den=ln.tri?Math.sqrt(3)*400*ln.pf:230*ln.pf;const u=ln.va?'VA':'W';const ca=CAB.find(c=>c[0]===ln.cab)[1];
- $('lMsg').innerHTML=`<div class="formula">1. P instalada = ${ln.eq.map(e=>fW(e.P)).join(' + ')} = ${fW(ln.Pi)} ${u}
-2. Pc = ${fW(ln.Pi)} × 0,8 = ${fW(ln.Pc)} ${u}
-3. I = Pc / ${ln.va&&!ln.tri?v:'('+v+')'} = ${fW(ln.Pc)} / ${fmt(den)} = ${fmt(ln.I)} A   ${ln.va?'(los datos ya son VA: no se pone el cos φ)':ln.ficha?'(cos φ de la ficha)':'(sin ficha: cos φ = 0,8)'}
+ $('lMsg').innerHTML=`<div class="formula">1. Pinst = ${ln.eq.map(e=>fW(e.P)).join(' + ')} = ${fW(ln.Pi)} ${u}
+2. Pc = Pinst · Fs = ${fW(ln.Pi)} × 0,8 = ${fW(ln.Pc)} ${u}
+3. I = Pc / ${ln.va?(ln.tri?'(√3 · V)':'V'):(ln.tri?'(√3 · V · cos φ)':'(V · cos φ)')} = ${fW(ln.Pc)} / ${ln.va&&!ln.tri?v:'('+v+')'} = ${fW(ln.Pc)} / ${fmt(den)} = ${fmt(ln.I)} A   ${ln.va?'(los datos ya son VA: no se pone el cos φ)':ln.ficha?'(cos φ de la ficha)':'(sin ficha: cos φ = 0,8)'}
 4. Protección: primer calibre mayor que ${fmt(ln.I)} A → ${ln.cal} A${CAL[CAL.indexOf(ln.cal)-1]?` (el de ${CAL[CAL.indexOf(ln.cal)-1]} A no llega)`:''}
 5. Manguera: debe admitir más de ${ln.cal} A → ${pfTxt(ln.cab)} mm² (${ca} A)${CAB[CAB.findIndex(c=>c[0]===ln.cab)-1]?`; la de ${pfTxt(CAB[CAB.findIndex(c=>c[0]===ln.cab)-1][0])} mm² (${CAB[CAB.findIndex(c=>c[0]===ln.cab)-1][1]} A) no llega`:''}
 
