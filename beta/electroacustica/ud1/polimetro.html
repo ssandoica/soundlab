@@ -90,7 +90,33 @@ function connectorArt(type,x,y,scale,male){
  return `<g transform="translate(${x} ${y}) scale(${scale})" pointer-events="none">${g}</g>`;
 }
 function schukoMini(x,y){return connectorArt('schuko',x,y,.39,false)}
-function sockets(){let s='',cx=779,cy=280;if(tab==='schuko'){s+=`<rect x="${cx-158}" y="${cy-156}" width="316" height="312" rx="26" fill="url(#steel)" stroke="#e0e8ed" stroke-width="2" filter="url(#shadow)"/><rect x="${cx-145}" y="${cy-143}" width="290" height="286" rx="19" fill="#aebbc4" stroke="#dce6ed"/><circle cx="${cx}" cy="${cy}" r="119" fill="#566975" stroke="#dbe5ed" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="104" fill="#8796a2" stroke="#485967" stroke-width="3"/><rect x="${cx-23}" y="${cy-105}" width="46" height="25" rx="5" fill="url(#steel)"/><rect x="${cx-23}" y="${cy+80}" width="46" height="25" rx="5" fill="url(#steel)"/>`;[[cx-50,cy,'A',flip?'N':'L'],[cx+50,cy,'B',flip?'L':'N'],[cx,cy-92,'PE superior','PE'],[cx,cy+92,'PE inferior','PE']].forEach(([x,y,id,node])=>s+=target({id,x,y,node,kind:'probe',label:id,short:node==='PE'?'PE':id,metal:node==='PE',r:node==='PE'?10:13}));}else{s+=connectorArt('cee',cx,cy,2.55,false);[['L1',-29,11],['L2',-18,-27],['L3',18,-27],['N',29,11],['PE',0,36]].forEach(([node,dx,dy])=>s+=target({id:node,x:cx+dx*2.55,y:cy+dy*2.55,node,kind:'probe',label:node,short:node,visualOnly:true,r:node==='PE'?16:12}));}s+=txt(cx,485,tab==='schuko'?'SCHUKO · 230 V nominal':'CETAC · 3P + N + PE · 230/400 V nominal','#b4bfd2',14)+txt(cx,512,'Arrastra una punta hasta cada contacto.','#b4bfd2',12);return s}
+function sockets(){let s='',cx=779,cy=280;
+ // Same recessed socket and metal-contact visual language as the distribution practice.
+ s+=`<defs>
+ <linearGradient id="pmPlate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c5961"/><stop offset=".45" stop-color="#303b43"/><stop offset="1" stop-color="#19252e"/></linearGradient>
+ <radialGradient id="pmRecess" cx=".46" cy=".4" r=".65"><stop stop-color="#34414b"/><stop offset=".7" stop-color="#18232c"/><stop offset=".9" stop-color="#111a21"/><stop offset="1" stop-color="#65727b"/></radialGradient>
+ <linearGradient id="pmContact" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#74818a"/><stop offset=".5" stop-color="#e0e7e9"/><stop offset="1" stop-color="#84909a"/></linearGradient>
+ <linearGradient id="pmCeeShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#df6257"/><stop offset=".4" stop-color="#b53b38"/><stop offset="1" stop-color="#632026"/></linearGradient>
+ <radialGradient id="pmBore"><stop stop-color="#030609"/><stop offset=".75" stop-color="#080e13"/><stop offset="1" stop-color="#37454e"/></radialGradient>
+ </defs>`;
+ const screw=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.6" fill="url(#pmContact)" stroke="#101b23" stroke-width="1.5"/><path d="M${x-3} ${y+2}l6 -4" stroke="#43515b" stroke-width="1.4"/>`;
+ const bore=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="#53636c" stroke="#89969d" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r+2}" fill="#141b20" stroke="#171e24" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#pmBore)"/><path d="M${x-r*.62} ${y+r*.6}q${r*.62} ${r*.5} ${r*1.24} 0" fill="none" stroke="#be9b63" stroke-opacity=".7" stroke-width="2"/>`;
+ if(tab==='schuko'){
+ s+=`<g pointer-events="none" filter="url(#shadow)"><rect x="${cx-158}" y="${cy-156}" width="316" height="312" rx="25" fill="#080f15" stroke="#4c5f6c" stroke-width="2"/><rect x="${cx-152}" y="${cy-151}" width="304" height="300" rx="21" fill="url(#pmPlate)" stroke="#81919b" stroke-width="2"/><rect x="${cx-140}" y="${cy-139}" width="280" height="276" rx="16" fill="none" stroke="#b1bec5" stroke-opacity=".22"/><path d="M${cx-125} ${cy-143}H${cx+124}" stroke="#c3cdd3" stroke-opacity=".42" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="122" fill="#111b22" stroke="#8998a1" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="109" fill="url(#pmRecess)" stroke="#080f15" stroke-width="4"/><path d="M${cx-102} ${cy-18}a104 104 0 0 1 204 0" fill="none" stroke="#9eafb8" stroke-opacity=".22" stroke-width="2"/>`;
+ s+=[[-131,-130],[131,-130],[-131,130],[131,130]].map(([x,y])=>screw(cx+x,cy+y)).join('');
+ s+=bore(cx-50,cy,14)+bore(cx+50,cy,14);
+ for(const d of [-92,92])s+=`<rect x="${cx-22}" y="${cy+d-12}" width="44" height="24" rx="4" fill="#10181e" stroke="#657782"/><rect x="${cx-17}" y="${cy+d-9}" width="34" height="18" rx="3" fill="url(#pmContact)" stroke="#9ca9af"/><path d="M${cx-13} ${cy+d-5}H${cx+13}" stroke="#f0f3f5" stroke-opacity=".65" stroke-width="1.5"/>`;
+ s+='</g>';
+ [[cx-50,cy,'A',flip?'N':'L'],[cx+50,cy,'B',flip?'L':'N'],[cx,cy-92,'PE superior','PE'],[cx,cy+92,'PE inferior','PE']].forEach(([x,y,id,node])=>s+=target({id,x,y,node,kind:'probe',label:id,short:node==='PE'?'PE':id,metal:node==='PE',visualOnly:true,r:node==='PE'?10:13}));
+ }else{
+ const k=2.55;const points=[['L1',-29,11],['L2',-18,-27],['L3',18,-27],['N',29,11],['PE',0,36]];
+ s+=`<g pointer-events="none" filter="url(#shadow)"><circle cx="${cx+3}" cy="${cy+5}" r="159" fill="#080e14"/><circle cx="${cx}" cy="${cy}" r="155" fill="url(#pmCeeShell)" stroke="#f18b81" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="143" fill="none" stroke="#f19a8b" stroke-opacity=".28" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="130" fill="#76292c" stroke="#d15a51" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="116" fill="#111b22" stroke="#8b9aa3" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="109" fill="url(#pmRecess)" stroke="#0a1117" stroke-width="3"/><path d="M${cx-101} ${cy-20}a103 103 0 0 1 202 0" fill="none" stroke="#a9b8bf" stroke-opacity=".23" stroke-width="2"/><path d="M${cx-23} ${cy+125}v23h46v-23" fill="#161f26" stroke="#d36a60" stroke-width="2.5"/>`;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=screw(cx+141*Math.cos(a),cy+141*Math.sin(a))}
+ points.forEach(([node,dx,dy])=>s+=bore(cx+dx*k,cy+dy*k,node==='PE'?18:14));
+ s+='</g>';
+ points.forEach(([node,dx,dy])=>s+=target({id:node,x:cx+dx*k,y:cy+dy*k,node,kind:'probe',label:node,short:node,visualOnly:true,r:node==='PE'?16:12}));
+ }
+ s+=txt(cx,485,tab==='schuko'?'SCHUKO · 230 V nominal':'CETAC · 3P + N + PE · 230/400 V nominal','#b4bfd2',14)+txt(cx,512,'Arrastra una punta hasta cada contacto.','#b4bfd2',12);return s}
 const devices=[['Subgrave activo', [6,7,8,9]],['Caja PA activa',[4,5,6]],['Etapa de potencia',[5,6,7,8]],['Monitor activo',[2,3,4]],['Mesa digital',[1,2]],['Rack inalámbricos',[1,2]],['Procesador DSP',[1,2]],['Ordenador FOH',[1,2]],['Stagebox',[1,2]],['Rack de efectos',[1,2,3]]];
 function makeDist(first=false){distLoads=Array.from({length:6},(_,i)=>{const [name,opts]=first?devices[i]:pick(devices);return {name,P:230*(first?[8,6,6,4,2,1][i]:pick(opts)),on:true}})}
 const distI=i=>power&&distLoads[i].on?distLoads[i].P/230:0;const distPhase=p=>distI(2*p)+distI(2*p+1);
