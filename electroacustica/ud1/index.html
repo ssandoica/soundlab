@@ -748,6 +748,23 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-caida .cd-controls .sl{margin:6px 0}
 #lab-caida .cd-visual .gauge{display:none}
 #lab-caida .cd-visual .gauge+div{display:none}
+#lab-caida .cd-layout{grid-template-columns:minmax(190px,.72fr) minmax(0,1.42fr) minmax(0,1.35fr);gap:12px;align-items:stretch}
+#lab-caida .cd-controls{display:flex;flex-direction:column;gap:4px;padding:12px}
+#lab-caida .cd-controls .sl{margin:4px 0}
+#lab-caida .cd-controls .sl label{font-size:12px;flex-wrap:wrap;gap:2px}
+#lab-caida .cd-controls .sl label b{font-size:12px}
+#lab-caida .cd-controls .seg button{font-size:11px;padding:7px 4px;white-space:nowrap;min-width:0}
+#lab-caida .cd-controls .seg{max-width:none;flex-wrap:nowrap}
+#lab-caida .cd-controls h4,#lab-caida .cd-visual h4{margin:0 0 8px;color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+#lab-caida .cd-visual{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px;background:var(--inset);border:1px solid var(--line);border-radius:12px}
+#lab-caida .cd-visual h4{margin-bottom:auto}
+#lab-caida .cd-visual .scene2{aspect-ratio:auto;max-height:none;border:0;background:transparent}
+#lab-caida .cd-visual .cd-note{font-size:11px;margin:6px 0 0}
+#lab-caida .cd-results{grid-column:1/-1;min-width:0}
+#lab-caida .cd-results .gauge,#lab-caida .cd-results .gauge+div{display:none}
+@media(max-width:900px){#lab-caida .cd-layout{grid-template-columns:repeat(2,minmax(0,1fr))}#lab-caida .cd-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#lab-caida .cd-controls h4,#lab-caida .cd-controls .seg,#lab-caida .cd-controls .cd-note{grid-column:1/-1}}
+@media(max-width:560px){#lab-caida .cd-layout{grid-template-columns:1fr}#lab-caida .cd-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Cómo se calcula la caída de tensión</summary>
 <div class="in">
@@ -760,12 +777,14 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <details class="panel guided-practice cd-guided"><summary><span>Práctica guiada · 5 retos</span><span class="gp-score" id="cdGuideScore">0 / 5</span></summary><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></details>
 <div class="panel cd-bank"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de simulación · Cuadro a FOH</h3><button class="btn ghost" id="xReset">Reiniciar</button></div>
 <div class="cd-layout" style="margin-top:12px">
-<div class="cd-controls"><div class="seg" role="group" aria-label="Tipo de línea"><button id="xMono" aria-pressed="true">Mono · 230 V</button><button id="xTri" aria-pressed="false">Tri · 400 V</button></div>
+<div class="cd-controls"><h4>01 · Configuración</h4><div class="seg" role="group" aria-label="Tipo de línea"><button id="xMono" aria-pressed="true">Mono · 230 V</button><button id="xTri" aria-pressed="false">Tri · 400 V</button></div>
 <div class="sl"><label for="xL">Longitud <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
 <div class="sl"><label for="xS">Sección <b id="xSv"></b></label><input id="xS" type="range" min="0" max="5" step="1" value="3"></div>
 <div class="sl"><label for="xSigma">Conductividad σ <b id="xSigmaV"></b></label><select id="xSigma" style="width:100%;padding:7px;border-radius:8px;background:var(--inset);color:var(--text);border:1px solid var(--line2)"><option value="56">56 · cobre, referencia 20 °C</option><option value="48" selected>48 · cobre, valor de cálculo</option><option value="44">44 · cobre, valor de cálculo</option><option value="35">35 · aluminio, referencia 20 °C</option><option value="30">30 · aluminio, valor de cálculo</option></select></div><div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
 <p class="cd-note">Más longitud o potencia aumenta la caída; más sección o conductividad la reduce. Valores de σ orientativos, no una tabla de intensidades admisibles.</p></div>
-<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 800 174" role="img" aria-label="Cuadro de alimentación, manguera y FOH con tensiones de origen y llegada"></svg>
+<div class="cd-visual cd-install"><h4>02 · Instalación</h4><svg class="scene2" id="xScene" viewBox="0 0 340 245" role="img" aria-label="Cuadro, manguera y FOH"></svg><p class="cd-note">Representación esquemática, no a escala.</p></div>
+<div class="cd-visual cd-plot"><h4>03 · Perfil de tensión</h4><svg class="scene2" id="xPlot" viewBox="0 0 320 245" role="img" aria-label="Caída acumulada y tensión a lo largo del cable"></svg><p class="cd-note">Modelo resistivo · criterio del ejercicio: 3 %.</p></div>
+<div class="cd-results">
 <div class="cd-metrics" aria-live="polite"><div class="cd-metric"><span>Tensión origen</span><b id="xOrigin"></b></div><div class="cd-metric"><span>Llegada estimada</span><b id="xEnd"></b></div><div class="cd-metric"><span>Caída (V)</span><b id="xV"></b></div><div class="cd-metric"><span>Caída (%)</span><b id="xPct"></b></div></div>
 <div class="gauge" aria-hidden="true"><i id="xBar"></i><span class="lim" style="left:50%"></span></div><div style="display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--dim)"><span>0 %</span><span>3 % objetivo</span><span>6 % o más</span></div>
 <p class="cd-status" id="xStatus" aria-live="polite"></p><p class="formula" id="xF" style="margin:0"></p></div></div></div>
@@ -1743,13 +1762,32 @@ function sceneSVG(l,S,ok,label,tri=false,e=null){
  else g+=tx(397,140,label||'',col,12,800);
  return g}
 function cdLiveSVG(s,e){
- const V=s.tri?400:230,pc=pct(s.tri,e),ok=pc<=3,col=ok?'#36e2e8':'#ff8585';
- const scene=sceneSVG(s.l,s.S,ok,'',s.tri).replaceAll('cde','cdlive');
- const text=(x,y,v,color='#c9dbe5',size=12,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
- let g='<rect width="800" height="174" rx="12" fill="#0b1720"/>'+scene;
- g+=text(91,145,V+' V','#dce9ed',14,800)+text(704,145,e<V?fmt(V-e)+' V':'—',col,14,800);
- g+=text(91,159,'Tensión de origen','#8fa6b4',10)+text(704,159,'Tensión en FOH','#8fa6b4',10);
- g+=text(397,145,'R por conductor: '+fmt(s.l/(s.sigma*s.S),3)+' Ω','#a4bac6',11)+text(397,159,'Caída: '+fmt(pc)+' % · '+(ok?'Dentro del 3 %':'Supera el 3 %'),col,11,700);
+ const V=s.tri?400:230,p=pct(s.tri,e),col=p<=3?'#36e2e8':'#ff8585',end=V-e;
+ const t=(x,y,v,color='#c9dbe5',size=11,weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
+ // Reuse the detailed original equipment drawings without compressing the entire wide scene.
+ const source=sceneSVG(s.l,s.S,p<=3,'',s.tri).replaceAll('cde','cdlive');
+ const defs=source.slice(0,source.indexOf('</defs>')+7);
+ let g=defs+'<defs><clipPath id="cdLeft"><rect x="18" y="23" width="151" height="105"/></clipPath><clipPath id="cdRight"><rect x="629" y="23" width="157" height="105"/></clipPath><linearGradient id="cdCable" x2="0" y2="1"><stop stop-color="#657582"/><stop offset=".35" stop-color="#303d46"/><stop offset="1" stop-color="#0b1014"/></linearGradient></defs>';
+ const wire='M99 118 C119 118 116 135 151 135 C188 135 194 114 163 114 C135 114 138 135 175 135 S220 118 241 118',w=6+Math.sqrt(s.S)*1.3;
+ g+='<path d="'+wire+'" fill="none" stroke="#03080b" stroke-width="'+(w+4)+'" stroke-linecap="round"/><path d="'+wire+'" fill="none" stroke="url(#cdCable)" stroke-width="'+w+'" stroke-linecap="round"/>';
+ g+='<g transform="translate(-8 30) scale(.67)"><g clip-path="url(#cdLeft)">'+source.slice(source.indexOf('</defs>')+7)+'</g></g><g transform="translate(-184 30) scale(.67)"><g clip-path="url(#cdRight)">'+source.slice(source.indexOf('</defs>')+7)+'</g></g>';
+ g+=t(53,22,'CUADRO','#b9ccd7',11,800)+t(283,22,'CONTROL FOH','#b9ccd7',11,800);
+ g+='<path d="M111 64H231M111 59V69M231 59V69" stroke="#718a99" stroke-dasharray="3 3"/>'+t(171,54,fmt(s.l,0)+' m','#dce8ed',15,800);
+ g+=t(53,151,V+' V','#36e2e8',15,800)+t(283,151,end>0?fmt(end)+' V':'—',col,15,800);
+ g+='<path d="M170 141V157" stroke="#718a99" stroke-dasharray="3 3"/><circle cx="170" cy="184" r="27" fill="url(#cdCable)" stroke="#81939f"/><circle cx="170" cy="184" r="23" fill="#141e26" stroke="#566873"/>';
+ const colors=s.tri?['#8f5436','#151b21','#969fa6','#327fc3','#4c9f49']:['#8f5436','#327fc3','#4c9f49'];
+ colors.forEach((v,k)=>{const a=-Math.PI/2+k*2*Math.PI/colors.length,x=170+12*Math.cos(a),y=184+12*Math.sin(a),r=s.tri?6.5:8;g+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+v+'" stroke="#788892"/>';if(k===colors.length-1)g+='<path d="M'+(x-r*.65)+' '+(y+r*.6)+'l'+r*1.25+' '+(-r*1.25)+'" stroke="#e9d74e" stroke-width="2"/>';for(let m=0;m<7;m++){const q=m*Math.PI/3;g+='<circle cx="'+(x+(m===6?0:2.4*Math.cos(q)))+'" cy="'+(y+(m===6?0:2.4*Math.sin(q)))+'" r="1.3" fill="#d49b60"/>'}});
+ g+=t(170,225,(s.tri?'5G':'3G')+pfTxt(s.S)+' mm²','#dce8ed',13,800)+t(170,239,'R por conductor: '+fmt(s.l/(s.sigma*s.S),3)+' Ω','#91aab8',10);
+ return g
+}
+function cdPlotSVG(s,e){
+ const V=s.tri?400:230,p=pct(s.tri,e),col=p<=3?'#36e2e8':'#ff8585',scale=Math.max(6,Math.ceil(p/3)*3),x0=36,x1=291,y0=37,y1=175,yy=v=>y0+v/scale*(y1-y0);
+ const t=(x,y,v,color='#c9dbe5',size=11,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
+ let g='<defs><linearGradient id="cdPlotArea" x2="0" y2="1"><stop stop-color="'+col+'" stop-opacity=".24"/><stop offset="1" stop-color="'+col+'" stop-opacity=".02"/></linearGradient></defs>'+t(36,16,'CAÍDA ACUMULADA (%)','#91aab8',11,700,'start');
+ [0,3,scale].forEach(v=>{const y=yy(v);g+='<path d="M'+x0+' '+y+'H'+x1+'" stroke="'+(v===3?'#dca66e':'#334c59')+'" stroke-dasharray="4 4"/>'+t(x0-7,y+3,v+'%',v===3?'#dca66e':'#91aab8',10,600,'end')});
+ g+='<path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'L'+x1+' '+y0+'Z" fill="url(#cdPlotArea)"/><path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'" stroke="'+col+'" stroke-width="2.5" fill="none"/>';
+ for(let k=0;k<=4;k++){const f=k/4,x=x0+(x1-x0)*f,y=yy(p*f),v=V-e*f;g+='<path d="M'+x+' '+y+'V183" stroke="#3b535f" stroke-dasharray="2 4"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+(k===0?'#dce8ed':col)+'"/>'+t(x,197,fmt(s.l*f,1)+' m','#91aab8',10)+t(x,214,v>0?fmt(v,1)+' V':'—',k===4?col:'#dce8ed',11,800)}
+ g+=t(164,237,'Distancia (m) · Tensión (V)','#91aab8',11);
  return g
 }
 let xs={tri:false},cdGuide=null;
@@ -1758,7 +1796,7 @@ function xSet(s){xs.tri=s.tri;$('xMono').setAttribute('aria-pressed',String(!s.t
 function xDraw(){const s=xState(),{tri,l,S,P,sigma}=s,V=tri?400:230,e=drop(tri,P,l,S,sigma),pc=pct(tri,e),ok=pc<=3;
  $('xSigmaV').textContent=sigma+' m/(Ω·mm²)';$('xLv').textContent=l+' m';$('xSv').textContent=pfTxt(S)+' mm²';$('xPv').textContent=fW(P)+' W';$('xOrigin').textContent=V+' V';$('xEnd').textContent=e<V?fmt(V-e)+' V':'—';$('xV').textContent=fmt(e)+' V';$('xPct').textContent=fmt(pc)+' %';['xEnd','xV','xPct','xStatus'].forEach(id=>$(id).style.color=ok?'var(--accent)':'var(--bad)');
  $('xBar').style.width=Math.min(100,pc/6*100)+'%';$('xBar').style.background=ok?'var(--accent)':'var(--bad)';
- $('xScene').innerHTML=cdLiveSVG(s,e);
+ $('xScene').innerHTML=cdLiveSVG(s,e);$('xPlot').innerHTML=cdPlotSVG(s,e);
  $('xStatus').textContent=e>=V?'Fuera del rango útil del modelo: la caída calculada alcanza la tensión nominal.':ok?'Cumple el criterio de caída del 3 %. Falta verificar intensidad y protección.':'No cumple el criterio de caída. Aumenta la sección, acorta la línea o reduce la carga.';
  $('xF').textContent=(tri?'e = Pc · l / (σ · S · V) = ':'e = 2 · Pc · l / (σ · S · V) = 2 · ')+fW(P)+' · '+l+' / ('+sigma+' · '+pfTxt(S)+' · '+V+') = '+fmt(e)+' V\n e (%) = '+fmt(e)+' / '+V+' · 100 = '+fmt(pc)+' %';
  if(cdGuide)cdGuide.check(s,{pc,e})}
