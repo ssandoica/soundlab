@@ -283,6 +283,14 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-reto .rtstep{scroll-margin-top:85px;min-width:0}
 #lab-reto .rt-intro{font-size:14px;color:var(--muted)}
 #lab-reto .rt-dep{font:600 13px/1.6 var(--mono);color:var(--muted);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--inset);overflow-wrap:anywhere}
+#lab-reto .rt-transfer{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px;margin:12px 0}
+#lab-reto .rt-transfer .fact{margin:0;min-width:0;padding:9px 10px}
+#lab-reto .rt-transfer .fact b{font-size:15px;overflow-wrap:anywhere}
+#lab-reto .rt-transfer .fact.is-pending b{color:var(--dim)}
+#lab-reto .rt-source{margin:0}
+#lab-reto .rt-source td{padding:5px 7px;font-size:13px}
+#lab-reto .rt-calcbox h4{margin:0 0 8px;font-size:13px;color:var(--muted)}
+
 #lab-reto .rt-calcbox{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
 #lab-reto .rt-calcbox .row{margin-top:12px}
 #lab-reto .eq input{max-width:100px;height:36px}
@@ -1131,16 +1139,16 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <div class="panel rtstep" id="rtS1"><h3>Paso 1 · Corriente de cada equipo</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Calcula la corriente de cada equipo conectado a 230 V.</p>
 <table class="eq" id="rtT1"></table>
 <div class="row" style="margin-top:12px"><button class="btn primary" id="rtC1">Comprobar</button><button class="btn alt" id="rtV1">Ver la resolución</button></div><div id="rtM1"></div></div>
-<div class="panel rtstep" id="rtForecast"><h3>Paso 2 · Previsión de cargas</h3><p class="rt-intro">Calcula la corriente total de los equipos y el objetivo de reparto equilibrado por fase, antes de conectarlos al cuadro.</p><p class="rt-dep" id="rtDep2"></p><div class="rt-calcbox"><div class="mini"><label for="rtTotal">Corriente total (A)<input id="rtTotal" inputmode="decimal" autocomplete="off"></label><label for="rtPer">Objetivo por fase (A)<input id="rtPer" inputmode="decimal" autocomplete="off"></label></div><div class="row"><button class="btn primary" id="rtCF">Comprobar</button><button class="btn alt" id="rtVF">Ver la resolución</button></div><div id="rtMF" aria-live="polite"></div></div></div>
+<div class="panel rtstep" id="rtForecast"><h3>Paso 2 · Previsión de cargas</h3><p class="rt-intro">Calcula la corriente total de los equipos y el objetivo de reparto equilibrado por fase, antes de conectarlos al cuadro.</p><div class="rt-transfer" id="rtDep2" aria-live="polite"></div><div class="grid2"><div class="rt-calcbox"><h4>Corrientes de los equipos</h4><table class="data rt-source" id="rtSource2"></table></div><div class="rt-calcbox"><div class="mini"><label for="rtTotal">Corriente total (A)<input id="rtTotal" inputmode="decimal" autocomplete="off"></label><label for="rtPer">Objetivo por fase (A)<input id="rtPer" inputmode="decimal" autocomplete="off"></label></div><div class="row"><button class="btn primary" id="rtCF">Comprobar</button><button class="btn alt" id="rtVF">Ver la resolución</button></div><div id="rtMF" aria-live="polite"></div></div></div></div>
 <div class="panel rtstep" id="rtS2"><h3>Paso 3 · Reparto en el cuadro del escenario</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Asigna los equipos a los seis Schukos del cuadro. Máximo <b>16 A por base</b>; las tres fases deben quedar equilibradas.</p>
-<div class="grid2"><table class="eq" id="rtT2"></table><div id="rtBoard"></div></div>
+<div class="rt-transfer" id="rtDep3" aria-live="polite"></div><div class="grid2"><table class="eq" id="rtT2"></table><div id="rtBoard"></div></div>
 <div class="row" style="margin-top:12px"><button class="btn primary" id="rtC2">Comprobar</button><button class="btn alt" id="rtV2">Ver una solución</button></div><div id="rtM2"></div></div>
-<div class="panel rtstep" id="rtS3"><h3>Paso 4 · Línea general, protección y manguera</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Dimensiona la línea general trifásica (3F + N + PE, 230/400 V). Datos del ejercicio: <b>Fs = 0,8</b> y <b>cos φ = 0,8</b>. Elige la protección y la sección mínima que cumple por intensidad.</p><p class="rt-dep" id="rtDep4"></p>
-<div class="grid2"><div><div class="mini" id="rtI3"></div>
+<div class="panel rtstep" id="rtS3"><h3>Paso 4 · Línea general, protección y manguera</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px">Dimensiona la línea general trifásica (3F + N + PE, 230/400 V). Datos del ejercicio: <b>Fs = 0,8</b> y <b>cos φ = 0,8</b>. Elige la protección y la sección mínima que cumple por intensidad.</p><div class="rt-transfer" id="rtDep4" aria-live="polite"></div>
+<div class="grid2"><div><div class="rt-calcbox"><h4>Potencias de los equipos · datos de partida</h4><table class="data rt-source" id="rtSource4"></table></div><div class="mini" id="rtI3" style="margin-top:12px"></div>
 <div class="mini" style="margin-top:12px"><label for="rtCal">Protección (A)<select id="rtCal" style="height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 15px var(--mono)"></select></label><label for="rtCab">Manguera (mm²)<select id="rtCab" style="height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 15px var(--mono)"></select></label></div></div>
 <div><p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Calibres: <span class="f" id="rtCalL"></span></p><table class="data" id="rtCabT"></table></div></div>
 <div class="row" style="margin-top:12px"><button class="btn primary" id="rtC3">Comprobar</button><button class="btn alt" id="rtV3">Ver la resolución</button></div><div id="rtM3"></div></div>
-<div class="panel rtstep" id="rtS4"><h3>Paso 5 · Caída de tensión</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px" id="rtP4"></p><p class="rt-dep" id="rtDep5"></p>
+<div class="panel rtstep" id="rtS4"><h3>Paso 5 · Caída de tensión</h3><p style="margin:0 0 10px;color:var(--muted);font-size:14px" id="rtP4"></p><div class="rt-transfer" id="rtDep5" aria-live="polite"></div>
 <svg class="scene2 rt-scene" id="rtScene" viewBox="0 0 800 145" role="img" aria-label="Línea de alimentación del escenario"></svg><div class="mini"><label for="rtSec">Manguera (mm²)<select id="rtSec" style="height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px;font:600 15px var(--mono)"></select></label><label for="rtE">Caída e (V)<input id="rtE" inputmode="decimal" autocomplete="off"></label><label for="rtEp">Caída (%)<input id="rtEp" inputmode="decimal" autocomplete="off"></label></div>
 <div class="row" style="margin-top:12px"><button class="btn primary" id="rtC4">Comprobar</button><button class="btn alt" id="rtV4">Ver la resolución</button></div><div id="rtM4"></div></div>
 <div class="panel" id="rtEnd" style="display:none"></div>
@@ -2417,14 +2425,20 @@ function rtLock(){RT_STAGES.forEach((id,i)=>{$(id).hidden=i+1!==rt.view});
  $('rtProg').innerHTML=['Corrientes','Previsión de cargas','Reparto','Línea general','Caída de tensión'].map((n,k)=>'<button type="button" class="'+(rt.done[k]?'is-done':'')+'" data-stage="'+(k+1)+'" '+(k+1===rt.view?'aria-current="step" ':'')+'><small>'+ (rt.done[k]?'✓ COMPLETADO':'PASO '+(k+1))+'</small>'+n+'</button>').join('');
  $('rtProg').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{rt.view=+btn.dataset.stage;rtLock()});
  $('rtProgress').textContent='Navegación libre · '+rt.done.filter(Boolean).length+' de 5 etapas completadas · '+(rt.done.every(Boolean)?'Evento resuelto.':'Paso '+rt.view+' de 5');
- const show=(v,ok,u)=>ok?fmt(v)+' '+u:'? '+u;
- $('rtDep2').textContent='Corrientes verificadas: '+rt.verified.size+' / '+rt.loads.length+' · '+rt.loads.map((l,i)=>rtKnown(i)?fmt(l.I)+' A':'? A').join(' + ');
- $('rtDep4').textContent='Corriente total: '+show(rt.T*3,rt.done[1],'A')+' · Objetivo por fase: '+show(rt.T,rt.done[1],'A')+' · Reparto: '+(rt.done[2]?'correcto':'pendiente');
- $('rtDep5').textContent='Pc: '+show(rt.Pc,rt.done[3],'W')+' · I línea: '+show(rt.I,rt.done[3],'A')+' · Protección: '+show(rt.cal,rt.done[3],'A')+' · Sección inicial: '+show(CAB[rt.ci][0],rt.done[3],'mm²');
+ const fact=(label,value,ok=true)=>'<div class="fact'+(ok?'':' is-pending')+'"><span>'+label+'</span><b>'+value+'</b></div>';
+ const val=(v,ok,u)=>ok?fmt(v)+' '+u:'? '+u;
+ const item=(label,v,ok,u)=>fact(label,val(v,ok,u),ok);
+ const totalOK=rt.done[1],lineOK=rt.done[3];
+ $('rtDep2').innerHTML=fact('Intensidades verificadas',rt.verified.size+' / '+rt.loads.length,rt.verified.size===rt.loads.length);
+ $('rtSource2').innerHTML='<tr><th>Equipo</th><th>Intensidad</th></tr>'+rt.loads.map((l,i)=>'<tr><td>'+l.name+'</td><td class="num" style="color:'+(rtKnown(i)?'var(--ok)':'var(--dim)')+'">'+val(l.I,rtKnown(i),'A')+'</td></tr>').join('');
+ $('rtDep3').innerHTML=item('Corriente total',rt.T*3,totalOK,'A')+item('Objetivo por fase',rt.T,totalOK,'A')+fact('Schukos','6 × 16 A');
+ $('rtDep4').innerHTML=item('Corriente total',rt.T*3,totalOK,'A')+item('Objetivo por fase',rt.T,totalOK,'A')+fact('Reparto',rt.done[2]?'Correcto':'Pendiente',rt.done[2]);
+ $('rtSource4').innerHTML='<tr><th>Equipo</th><th>Potencia</th></tr>'+rt.loads.map(l=>'<tr><td>'+l.name+'</td><td class="num">'+fW(l.P)+' W</td></tr>').join('');
+ $('rtDep5').innerHTML=item('P instalada',rt.Pi,lineOK,'W')+item('P de cálculo',rt.Pc,lineOK,'W')+item('I línea',rt.I,lineOK,'A')+item('Protección',rt.cal,lineOK,'A')+item('Sección inicial',CAB[rt.ci][0],lineOK,'mm²')+fact('Longitud',rt.l+' m')+fact('Conductividad σ','48 m/(Ω·mm²)')+fact('Tensión','400 V');
  rt.loads.forEach((l,i)=>{$('rtKnown'+i).textContent=rtKnown(i)?fmt(l.I)+' A':'? A'});rtBoard();
  if(!rt.done.every(Boolean))$('rtEnd').style.display='none';
 }
-function rtInvalidate(k){for(let i=k-1;i<5;i++){rt.done[i]=false;$(RT_MSG[i]).innerHTML=''}if(k<=4)$('rtScene').innerHTML=sceneSVG(rt.l,4,null,'Sección por determinar',true).replaceAll('cde','rte');}
+function rtInvalidate(k){for(let i=k-1;i<5;i++){rt.done[i]=false;$(RT_MSG[i]).innerHTML=''}if(k<=5)$('rtScene').innerHTML=sceneSVG(rt.l,4,null,'Sección por determinar',true).replaceAll('cde','rte');}
 function rtPass(k,msgId,txt){if(!rtRequire(k))return;rt.done[k-1]=true;$(msgId).innerHTML='<p class="msg ok">'+txt+'</p>';
  if(k<5){rt.view=k+1;rtLock();$('rtProg').scrollIntoView({behavior:'smooth',block:'center'})}else{rtLock();if(rt.done.every(Boolean))rtFinish()}}
 function rtValidateCurrent(i,mark){const el=$('rtI'+i),l=rt.loads[i],v=parse(el.value),ok=el.value.trim()!==''&&isFinite(v)&&near(v,l.I);el.classList.remove('ok','bad');if(ok){rt.verified.add(i);el.classList.add('ok')}else{rt.verified.delete(i);if(mark&&el.value.trim()!=='')el.classList.add('bad')}return ok}
@@ -2454,7 +2468,7 @@ $('rtC2').onclick=()=>{if(!rtRequire(3))return;const sk=rtBoard();const miss=rt.
  const over=sk.map((v,s)=>v>16+1e-9?'S'+(s+1):null).filter(Boolean);const ph=[0,1,2].map(p=>sk[p*2]+sk[p*2+1]);const eq=ph.every(v=>Math.abs(v-rt.T)<1e-6);
  if(!over.length&&eq)rtPass(3,'rtM2',`¡Reparto correcto! ${fmt(rt.T)} A en cada fase y ningún Schuko pasa de 16 A.`);
  else $('rtM2').innerHTML=`<p class="msg bad">${over.length?`${over.join(', ')} pasa${over.length>1?'n':''} de 16 A. `:''}${eq?'':`Las fases llevan ${ph.map(v=>fmt(v)+' A').join(', ')}: tienen que ser iguales (${fmt(rt.T)} A cada una).`}</p>`};
-$('rtV2').onclick=()=>{if(!rtRequire(3))return;rt.loads.forEach((l,i)=>{rt.asg[i]=l.sol;$('rtA'+i).value=l.sol});rtBoard();$('rtM2').innerHTML=`<div class="formula">Total = ${fmt(rt.T*3)} A → ${fmt(rt.T*3)} / 3 = ${fmt(rt.T)} A por fase.\nSe empieza por los equipos que más consumen y se completa cada fase con los pequeños, sin pasar de 16 A en ningún Schuko.\nHe colocado una solución en la tabla; puede haber otras igual de válidas. Pulsa «Comprobar».</div>`};
+$('rtV2').onclick=()=>{if(!rtRequire(3))return;rtInvalidate(3);rt.loads.forEach((l,i)=>{rt.asg[i]=l.sol;$('rtA'+i).value=l.sol});rtLock();$('rtM2').innerHTML=`<div class="formula">Total = ${fmt(rt.T*3)} A → ${fmt(rt.T*3)} / 3 = ${fmt(rt.T)} A por fase.\nSe empieza por los equipos que más consumen y se completa cada fase con los pequeños, sin pasar de 16 A en ningún Schuko.\nHe colocado una solución en la tabla; puede haber otras igual de válidas. Pulsa «Comprobar».</div>`};
 $('rtC3').onclick=()=>{if(!rtRequire(4))return;const v=[rt.Pi,rt.Pc,rt.I];let ok=0;v.forEach((x,j)=>{const g=near(parse($('rt3_'+j).value),x);$('rt3_'+j).className=g?'ok':'bad';if(g)ok++});
  const c=+$('rtCal').value,s=+$('rtCab').value;const cOk=c===rt.cal,sOk=s===CAB[rt.ci][0];
  if(ok===3&&cOk&&sOk)rtPass(4,'rtM3',`¡Correcto! ${fmt(rt.I)} A &lt; ${rt.cal} A &lt; ${CAB[rt.ci][1]} A (manguera de ${pfTxt(CAB[rt.ci][0])} mm²). Falta comprobar la caída de tensión.`);
