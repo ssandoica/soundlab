@@ -682,47 +682,74 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 
 <!-- ================= CAÍDA DE TENSIÓN ================= -->
 <section class="lab" id="lab-caida" aria-labelledby="cdt">
-<div class="labhead"><span class="kicker">PARTE 03 · CÁLCULO</span><h2 id="cdt">Caída de tensión</h2><p>Un cable largo pierde tensión por el camino. Si la caída supera el 3 %, hay que usar una manguera de más sección. Explora primero cómo influye cada dato y después resuelve ejercicios.</p></div>
+<div class="labhead"><span class="kicker">PARTE 03 · CÁLCULO</span><h2 id="cdt">Caída de tensión</h2><p>Dimensiona la manguera que alimenta la FOH o el escenario. Comprueba cómo influyen la longitud, la potencia y la sección, y elige una línea que cumpla el criterio de caída de tensión.</p></div>
+<style>
+#lab-caida .cd-layout{display:grid;grid-template-columns:minmax(230px,.78fr) minmax(0,1.8fr);gap:16px;align-items:start}
+#lab-caida .cd-controls{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
+#lab-caida .cd-controls .sl{margin:12px 0}
+#lab-caida .cd-controls .seg{flex-wrap:wrap}
+#lab-caida .cd-controls .seg button{flex:1}
+#lab-caida .cd-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+#lab-caida .cd-metric{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--inset);min-width:0}
+#lab-caida .cd-metric span{display:block;color:var(--muted);font-size:11px}
+#lab-caida .cd-metric b{display:block;font:800 clamp(16px,2.1vw,25px) var(--mono);margin-top:5px;color:var(--accent)}
+#lab-caida .cd-note{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0}
+#lab-caida .cd-status{font-size:13px;font-weight:700;margin:8px 0}
+#lab-caida .cd-visual .scene2{max-height:300px}
+#lab-caida .cd-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 16px}
+#lab-caida .cd-steps div{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--inset);font-size:12px}
+#lab-caida .cd-steps b{display:block;color:var(--accent);font:700 12px var(--mono);margin-bottom:5px}
+#lab-caida .cd-ex-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start}
+#lab-caida .cd-ex-grid>.panel{min-width:0}
+#lab-caida .cd-tablewrap{overflow-x:auto}
+#lab-caida .trytab{min-width:430px}
+#lab-caida .trytab td,#lab-caida .trytab th{padding:0 3px}
+#lab-caida .trytab input{min-width:60px;padding:0 7px}
+#lab-caida .cd-why{list-style:none;padding:10px 12px;display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--inset);font-size:13px;line-height:1.45}
+#lab-caida .cd-why li span{display:inline-block;width:18px;font-weight:800;color:var(--ok)}
+#lab-caida .cd-why li.bad span{color:var(--bad)}#lab-caida .cd-why li.warn span{color:var(--warn)}
+#lab-caida .cd-pc{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--inset)}
+#lab-caida .cd-pc[hidden]{display:none}
+@media(max-width:900px){#lab-caida .cd-layout,#lab-caida .cd-ex-grid{grid-template-columns:1fr}}
+@media(max-width:550px){#lab-caida .cd-metrics,#lab-caida .cd-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Cómo se calcula la caída de tensión</summary>
 <div class="in">
 <div class="box2"><h4>Monofásica (230 V)</h4><p class="f" style="margin:0 0 6px">e = 2 · Pc · l / (σ · S · V)</p><p style="margin:0">El 2 aparece porque la corriente va por la fase y vuelve por el neutro: recorre dos veces la longitud.</p></div>
-<div class="box2"><h4>Trifásica (400 V)</h4><p class="f" style="margin:0 0 6px">e = Pc · l / (σ · S · V)</p><p style="margin:0">Pc es la potencia de cálculo (W), l la longitud (m), S la sección (mm²) y σ la conductividad del cobre: <b>48</b> con aislamiento de PVC.</p></div>
-<div class="box2" style="border-color:#36e2e855;background:#36e2e810"><h4>Pasar a %</h4><p class="f" style="margin:0 0 6px">e (%) = e / V · 100</p><p style="margin:0">Se divide la caída entre la tensión de la línea (230 V o 400 V). El límite es el <b>3 %</b>.</p></div>
-<div class="box2"><h4>Prueba y error</h4><p style="margin:0">Empieza por la sección más pequeña que admita la corriente. Si la caída pasa del 3 %, prueba la siguiente, hasta encontrar la primera que cumpla. Esa es la manguera.</p></div>
+<div class="box2"><h4>Trifásica equilibrada (400 V)</h4><p class="f" style="margin:0 0 6px">e = Pc · l / (σ · S · V)</p><p style="margin:0">Pc es la potencia de cálculo (W), l la longitud (m), S la sección (mm²) y σ la conductividad de cálculo: <b>48 m/(Ω·mm²)</b>, valor adoptado en el ejercicio para cobre/PVC. Modelo resistivo simplificado; se desprecia la reactancia.</p></div>
+<div class="box2" style="border-color:#36e2e855;background:#36e2e810"><h4>Pasar a %</h4><p class="f" style="margin:0 0 6px">e (%) = e / V · 100</p><p style="margin:0">Se divide la caída entre la tensión de la línea (230 V o 400 V). En este laboratorio adoptamos un límite del <b>3 %</b> para la línea estudiada. No es un límite universal de todas las instalaciones.</p></div>
+<div class="box2"><h4>Prueba y error</h4><p style="margin:0">Empieza por la sección más pequeña que admita la corriente. Si la caída pasa del 3 %, prueba la siguiente, hasta encontrar la primera que cumpla. Esa es la sección mínima que cumple ambos criterios en el modelo.</p></div>
 </div></details>
-<div class="panel">
-<h3>Explora</h3>
-<div class="explore">
-<div>
-<div class="seg" role="group" aria-label="Tipo de línea" style="margin-bottom:12px"><button id="xMono" aria-pressed="true">Monofásica 230 V</button><button id="xTri" aria-pressed="false">Trifásica 400 V</button></div>
-<div class="sl"><label for="xL">Longitud del cable <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
+<div class="labhead"><span class="kicker">SIMULACIÓN</span><h3 style="margin:4px 0">Comprende y experimenta</h3><p>Observa la tensión al principio y al final de la línea. Cambia una variable cada vez.</p></div>
+<div class="panel guided-practice"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Qué tienes que comprobar</h3><span class="gp-score" id="cdGuideScore">0 / 4</span></div><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de simulación · Cuadro a FOH</h3><button class="btn ghost" id="xReset">Reiniciar</button></div>
+<div class="cd-layout" style="margin-top:12px">
+<div class="cd-controls"><div class="seg" role="group" aria-label="Tipo de línea"><button id="xMono" aria-pressed="true">Mono · 230 V</button><button id="xTri" aria-pressed="false">Tri · 400 V</button></div>
+<div class="sl"><label for="xL">Longitud <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
 <div class="sl"><label for="xS">Sección <b id="xSv"></b></label><input id="xS" type="range" min="0" max="5" step="1" value="3"></div>
 <div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
-</div>
-<div style="display:flex;flex-direction:column;gap:12px">
-<svg class="scene2" id="xScene" viewBox="0 0 520 150" role="img" aria-label="Cuadro, manguera y FOH"></svg>
-<div class="row" style="justify-content:space-between;align-items:flex-end"><div><span style="font-size:13px;color:var(--dim);font-weight:700">CAÍDA</span><div class="big" id="xPct"></div></div><div style="text-align:right;font:600 14px var(--mono);color:var(--muted)" id="xV"></div></div>
-<div class="gauge" aria-hidden="true"><i id="xBar"></i><span class="lim" style="left:50%"></span></div>
-<div style="display:flex;justify-content:space-between;font:600 12px var(--mono);color:var(--dim)"><span>0 %</span><span>3 % límite</span><span>6 %</span></div>
-<p class="formula" id="xF" style="margin:0"></p>
-</div>
-</div>
-</div>
+<p class="cd-note">Más longitud o potencia aumenta la caída. Más sección la reduce. En trifásica se supone carga equilibrada.</p></div>
+<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 720 265" role="img" aria-label="Cuadro, manguera, FOH y perfil de caída de tensión"></svg>
+<div class="cd-metrics" aria-live="polite"><div class="cd-metric"><span>Tensión origen</span><b id="xOrigin"></b></div><div class="cd-metric"><span>Tensión llegada estimada</span><b id="xEnd"></b></div><div class="cd-metric"><span>Caída (V)</span><b id="xV"></b></div><div class="cd-metric"><span>Caída (%)</span><b id="xPct"></b></div></div>
+<div class="gauge" aria-hidden="true"><i id="xBar"></i><span class="lim" style="left:50%"></span></div><div style="display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--dim)"><span>0 %</span><span>3 % objetivo</span><span>6 % o más</span></div>
+<p class="cd-status" id="xStatus" aria-live="polite"></p><p class="formula" id="xF" style="margin:0"></p></div></div></div>
+<div class="labhead"><span class="kicker">PRÁCTICA</span><h3 style="margin:4px 0">Ejercicios</h3><p>Selecciona la sección mínima que cumple los criterios de cada nivel.</p></div>
+<div class="cd-steps"><div><b>01 · DATOS</b>Identifica tensión, potencia y longitud.</div><div><b>02 · VOLTIOS</b>Calcula la caída para cada sección necesaria.</div><div><b>03 · PORCENTAJE</b>Comprueba el 3 % y la intensidad si procede.</div><div><b>04 · ELECCIÓN</b>Selecciona la menor sección que cumple.</div></div>
 <div class="panel"><div class="levels" id="clevels" role="list"></div></div>
-<div class="grid2">
+<div class="cd-ex-grid">
 <div class="panel">
 <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 id="cTitle" style="margin:0"></h3><button class="btn ghost" id="cNew">Nuevo ejercicio</button></div>
 <p class="statement" id="cStatement"></p>
-<svg class="scene2" id="cScene" viewBox="0 0 520 150" role="img" aria-label="Esquema del ejercicio"></svg>
-<div class="facts" id="cFacts"></div>
+<svg class="scene2" id="cScene" viewBox="0 0 720 145" role="img" aria-label="Esquema del ejercicio"></svg>
+<div class="facts" id="cFacts"></div><div id="cPcBox" class="cd-pc" hidden><label for="cPcInput">Potencia de cálculo Pc (W)</label><div class="mini"><input id="cPcInput" inputmode="decimal" placeholder="W"><button class="btn ghost" id="cPcCheck">Comprobar Pc</button></div><p id="cPcMsg" class="cd-note" aria-live="polite"></p></div>
 </div>
 <div class="panel">
 <h3 style="font-size:16px">Prueba secciones</h3>
-<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Calcula la caída de las secciones que necesites, de menor a mayor, hasta encontrar la primera que cumple. No hace falta rellenar todas.</p>
-<table class="trytab"><thead><tr><th>Sección</th><th id="cAdmH">I adm.</th><th>e (V)</th><th>e (%)</th><th>¿Cumple?</th></tr></thead><tbody id="cBody"></tbody></table>
+<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Calcula desde la menor sección admisible por intensidad (si se exige) hasta la primera que cumple la caída. Completa V, % y Sí/No en cada fila necesaria.</p>
+<div class="cd-tablewrap"><table class="trytab"><thead><tr><th>Sección</th><th id="cAdmH">I adm.</th><th>e (V)</th><th>e (%)</th><th>¿Cumple?</th></tr></thead><tbody id="cBody"></tbody></table></div>
 <div style="margin-top:10px"><p style="margin:0 0 6px;font-weight:800">Manguera elegida</p><div class="opts" id="cPick"></div></div>
-<div class="row" style="margin-top:14px"><button class="btn primary" id="cCheck">Comprobar</button><button class="btn alt" id="cSol">Ver la resolución</button><button class="btn ghost" id="cClear">Borrar</button></div>
-<div id="cMsg"></div>
+<div class="row" style="margin-top:14px"><button class="btn primary" id="cCheck">Verificar ejercicio</button><button class="btn alt" id="cSol">Ver la resolución</button><button class="btn ghost" id="cClear">Borrar</button></div>
+<div id="cMsg" aria-live="polite"></div>
 </div>
 </div>
 </section>
@@ -1645,22 +1672,38 @@ lnGen(0);
 const SIG=48,SECS=CAB.map(c=>c[0]);
 const drop=(tri,Pc,l,S)=>tri?Pc*l/(SIG*S*400):2*Pc*l/(SIG*S*230);
 const pct=(tri,e)=>e/(tri?400:230)*100;
-function sceneSVG(l,S,ok,label){const col=ok==null?'#7d8aa6':ok?'#36e2e8':'#ff7a7a';const w=Math.max(4,Math.min(14,2+S*0.5));
- return `<rect x="14" y="44" width="80" height="62" rx="10" fill="#132a36" stroke="#36e2e8" stroke-width="2"/><text x="54" y="72" text-anchor="middle" fill="#eaf4f6" font-size="13" font-weight="800">CUADRO</text><text x="54" y="90" text-anchor="middle" fill="#a9c6cc" font-size="11">origen</text>
- <path d="M94 75 C170 75 170 120 250 120 S340 30 420 75" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>
- <rect x="420" y="44" width="86" height="62" rx="10" fill="#222737" stroke="#ff9f43" stroke-width="2"/><text x="463" y="72" text-anchor="middle" fill="#eaf4f6" font-size="13" font-weight="800">FOH</text><text x="463" y="90" text-anchor="middle" fill="#a9c6cc" font-size="11">mesa y racks</text>
- <text x="257" y="146" text-anchor="middle" fill="${col}" font-size="13" font-weight="700" font-family="JetBrains Mono,monospace">${label||''}</text>
- <text x="257" y="26" text-anchor="middle" fill="#a9c6cc" font-size="13" font-weight="700">l = ${fmt(l,0)} m</text>`}
-let xs={tri:false};
-function xDraw(){const l=+$('xL').value,S=SECS[+$('xS').value],P=+$('xP').value;const e=drop(xs.tri,P,l,S),pc=pct(xs.tri,e);const ok=pc<=3;
- $('xLv').textContent=l+' m';$('xSv').textContent=pfTxt(S)+' mm²';$('xPv').textContent=fW(P)+' W';
- $('xPct').textContent=fmt(pc)+' %';$('xPct').style.color=ok?'var(--accent)':'var(--bad)';$('xV').textContent=`e = ${fmt(e)} V de ${xs.tri?400:230} V`;
+function sceneSVG(l,S,ok,label,tri=false,e=null){const col=ok==null?'#94a9b5':ok?'#36e2e8':'#ff8585',V=tri?400:230,pc=e==null?null:pct(tri,e),w=Math.max(7,Math.min(16,6+Math.sqrt(S)*1.6));const txt=(x,y,t,fill='#c1d5df',size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'" font-weight="700">'+t+'</text>';const cable='M139 82 C210 82 210 114 275 114 S355 49 420 75 S505 96 582 82';
+ let g='<defs><linearGradient id="cdBody'+(e==null?'Ex':'Sim')+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#657582"/><stop offset=".18" stop-color="#344450"/><stop offset="1" stop-color="#16232d"/></linearGradient><pattern id="cdGrid'+(e==null?'Ex':'Sim')+'" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" stroke="#68879a" stroke-opacity=".08" fill="none"/></pattern></defs>';const suffix=e==null?'Ex':'Sim';
+ g+='<rect width="720" height="'+(e==null?145:265)+'" rx="12" fill="#0b1821"/><rect width="720" height="'+(e==null?145:265)+'" rx="12" fill="url(#cdGrid'+suffix+')"/>';
+ g+='<path d="'+cable+'" stroke="#02080c" stroke-width="'+(w+4)+'" fill="none" stroke-linecap="round"/><path d="'+cable+'" stroke="#33444e" stroke-width="'+w+'" fill="none" stroke-linecap="round"/><path d="'+cable+'" stroke="#82929b" stroke-width="1.5" opacity=".65" fill="none"/>';
+ g+='<rect x="18" y="34" width="124" height="94" rx="8" fill="#080f15"/><rect x="18" y="31" width="120" height="94" rx="8" fill="url(#cdBody'+suffix+')" stroke="#82939e"/><rect x="26" y="39" width="104" height="78" rx="4" fill="#18252e" stroke="#60717c"/>';
+ for(let n=0;n<(tri?3:2);n++){let x=35+n*29;g+='<rect x="'+x+'" y="46" width="25" height="35" rx="2" fill="#b7c1c6" stroke="#778891"/><rect x="'+(x+5)+'" y="54" width="15" height="11" rx="2" fill="#1e303b"/><path d="M'+(x+7)+' 55h11" stroke="#82939d" stroke-width="3"/>'}
+ g+='<circle cx="78" cy="99" r="13" fill="'+(tri?'#9c3438':'#276aa1')+'" stroke="#7d8f9a"/><circle cx="78" cy="99" r="8" fill="#19242c"/>'+[[-4,-3],[4,-3],[0,4],...(tri?[[-5,4],[5,4]]:[])].map(([x,y])=>'<circle cx="'+(78+x)+'" cy="'+(99+y)+'" r="1.8" fill="#b6c1c8"/>').join('');
+ g+='<rect x="582" y="36" width="120" height="90" rx="7" fill="#080f15"/><rect x="582" y="33" width="118" height="90" rx="6" fill="url(#cdBody'+suffix+')" stroke="#82939e"/><rect x="591" y="42" width="100" height="28" rx="3" fill="#14222c"/><rect x="599" y="49" width="40" height="12" rx="2" fill="#287b83"/><path d="M602 58l7-5 5 4 9-5 10 5" fill="none" stroke="#75f0e2"/>';
+ for(let y of [76,94]){g+='<rect x="591" y="'+y+'" width="100" height="15" rx="2" fill="#111e28" stroke="#4a5b67"/><path d="M599 '+(y+5)+'h48M599 '+(y+9)+'h48" stroke="#627480"/><circle cx="680" cy="'+(y+7)+'" r="3" fill="#36e2e8"/>'}
+ g+=txt(78,22,'CUADRO')+txt(642,22,'FOH / ESCENARIO')+txt(360,25,'LONGITUD · '+fmt(l,0)+' m')+txt(360,138,label||'',col,13);
+ const cs=tri?['#aa7047','#22282e','#a2aab0','#397ed0','#5ba951']:['#aa7047','#397ed0','#5ba951'];g+='<circle cx="360" cy="78" r="28" fill="#0b1218" stroke="#718591" stroke-width="2"/>';cs.forEach((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/cs.length,x=360+14*Math.cos(a),y=78+14*Math.sin(a);g+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+v+'" stroke="'+(i===cs.length-1?'#e4d44b':'#9da9b0')+'" stroke-width="1.4"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#bf8750" stroke="#f0bc86" stroke-width=".7"/>'});
+ if(e!=null){const x0=80,x1=642,y0=178,y3=198,y6=218,y10=245,yEnd=y0+Math.min(pc,10)*6.7;g+=txt(360,159,'PERFIL DE CAÍDA · ESCALA 0–10 %','#8fa8b6',10);g+='<path d="M80 178H642M80 245H642" stroke="#3b5261" stroke-dasharray="3 4"/><path d="M80 '+y3+'H642" stroke="#ffb16b" stroke-dasharray="6 4"/><path d="M80 178L642 '+yEnd+' L642 178Z" fill="'+col+'" opacity=".10"/><path d="M80 178L642 '+yEnd+'" stroke="'+col+'" stroke-width="3" fill="none"/><circle cx="80" cy="178" r="4" fill="#dbeef2"/><circle cx="642" cy="'+yEnd+'" r="5" fill="'+col+'"/>'+txt(49,182,'0 %','#90a8b7',10)+txt(49,202,'3 %','#ffb16b',10)+txt(45,249,'10 %','#90a8b7',10)+txt(360,259,'Distancia desde el cuadro · '+fmt(l,0)+' m','#90a8b7',10)+txt(80,169,V+' V','#dce9ec',11)+txt(642,169,pc<100?fmt(V-e)+' V est.':'Fuera de modelo',col,11);if(pc>10)g+=txt(565,235,'> 10 %',col,10)}
+ return g}
+let xs={tri:false},cdGuide=null;
+function xState(){return {tri:xs.tri,l:+$('xL').value,S:SECS[+$('xS').value],P:+$('xP').value}}
+function xSet(s){xs.tri=s.tri;$('xMono').setAttribute('aria-pressed',String(!s.tri));$('xTri').setAttribute('aria-pressed',String(s.tri));$('xL').value=s.l;$('xS').value=SECS.indexOf(s.S);$('xP').value=s.P;xDraw()}
+function xDraw(){const s=xState(),{tri,l,S,P}=s,V=tri?400:230,e=drop(tri,P,l,S),pc=pct(tri,e),ok=pc<=3;
+ $('xLv').textContent=l+' m';$('xSv').textContent=pfTxt(S)+' mm²';$('xPv').textContent=fW(P)+' W';$('xOrigin').textContent=V+' V';$('xEnd').textContent=e<V?fmt(V-e)+' V':'—';$('xV').textContent=fmt(e)+' V';$('xPct').textContent=fmt(pc)+' %';['xEnd','xV','xPct','xStatus'].forEach(id=>$(id).style.color=ok?'var(--accent)':'var(--bad)');
  $('xBar').style.width=Math.min(100,pc/6*100)+'%';$('xBar').style.background=ok?'var(--accent)':'var(--bad)';
- $('xScene').innerHTML=sceneSVG(l,S,ok,`${pfTxt(S)} mm² · ${ok?'cumple':'no cumple'}`);
- $('xF').textContent=xs.tri?`e = Pc · l / (σ · S · V) = ${fW(P)} · ${l} / (48 · ${pfTxt(S)} · 400) = ${fmt(e)} V`:`e = 2 · Pc · l / (σ · S · V) = 2 · ${fW(P)} · ${l} / (48 · ${pfTxt(S)} · 230) = ${fmt(e)} V`}
+ $('xScene').innerHTML=sceneSVG(l,S,ok,pfTxt(S)+' mm² · '+(tri?'5':'3')+' conductores · esquema de recorrido',tri,e);
+ $('xStatus').textContent=e>=V?'Fuera del rango útil del modelo: la caída calculada alcanza la tensión nominal.':ok?'Cumple el criterio de caída del 3 %. Falta verificar intensidad y protección.':'No cumple el criterio de caída. Aumenta la sección, acorta la línea o reduce la carga.';
+ $('xF').textContent=(tri?'e = Pc · l / (σ · S · V) = ':'e = 2 · Pc · l / (σ · S · V) = 2 · ')+fW(P)+' · '+l+' / (48 · '+pfTxt(S)+' · '+V+') = '+fmt(e)+' V\n e (%) = '+fmt(e)+' / '+V+' · 100 = '+fmt(pc)+' %';
+ if(cdGuide)cdGuide.check(s,{pc,e})}
 ['xL','xS','xP'].forEach(id=>$(id).oninput=xDraw);
-$('xMono').onclick=()=>{xs.tri=false;$('xMono').setAttribute('aria-pressed',true);$('xTri').setAttribute('aria-pressed',false);xDraw()};
-$('xTri').onclick=()=>{xs.tri=true;$('xMono').setAttribute('aria-pressed',false);$('xTri').setAttribute('aria-pressed',true);xDraw()};
+$('xMono').onclick=()=>xSet({...xState(),tri:false});$('xTri').onclick=()=>xSet({...xState(),tri:true});
+const CD_GUIDE=[
+ {label:'Corrige una caída excesiva',start:{tri:false,l:90,S:6,P:5520},hint:'Sin cambiar potencia ni longitud, aumenta la sección hasta cumplir el 3 %.',ok:(s,q)=>!s.tri&&s.l===90&&s.P===5520&&s.S>6&&q.pc<=3,result:'Una sección mayor reduce la resistencia y la caída.'},
+ {label:'La longitud importa',start:{tri:false,l:120,S:10,P:5520},hint:'Mantén sección y potencia; reduce la longitud a 60 m.',ok:s=>!s.tri&&s.l===60&&s.S===10&&s.P===5520,result:'Al reducir a la mitad la longitud, la caída también se reduce a la mitad.'},
+ {label:'La potencia importa',start:{tri:false,l:90,S:10,P:5520},hint:'Duplica la potencia a 11.040 W, sin modificar los demás datos.',ok:s=>!s.tri&&s.l===90&&s.S===10&&s.P===11040,result:'Con las demás variables constantes, duplicar la potencia duplica la caída del modelo.'},
+ {label:'Compara mono y trifásica',start:{tri:false,l:90,S:6,P:5520},hint:'Cambia a trifásica manteniendo longitud, sección y potencia total.',ok:s=>s.tri&&s.l===90&&s.S===6&&s.P===5520,result:'En trifásica equilibrada, para igual potencia total, la caída porcentual es menor.'}
+];
+cdGuide=gpMake('cd',CD_GUIDE,t=>xSet(t.start));$('xReset').onclick=()=>{cdGuide.clear();xSet({tri:false,l:90,S:10,P:5520})};
 
 const CL=[
  {name:'Monofásica',hint:'FOH a 30-60 m. Solo caída de tensión.',tri:false,l:[30,60],amp:false,inst:false},
@@ -1682,27 +1725,30 @@ function cdDraw(full=true){const L=CL[cd.lvl];
  $('clevels').querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{cdGen(+b.dataset.i);cdDraw()});
  $('cTitle').textContent=`Nivel ${cd.lvl+1} · ${L.name}`;
  $('cStatement').textContent=`La FOH está a ${cd.l} m del cuadro y no se puede mover. La línea es ${cd.tri?'trifásica (400 V)':'monofásica (230 V)'}, con mangueras de cobre aisladas en PVC (σ = 48). ${L.inst?`La potencia instalada en la FOH es de ${fW(cd.Pi)} W: calcula primero la potencia de cálculo.`:`La potencia de cálculo de la línea es de ${fW(cd.Pc)} W.`} ${L.amp?`La protección de la línea es de ${cd.prot} A, así que la manguera tiene que admitir más de ${cd.prot} A y además cumplir la caída.`:''} Elige la menor sección con una caída de tensión de como máximo el 3 %.`;
- $('cScene').innerHTML=sceneSVG(cd.l,cd.pick||4,null,cd.pick?pfTxt(cd.pick)+' mm²':'¿sección?');
+ $('cScene').innerHTML=sceneSVG(cd.l,cd.pick||4,null,cd.pick?pfTxt(cd.pick)+' mm²':'Sección por determinar',cd.tri);
  $('cFacts').innerHTML=`<div class="fact"><span>Longitud</span><b>${cd.l} m</b></div><div class="fact"><span>${L.inst?'P instalada':'Pc'}</span><b>${fW(L.inst?cd.Pi:cd.Pc)} W</b></div><div class="fact"><span>Tensión</span><b>${cd.tri?400:230} V</b></div><div class="fact"><span>σ</span><b>48</b></div>${L.amp?`<div class="fact"><span>Protección</span><b>${cd.prot} A</b></div>`:''}`;
  $('cAdmH').style.display=L.amp?'':'none';
- if(full){$('cBody').innerHTML=CAB.map(([S,a])=>`<tr data-s="${S}"><td class="sec">${pfTxt(S)} mm²</td><td class="num" style="display:${L.amp?'':'none'};font:600 14px var(--mono);color:var(--muted)">${a} A</td><td><input inputmode="decimal" data-k="e" aria-label="Caída en voltios con ${pfTxt(S)} mm²"></td><td><input inputmode="decimal" data-k="p" aria-label="Caída en porcentaje con ${pfTxt(S)} mm²"></td><td><span class="yn" role="group" aria-label="¿Cumple ${pfTxt(S)} mm²?"><button class="y" aria-pressed="false">Sí</button><button class="n" aria-pressed="false">No</button></span></td></tr>`).join('');
+ if(full){cd.pick=null;$('cPcBox').hidden=!L.inst;$('cPcInput').value='';$('cPcInput').className='';$('cPcMsg').textContent='';$('cScene').innerHTML=sceneSVG(cd.l,4,null,'Sección por determinar',cd.tri);$('cBody').innerHTML=CAB.map(([S,a])=>`<tr data-s="${S}"><td class="sec">${pfTxt(S)} mm²</td><td class="num" style="display:${L.amp?'':'none'};font:600 14px var(--mono);color:var(--muted)">${a} A</td><td><input inputmode="decimal" data-k="e" aria-label="Caída en voltios con ${pfTxt(S)} mm²"></td><td><input inputmode="decimal" data-k="p" aria-label="Caída en porcentaje con ${pfTxt(S)} mm²"></td><td><span class="yn" role="group" aria-label="¿Cumple ${pfTxt(S)} mm²?"><button class="y" aria-pressed="false">Sí</button><button class="n" aria-pressed="false">No</button></span></td></tr>`).join('');
   $('cBody').querySelectorAll('.yn').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g.classList.remove('bad')}));
   $('cPick').innerHTML=SECS.map(S=>`<button class="opt" data-v="${S}" aria-pressed="false">${pfTxt(S)} mm²</button>`).join('');
-  $('cPick').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cd.pick=+b.dataset.v;$('cPick').querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.remove('badc')});$('cScene').innerHTML=sceneSVG(cd.l,cd.pick,null,pfTxt(cd.pick)+' mm²')});
-  $('cMsg').innerHTML=''}}
-$('cCheck').onclick=()=>{const L=CL[cd.lvl];let filled=0,bad=0;
- $('cBody').querySelectorAll('tr').forEach(tr=>{const S=+tr.dataset.s;const e=drop(cd.tri,cd.Pc,cd.l,S),pc=pct(cd.tri,e);const amp=CAB.find(c=>c[0]===S)[1]>cd.prot;const meets=pc<=3&&(!L.amp||amp);
-  const ie=tr.querySelector('[data-k=e]'),ip=tr.querySelector('[data-k=p]');[ie,ip].forEach(x=>x.classList.remove('ok','bad'));
-  const ve=parse(ie.value),vp=parse(ip.value);const yn=tr.querySelector('.yn');const y=yn.querySelector('.y').getAttribute('aria-pressed')==='true',n=yn.querySelector('.n').getAttribute('aria-pressed')==='true';
-  if(isFinite(ve)){filled++;if(Math.abs(ve-e)<=Math.max(0.05,e*0.01))ie.classList.add('ok');else{ie.classList.add('bad');bad++}}
-  if(isFinite(vp)){if(Math.abs(vp-pc)<=Math.max(0.02,pc*0.01))ip.classList.add('ok');else{ip.classList.add('bad');bad++}}
-  if(y||n){if((y&&!meets)||(n&&meets)){yn.classList.add('bad');bad++}}});
- const ok=cd.pick===cd.ans;if(cd.pick!=null&&!ok)$('cPick').querySelector(`[data-v="${cd.pick}"]`).classList.add('badc');
- $('cScene').innerHTML=sceneSVG(cd.l,cd.pick||4,cd.pick?ok:null,cd.pick?pfTxt(cd.pick)+' mm²'+(ok?' · cumple':''):'¿sección?');
- if(ok&&!bad){cd.done.add(cd.lvl);$('cMsg').innerHTML=`<p class="msg ok">¡Correcto! ${pfTxt(cd.ans)} mm² es la menor manguera que cumple.</p><div class="row" style="margin-top:8px"><button class="btn" id="cAgain">Otro ejercicio de este nivel</button>${cd.lvl<CL.length-1?'<button class="btn primary" id="cNext">Siguiente nivel →</button>':''}</div>`;$('cAgain').onclick=()=>{cdGen(cd.lvl);cdDraw()};if($('cNext'))$('cNext').onclick=()=>{cdGen(cd.lvl+1);cdDraw()};$('clevels').querySelectorAll('.lvl')[cd.lvl].classList.add('done');return}
- let tip='';if(bad)tip=`Hay ${bad} valor${bad>1?'es':''} mal en la tabla (en rojo). Revisa la fórmula: ${cd.tri?'trifásica, sin el 2 y con 400 V':'monofásica, con el 2 delante y 230 V'}${L.inst?', y usa la potencia de cálculo (P instalada × 0,8)':''}.`;
- else if(cd.pick==null)tip='Elige la manguera abajo.';else if(cd.pick>cd.ans)tip='Esa manguera cumple, pero hay otra más pequeña que también cumple.';else tip=L.amp&&CAB.find(c=>c[0]===cd.pick)[1]<=cd.prot?'Esa manguera no admite la corriente de la protección.':'Con esa sección la caída pasa del 3 %.';
- $('cMsg').innerHTML=`<p class="msg ${filled?'info':'bad'}">${tip}</p>`};
+  $('cPick').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cd.pick=+b.dataset.v;$('cPick').querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.remove('badc')});$('cScene').innerHTML=sceneSVG(cd.l,cd.pick,null,pfTxt(cd.pick)+' mm²',cd.tri)});
+  $('cMsg').innerHTML='';$('cBody').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{inp.classList.remove('ok','bad');$('cMsg').innerHTML=''})}}
+function cdRow(S,ve,vp,choice,m){const e=drop(m.tri,m.Pc,m.l,S),pc=pct(m.tri,e),amp=CAB.find(c=>c[0]===S)[1]>m.prot,meets=pc<=3&&(!m.amp||amp);return {e,pc,amp,meets,eOK:isFinite(ve)&&Math.abs(ve-e)<=Math.max(.05,e*.01),pOK:isFinite(vp)&&Math.abs(vp-pc)<=Math.max(.02,pc*.01),choiceOK:choice!==null&&choice===meets}}
+function cdPcVerify(){const ok=near(parse($('cPcInput').value),cd.Pc);$('cPcInput').className=ok?'ok':'bad';$('cPcMsg').textContent=ok?'Potencia de cálculo correcta.':'Revisa Pc = P instalada × 0,8.';return ok}
+$('cPcCheck').onclick=cdPcVerify;$('cPcInput').oninput=()=>{$('cPcInput').className='';$('cPcMsg').textContent='';$('cMsg').innerHTML=''};
+$('cCheck').onclick=()=>{const L=CL[cd.lvl],pcOK=!L.inst||cdPcVerify(),m={...cd,amp:L.amp},details=[],required=SECS.filter((S,k)=>k>=(L.amp?cd.minAmp:0)&&S<=cd.ans);let bad=0,pending=0;
+ $('cBody').querySelectorAll('tr').forEach(tr=>{const S=+tr.dataset.s,ie=tr.querySelector('[data-k=e]'),ip=tr.querySelector('[data-k=p]'),ve=parse(ie.value),vp=parse(ip.value),yn=tr.querySelector('.yn'),y=yn.querySelector('.y').getAttribute('aria-pressed')==='true',n=yn.querySelector('.n').getAttribute('aria-pressed')==='true',choice=y?true:n?false:null,row=cdRow(S,ve,vp,choice,m),req=required.includes(S),issues=[];yn.classList.remove('bad');
+ [[ie,ve,row.eOK,'caída en V'],[ip,vp,row.pOK,'porcentaje']].forEach(([el,v,ok,name])=>{el.classList.remove('ok','bad');if(el.value.trim()!==''){el.classList.add(ok?'ok':'bad');if(!ok){bad++;issues.push(name+' incorrecto')}}else if(req){pending++;issues.push(name+' pendiente')}});
+ if(choice!==null&&!row.choiceOK){yn.classList.add('bad');bad++;issues.push('decisión Sí/No incorrecta')}else if(req&&choice===null){pending++;issues.push('decisión pendiente')}
+ if(issues.length)details.push(['bad',pfTxt(S)+' mm²',issues.join(' · ')]);else if(req)details.push(['ok',pfTxt(S)+' mm²','Cálculos y decisión correctos.'])});
+ const chosen=cd.pick!=null?cdRow(cd.pick,NaN,NaN,null,m):null,optimal=cd.pick===cd.ans,valid=!!chosen&&chosen.meets;const all=pcOK&&!bad&&!pending&&optimal;
+ $('cPick').querySelectorAll('.opt').forEach(b=>b.classList.remove('badc'));if(chosen&&!valid)$('cPick').querySelector('[data-v="'+cd.pick+'"]').classList.add('badc');
+ $('cScene').innerHTML=sceneSVG(cd.l,cd.pick||4,chosen?valid:null,chosen?pfTxt(cd.pick)+' mm² · '+(valid?'cumple criterios':'no cumple'):'Sección por determinar',cd.tri);
+ const checks=[];if(L.inst)checks.push([pcOK?'ok':'bad','Potencia de cálculo',pcOK?'Correcta.':'Revisa el factor de simultaneidad.']);checks.push(...details);
+ if(chosen){checks.push([!L.amp||chosen.amp?'ok':'bad','Intensidad admisible',L.amp?(chosen.amp?'La sección admite más que la protección de '+cd.prot+' A.':'La sección no admite más que la protección de '+cd.prot+' A.'):'No se evalúa en este nivel.']);checks.push([chosen.pc<=3?'ok':'bad','Caída de tensión',chosen.pc<=3?'No supera el 3 %.':'Supera el 3 %. Aumenta la sección.']);checks.push([optimal?'ok':valid?'warn':'bad','Sección elegida',optimal?'Es la mínima que cumple.':valid?'Cumple, pero existe una sección menor que también cumple.':'No cumple todos los criterios.'])}else checks.push(['bad','Sección elegida','Selecciona una manguera.']);
+ const msg=all?'¡Línea bien dimensionada!':valid&&!optimal?'La sección cumple, pero está sobredimensionada para este ejercicio.':pending?'Completa las filas necesarias para justificar la sección.':'Revisa las comprobaciones.';
+ $('cMsg').innerHTML='<p class="msg '+(all?'ok':valid?'info':'bad')+'">'+msg+'</p><ul class="cd-why">'+checks.map(([state,name,detail])=>'<li class="'+state+'"><span aria-hidden="true">'+(state==='ok'?'✓':state==='warn'?'!':'×')+'</span><b>'+name+':</b> '+detail+'</li>').join('')+'</ul>';
+ if(all){cd.done.add(cd.lvl);$('cMsg').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:8px"><button class="btn" id="cAgain">Otro ejercicio de este nivel</button>'+(cd.lvl<CL.length-1?'<button class="btn primary" id="cNext">Siguiente nivel →</button>':'')+'</div>');$('cAgain').onclick=()=>{cdGen(cd.lvl);cdDraw()};if($('cNext'))$('cNext').onclick=()=>{cdGen(cd.lvl+1);cdDraw()};$('clevels').querySelectorAll('.lvl')[cd.lvl].classList.add('done')}};
 $('cSol').onclick=()=>{const L=CL[cd.lvl];const V=cd.tri?400:230;const lines=[];
  if(L.inst)lines.push(`Pc = ${fW(cd.Pi)} × 0,8 = ${fW(cd.Pc)} W`);
  if(L.amp)lines.push(`Por intensidad: la manguera debe admitir más de ${cd.prot} A → desde ${pfTxt(SECS[cd.minAmp])} mm² (${CAB[cd.minAmp][1]} A)`);
