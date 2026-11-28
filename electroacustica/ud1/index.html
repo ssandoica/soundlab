@@ -764,6 +764,18 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-caida .cd-results .gauge,#lab-caida .cd-results .gauge+div{display:none}
 @media(max-width:900px){#lab-caida .cd-layout{grid-template-columns:repeat(2,minmax(0,1fr))}#lab-caida .cd-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#lab-caida .cd-controls h4,#lab-caida .cd-controls .seg,#lab-caida .cd-controls .cd-note{grid-column:1/-1}}
 @media(max-width:560px){#lab-caida .cd-layout{grid-template-columns:1fr}#lab-caida .cd-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Align the three simulation windows around a shared centre. */
+#lab-caida .cd-layout{width:100%;margin-inline:auto;justify-content:center;justify-items:stretch}
+#lab-caida .cd-controls,#lab-caida .cd-visual{min-width:0;width:100%;margin:0;align-self:stretch}
+#lab-caida .cd-controls h4,#lab-caida .cd-visual h4{text-align:center;margin:0 0 8px}
+#lab-caida .cd-visual{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;justify-content:stretch}
+#lab-caida .cd-visual .scene2{display:block;width:100%;height:auto;margin:0 auto;align-self:center;justify-self:center}
+#lab-caida .cd-visual .cd-note{text-align:center;margin:8px 0 0;align-self:end}
+#lab-caida .cd-controls .seg{width:100%;margin-inline:auto}
+#lab-caida .cd-controls .sl{width:100%;min-width:0}
+#lab-caida .cd-controls select{min-width:0;max-width:100%}
+@media(min-width:901px){#lab-caida .cd-layout{grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(0,1fr)}#lab-caida .cd-controls{justify-content:center}#lab-caida .cd-controls h4{margin-bottom:8px}}
+
 
 </style>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Cómo se calcula la caída de tensión</summary>
