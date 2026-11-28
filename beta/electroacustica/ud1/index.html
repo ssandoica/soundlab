@@ -801,8 +801,8 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <div class="in">
 <div class="box2"><h4>Monofásica (230 V)</h4><p class="f" style="margin:0 0 6px">e = 2 · Pc · l / (σ · S · V)</p><p style="margin:0">El 2 aparece porque la corriente va por la fase y vuelve por el neutro: recorre dos veces la longitud.</p></div>
 <div class="box2"><h4>Trifásica equilibrada (400 V)</h4><p class="f" style="margin:0 0 6px">e = Pc · l / (σ · S · V)</p><p style="margin:0">Pc es la potencia de cálculo (W), l la longitud (m), S la sección (mm²) y σ la conductividad de cálculo (m/(Ω·mm²)). </p><p style="margin:6px 0 0">En sonido usamos mangueras de cobre con aislamiento de PVC: <b>σ = 48</b>. Si un enunciado da otro σ (otro material u otra temperatura), usa el del enunciado.</p></div>
-<div class="box2" style="border-color:#36e2e855;background:#36e2e810"><h4>Pasar a %</h4><p class="f" style="margin:0 0 6px">e (%) = e / V · 100</p><p style="margin:0">Se divide la caída entre la tensión de la línea (230 V o 400 V). En este laboratorio adoptamos un límite del <b>3 %</b> para la línea estudiada. No es un límite universal de todas las instalaciones.</p></div>
-<div class="box2"><h4>Prueba y error</h4><p style="margin:0">Empieza por la sección más pequeña que admita la corriente. Si la caída pasa del 3 %, prueba la siguiente, hasta encontrar la primera que cumpla. Esa es la sección mínima que cumple ambos criterios en el modelo.</p></div>
+<div class="box2" style="border-color:#36e2e855;background:#36e2e810"><h4>Pasar a %</h4><p class="f" style="margin:0 0 6px">e (%) = e / V · 100</p><p style="margin:0">Se divide la caída entre la tensión de la línea (230 V o 400 V). El límite es el <b>3 %</b>.</p></div>
+<div class="box2"><h4>Prueba y error</h4><p style="margin:0">Empieza por la sección más pequeña que admita la corriente. Si la caída pasa del 3 %, prueba la siguiente, hasta encontrar la primera que cumpla. Esa es la manguera.</p></div>
 </div></details>
 <div class="labhead"><span class="kicker">SIMULACIÓN</span><h3 style="margin:4px 0">Comprende y experimenta</h3><p>Observa la tensión al principio y al final de la línea. Cambia una variable cada vez.</p></div>
 <details class="panel guided-practice cd-guided"><summary><span>Práctica guiada · 5 retos</span><span class="gp-score" id="cdGuideScore">0 / 5</span></summary><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></details>
@@ -812,7 +812,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <div class="sl"><label for="xL">Longitud <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
 <div class="sl"><label for="xS">Sección <b id="xSv"></b></label><input id="xS" type="range" min="0" max="5" step="1" value="3"></div>
 <div class="sl"><label for="xSigma">Conductividad σ <b id="xSigmaV"></b></label><select id="xSigma" style="width:100%;padding:7px;border-radius:8px;background:var(--inset);color:var(--text);border:1px solid var(--line2)"><option value="56">56 · cobre, referencia 20 °C</option><option value="48" selected>48 · cobre, valor de cálculo</option><option value="44">44 · cobre, valor de cálculo</option><option value="35">35 · aluminio, referencia 20 °C</option><option value="30">30 · aluminio, valor de cálculo</option></select></div><div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
-<p class="cd-note">Más longitud o potencia aumenta la caída; más sección o conductividad la reduce. Valores de σ orientativos, no una tabla de intensidades admisibles.</p></div>
+<p class="cd-note">Más longitud o potencia aumenta la caída; más sección o conductividad la reduce.</p></div>
 <div class="cd-visual cd-install"><h4>02 · Instalación</h4><svg class="scene2" id="xScene" viewBox="0 0 340 245" role="img" aria-label="Cuadro, manguera y FOH"></svg><p class="cd-note">Representación esquemática, no a escala.</p></div>
 <div class="cd-visual cd-plot"><h4>03 · Perfil de tensión</h4><svg class="scene2" id="xPlot" viewBox="0 0 320 245" role="img" aria-label="Caída acumulada y tensión a lo largo del cable"></svg><p class="cd-note">Modelo resistivo · criterio del ejercicio: 3 %.</p></div>
 <div class="cd-results">
@@ -1212,7 +1212,7 @@ document.querySelectorAll('.card[data-lab]').forEach(b=>b.onclick=()=>{location.
 /* ---------- acceso de los alumnos ----------
    En la web publicada solo se abren los laboratorios de SL_OPEN; el resto aparece «En preparación».
    En la vista previa (/beta/) y en local se ve todo. Para abrir un laboratorio, añade su clave aquí. */
-const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto','linea'];
+const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto','linea','caida'];
 const SL_ALL=location.protocol==='file:'||/\/beta\//.test(location.pathname);
 const slOk=k=>SL_ALL||SL_OPEN.includes(k);
 function slGate(){if(SL_ALL)return;
