@@ -733,24 +733,29 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-caida .cd-guided .gp-feedback{margin:6px 0}
 #lab-caida .cd-visual .gauge{height:7px;margin-top:3px}
 @media(max-width:800px){#lab-caida .cd-layout{grid-template-columns:1fr}}
+#lab-caida .cd-visual .scene2{max-height:220px}
+#lab-caida .cd-controls select{font:600 12px var(--ui)}
+#lab-caida .cd-controls .sl{margin:6px 0}
+#lab-caida .cd-visual .gauge{display:none}
+#lab-caida .cd-visual .gauge+div{display:none}
 </style>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Cómo se calcula la caída de tensión</summary>
 <div class="in">
 <div class="box2"><h4>Monofásica (230 V)</h4><p class="f" style="margin:0 0 6px">e = 2 · Pc · l / (σ · S · V)</p><p style="margin:0">El 2 aparece porque la corriente va por la fase y vuelve por el neutro: recorre dos veces la longitud.</p></div>
-<div class="box2"><h4>Trifásica equilibrada (400 V)</h4><p class="f" style="margin:0 0 6px">e = Pc · l / (σ · S · V)</p><p style="margin:0">Pc es la potencia de cálculo (W), l la longitud (m), S la sección (mm²) y σ la conductividad de cálculo: <b>48 m/(Ω·mm²)</b>, valor adoptado en el ejercicio para cobre/PVC. Modelo resistivo simplificado; se desprecia la reactancia.</p></div>
+<div class="box2"><h4>Trifásica equilibrada (400 V)</h4><p class="f" style="margin:0 0 6px">e = Pc · l / (σ · S · V)</p><p style="margin:0">Pc es la potencia de cálculo (W), l la longitud (m), S la sección (mm²) y σ la conductividad de cálculo (m/(Ω·mm²)). Depende del material y de su temperatura: no es una constante universal. Usa el valor de σ indicado en cada enunciado. Modelo resistivo simplificado; se desprecia la reactancia.</p></div>
 <div class="box2" style="border-color:#36e2e855;background:#36e2e810"><h4>Pasar a %</h4><p class="f" style="margin:0 0 6px">e (%) = e / V · 100</p><p style="margin:0">Se divide la caída entre la tensión de la línea (230 V o 400 V). En este laboratorio adoptamos un límite del <b>3 %</b> para la línea estudiada. No es un límite universal de todas las instalaciones.</p></div>
 <div class="box2"><h4>Prueba y error</h4><p style="margin:0">Empieza por la sección más pequeña que admita la corriente. Si la caída pasa del 3 %, prueba la siguiente, hasta encontrar la primera que cumpla. Esa es la sección mínima que cumple ambos criterios en el modelo.</p></div>
 </div></details>
 <div class="labhead"><span class="kicker">SIMULACIÓN</span><h3 style="margin:4px 0">Comprende y experimenta</h3><p>Observa la tensión al principio y al final de la línea. Cambia una variable cada vez.</p></div>
-<details class="panel guided-practice cd-guided"><summary><span>Práctica guiada · 4 retos</span><span class="gp-score" id="cdGuideScore">0 / 4</span></summary><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></details>
+<details class="panel guided-practice cd-guided"><summary><span>Práctica guiada · 5 retos</span><span class="gp-score" id="cdGuideScore">0 / 5</span></summary><p class="gp-note">Selecciona un reto para preparar la simulación.</p><div class="gp-list" id="cdGuideList"></div><p class="gp-feedback" id="cdGuideFeedback" aria-live="polite">Elige una prueba o explora libremente.</p><button class="btn ghost" id="cdGuideReset">Reiniciar retos</button></details>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de simulación · Cuadro a FOH</h3><button class="btn ghost" id="xReset">Reiniciar</button></div>
 <div class="cd-layout" style="margin-top:12px">
 <div class="cd-controls"><div class="seg" role="group" aria-label="Tipo de línea"><button id="xMono" aria-pressed="true">Mono · 230 V</button><button id="xTri" aria-pressed="false">Tri · 400 V</button></div>
 <div class="sl"><label for="xL">Longitud <b id="xLv"></b></label><input id="xL" type="range" min="10" max="200" step="5" value="90"></div>
 <div class="sl"><label for="xS">Sección <b id="xSv"></b></label><input id="xS" type="range" min="0" max="5" step="1" value="3"></div>
-<div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
-<p class="cd-note">Más longitud o potencia aumenta la caída. Más sección la reduce. En trifásica se supone carga equilibrada.</p></div>
-<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 800 205" role="img" aria-label="Cuadro, manguera, FOH y perfil de caída de tensión"></svg>
+<div class="sl"><label for="xSigma">Conductividad σ <b id="xSigmaV"></b></label><select id="xSigma" style="width:100%;padding:7px;border-radius:8px;background:var(--inset);color:var(--text);border:1px solid var(--line2)"><option value="56">56 · cobre, referencia 20 °C</option><option value="48" selected>48 · cobre, valor de cálculo</option><option value="44">44 · cobre, valor de cálculo</option><option value="35">35 · aluminio, referencia 20 °C</option><option value="30">30 · aluminio, valor de cálculo</option></select></div><div class="sl"><label for="xP">Potencia de cálculo <b id="xPv"></b></label><input id="xP" type="range" min="1000" max="20000" step="20" value="5520"></div>
+<p class="cd-note">Más longitud o potencia aumenta la caída; más sección o conductividad la reduce. Valores de σ orientativos, no una tabla de intensidades admisibles.</p></div>
+<div class="cd-visual"><svg class="scene2" id="xScene" viewBox="0 0 800 220" role="img" aria-label="Cuadro, manguera, FOH, perfil de tensión y presupuesto de caída"></svg>
 <div class="cd-metrics" aria-live="polite"><div class="cd-metric"><span>Tensión origen</span><b id="xOrigin"></b></div><div class="cd-metric"><span>Llegada estimada</span><b id="xEnd"></b></div><div class="cd-metric"><span>Caída (V)</span><b id="xV"></b></div><div class="cd-metric"><span>Caída (%)</span><b id="xPct"></b></div></div>
 <div class="gauge" aria-hidden="true"><i id="xBar"></i><span class="lim" style="left:50%"></span></div><div style="display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--dim)"><span>0 %</span><span>3 % objetivo</span><span>6 % o más</span></div>
 <p class="cd-status" id="xStatus" aria-live="polite"></p><p class="formula" id="xF" style="margin:0"></p></div></div></div>
@@ -1691,7 +1696,7 @@ lnGen(0);
    CAÍDA DE TENSIÓN
    ================================================================= */
 const SIG=48,SECS=CAB.map(c=>c[0]);
-const drop=(tri,Pc,l,S)=>tri?Pc*l/(SIG*S*400):2*Pc*l/(SIG*S*230);
+const drop=(tri,Pc,l,S,sigma=SIG)=>tri?Pc*l/(sigma*S*400):2*Pc*l/(sigma*S*230);
 const pct=(tri,e)=>e/(tri?400:230)*100;
 function sceneSVG(l,S,ok,label,tri=false,e=null){
  const sim=e!=null,V=tri?400:230,pc=sim?pct(tri,e):null,col=ok==null?'#90a5b4':ok?'#36e2e8':'#ff8585',id=sim?'cds':'cde',H=sim?205:145;
@@ -1727,23 +1732,47 @@ function sceneSVG(l,S,ok,label,tri=false,e=null){
  if(sim){const y0=151,yMax=192,yLimit=y0+12.3,yEnd=y0+Math.min(pc,10)*4.1,x0=91,x1=704;g+=tx(91,140,V+' V','#dce9ed',11,800)+tx(704,140,e<V?fmt(V-e)+' V est.':'Fuera de modelo',col,11,800)+tx(397,140,'PERFIL DE CAÍDA · 0–10 %','#8fa6b4',10,600);g+='<path d="M91 151H704M91 192H704" stroke="#3b5261" stroke-dasharray="3 4"/><path d="M91 '+yLimit+'H704" stroke="#e4a368" stroke-dasharray="5 4"/><path d="M91 151L704 '+yEnd+' L704 151Z" fill="'+col+'" opacity=".10"/><path d="M91 151L704 '+yEnd+'" fill="none" stroke="'+col+'" stroke-width="2.8"/><circle cx="91" cy="151" r="3.3" fill="#dce8ed"/><circle cx="704" cy="'+yEnd+'" r="4" fill="'+col+'"/>'+tx(82,154,'0 %','#8da4b2',9,600,'end')+tx(82,yLimit+3,'3 %','#e4a368',9,600,'end')+tx(82,195,'10 %','#8da4b2',9,600,'end')+tx(397,202,'Distancia desde el cuadro · '+fmt(l,0)+' m','#8fa6b4',9);if(pc>10)g+=tx(652,188,'> 10 %',col,10,800)}
  else g+=tx(397,140,label||'',col,12,800);
  return g}
+function cdLiveSVG(s,e){
+ const V=s.tri?400:230,p=pct(s.tri,e),ok=p<=3,ink=ok?'#36e2e8':'#ff8585',x0=112,x1=688,dx=x1-x0,y0=94,y1=165,scale=Math.max(6,Math.ceil(p/3)*3),dy=y1-y0,yy=v=>y0+v/scale*dy;
+ const t=(x,y,v,color='#cadde7',size=12,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'">'+v+'</text>';
+ let g='<defs><linearGradient id="cdvBg" x2="0" y2="1"><stop stop-color="#132631"/><stop offset="1" stop-color="#08131c"/></linearGradient><linearGradient id="cdvArea" x2="0" y2="1"><stop stop-color="'+ink+'" stop-opacity=".32"/><stop offset="1" stop-color="'+ink+'" stop-opacity=".015"/></linearGradient><linearGradient id="cdvMetal" x2="0" y2="1"><stop stop-color="#9aaab2"/><stop offset=".25" stop-color="#526670"/><stop offset="1" stop-color="#22313a"/></linearGradient></defs><rect width="800" height="220" rx="12" fill="url(#cdvBg)"/>';
+ g+=t(20,19,'PERFIL DE TENSIÓN A LO LARGO DE LA LÍNEA','#8faab9',10,800,'start')+t(780,19,'MODELO RESISTIVO · '+(s.tri?'3F EQUILIBRADA':'MONOFÁSICA'),'#8faab9',10,700,'end');
+ // Compact industrial endpoint illustrations
+ for(const x of [20,710])g+='<rect x="'+x+'" y="35" width="70" height="46" rx="5" fill="#050c12" stroke="#748892"/><rect x="'+(x+3)+'" y="38" width="64" height="40" rx="3" fill="url(#cdvMetal)"/><rect x="'+(x+7)+'" y="42" width="56" height="32" rx="2" fill="#17242c"/>';
+ for(let i=0;i<(s.tri?4:2);i++){const x=29+i*(s.tri?13:25);g+='<rect x="'+x+'" y="47" width="'+(s.tri?11:21)+'" height="22" rx="1" fill="#c2cbd0"/><rect x="'+(x+2)+'" y="52" width="'+(s.tri?7:17)+'" height="8" rx="1" fill="#344650"/>'}
+ g+='<path d="M715 49L721 40H769L775 49L770 69H720Z" fill="#263741" stroke="#738794"/><rect x="735" y="44" width="20" height="8" rx="1" fill="#246d78"/>';
+ for(let i=0;i<7;i++){const x=723+i*7;g+='<path d="M'+x+' 54v11" stroke="#718691"/><rect x="'+(x-2)+'" y="'+(56+i%3*3)+'" width="4" height="3" rx="1" fill="#d0dce1"/>'}
+ g+=t(55,91,'CUADRO','#9bb1bd',9,800)+t(745,91,'FOH','#9bb1bd',9,800);
+ // cable with sheath, coloured longitudinal conductor marks and resistance information
+ g+='<path d="M90 59H710" stroke="#02070a" stroke-width="14" stroke-linecap="round"/><path d="M90 59H710" stroke="#344750" stroke-width="10" stroke-linecap="round"/><path d="M90 56H710" stroke="#7b919b" stroke-width="1.5" opacity=".8"/>';
+ const palette=s.tri?['#a56b43','#191e23','#a4aeb5','#387fca','#54a45b']:['#a56b43','#387fca','#54a45b'];
+ palette.forEach((v,i)=>{g+='<path d="M350 '+(51+i*3)+'H450" stroke="'+v+'" stroke-width="2.5"/>';if(i===palette.length-1)g+='<path d="M350 '+(51+i*3)+'H450" stroke="#eddb43" stroke-dasharray="5 5" stroke-width="1.5"/>'});
+ g+=t(400,42,s.l+' m · '+pfTxt(s.S)+' mm² · σ '+s.sigma,'#d7e8ee',12,800)+t(400,77,'R de un conductor: '+fmt(s.l/(s.sigma*s.S),3)+' Ω','#9bb1bd',10,600);
+ // explicit scale and sampled voltage along the cable
+ g+='<rect x="'+x0+'" y="'+y0+'" width="'+dx+'" height="'+(yy(3)-y0)+'" fill="#36e2e8" opacity=".045"/>';
+ [0,3,scale].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{const y=yy(v);g+='<path d="M'+x0+' '+y+'H'+x1+'" stroke="'+(v===3?'#e4ad75':'#34505f')+'" stroke-dasharray="'+(v===3?'6 4':'3 5')+'"/>'+t(x0-8,y+3,v+' %',v===3?'#e4ad75':'#91aab8',10,600,'end')});
+ g+='<path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'L'+x1+' '+y0+'Z" fill="url(#cdvArea)"/><path d="M'+x0+' '+y0+'L'+x1+' '+yy(p)+'" stroke="'+ink+'" stroke-width="3" fill="none"/>';
+ for(let i=0;i<=4;i++){const f=i/4,x=x0+dx*f,y=yy(p*f),volts=V-e*f;g+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===0||i===4?4.5:3)+'" fill="'+(i===0?'#dae7ed':ink)+'" stroke="#0a1820" stroke-width="1.4"/><path d="M'+x+' '+(y+5)+'V174" stroke="#49606d" stroke-dasharray="2 4"/>'+t(x,187,fmt(s.l*f,1)+' m','#91aab8',10)+t(x,202,volts>0?fmt(volts,1)+' V':'—',i===4?ink:'#dce8ed',13,800)}
+ g+=t(780,yy(3)+3,'límite 3 %','#e4ad75',10,600,'end');
+ return g}
 let xs={tri:false},cdGuide=null;
-function xState(){return {tri:xs.tri,l:+$('xL').value,S:SECS[+$('xS').value],P:+$('xP').value}}
-function xSet(s){xs.tri=s.tri;$('xMono').setAttribute('aria-pressed',String(!s.tri));$('xTri').setAttribute('aria-pressed',String(s.tri));$('xL').value=s.l;$('xS').value=SECS.indexOf(s.S);$('xP').value=s.P;xDraw()}
-function xDraw(){const s=xState(),{tri,l,S,P}=s,V=tri?400:230,e=drop(tri,P,l,S),pc=pct(tri,e),ok=pc<=3;
- $('xLv').textContent=l+' m';$('xSv').textContent=pfTxt(S)+' mm²';$('xPv').textContent=fW(P)+' W';$('xOrigin').textContent=V+' V';$('xEnd').textContent=e<V?fmt(V-e)+' V':'—';$('xV').textContent=fmt(e)+' V';$('xPct').textContent=fmt(pc)+' %';['xEnd','xV','xPct','xStatus'].forEach(id=>$(id).style.color=ok?'var(--accent)':'var(--bad)');
+function xState(){return {tri:xs.tri,l:+$('xL').value,S:SECS[+$('xS').value],P:+$('xP').value,sigma:+$('xSigma').value}}
+function xSet(s){xs.tri=s.tri;$('xMono').setAttribute('aria-pressed',String(!s.tri));$('xTri').setAttribute('aria-pressed',String(s.tri));$('xL').value=s.l;$('xS').value=SECS.indexOf(s.S);$('xP').value=s.P;$('xSigma').value=s.sigma??48;xDraw()}
+function xDraw(){const s=xState(),{tri,l,S,P,sigma}=s,V=tri?400:230,e=drop(tri,P,l,S,sigma),pc=pct(tri,e),ok=pc<=3;
+ $('xSigmaV').textContent=sigma+' m/(Ω·mm²)';$('xLv').textContent=l+' m';$('xSv').textContent=pfTxt(S)+' mm²';$('xPv').textContent=fW(P)+' W';$('xOrigin').textContent=V+' V';$('xEnd').textContent=e<V?fmt(V-e)+' V':'—';$('xV').textContent=fmt(e)+' V';$('xPct').textContent=fmt(pc)+' %';['xEnd','xV','xPct','xStatus'].forEach(id=>$(id).style.color=ok?'var(--accent)':'var(--bad)');
  $('xBar').style.width=Math.min(100,pc/6*100)+'%';$('xBar').style.background=ok?'var(--accent)':'var(--bad)';
- $('xScene').innerHTML=sceneSVG(l,S,ok,pfTxt(S)+' mm² · '+(tri?'5':'3')+' conductores · esquema de recorrido',tri,e);
+ $('xScene').innerHTML=cdLiveSVG(s,e);
  $('xStatus').textContent=e>=V?'Fuera del rango útil del modelo: la caída calculada alcanza la tensión nominal.':ok?'Cumple el criterio de caída del 3 %. Falta verificar intensidad y protección.':'No cumple el criterio de caída. Aumenta la sección, acorta la línea o reduce la carga.';
- $('xF').textContent=(tri?'e = Pc · l / (σ · S · V) = ':'e = 2 · Pc · l / (σ · S · V) = 2 · ')+fW(P)+' · '+l+' / (48 · '+pfTxt(S)+' · '+V+') = '+fmt(e)+' V\n e (%) = '+fmt(e)+' / '+V+' · 100 = '+fmt(pc)+' %';
+ $('xF').textContent=(tri?'e = Pc · l / (σ · S · V) = ':'e = 2 · Pc · l / (σ · S · V) = 2 · ')+fW(P)+' · '+l+' / ('+sigma+' · '+pfTxt(S)+' · '+V+') = '+fmt(e)+' V\n e (%) = '+fmt(e)+' / '+V+' · 100 = '+fmt(pc)+' %';
  if(cdGuide)cdGuide.check(s,{pc,e})}
-['xL','xS','xP'].forEach(id=>$(id).oninput=xDraw);
+['xL','xS','xP','xSigma'].forEach(id=>$(id).oninput=xDraw);$('xSigma').onchange=xDraw;
 $('xMono').onclick=()=>xSet({...xState(),tri:false});$('xTri').onclick=()=>xSet({...xState(),tri:true});
 const CD_GUIDE=[
- {label:'Corrige una caída excesiva',start:{tri:false,l:90,S:6,P:5520},hint:'Sin cambiar potencia ni longitud, aumenta la sección hasta cumplir el 3 %.',ok:(s,q)=>!s.tri&&s.l===90&&s.P===5520&&s.S>6&&q.pc<=3,result:'Una sección mayor reduce la resistencia y la caída.'},
- {label:'La longitud importa',start:{tri:false,l:120,S:10,P:5520},hint:'Mantén sección y potencia; reduce la longitud a 60 m.',ok:s=>!s.tri&&s.l===60&&s.S===10&&s.P===5520,result:'Al reducir a la mitad la longitud, la caída también se reduce a la mitad.'},
- {label:'La potencia importa',start:{tri:false,l:90,S:10,P:5520},hint:'Duplica la potencia a 11.040 W, sin modificar los demás datos.',ok:s=>!s.tri&&s.l===90&&s.S===10&&s.P===11040,result:'Con las demás variables constantes, duplicar la potencia duplica la caída del modelo.'},
- {label:'Compara mono y trifásica',start:{tri:false,l:90,S:6,P:5520},hint:'Cambia a trifásica manteniendo longitud, sección y potencia total.',ok:s=>s.tri&&s.l===90&&s.S===6&&s.P===5520,result:'En trifásica equilibrada, para igual potencia total, la caída porcentual es menor.'}
+ {label:'Corrige una caída excesiva',start:{tri:false,l:90,S:6,P:5520},hint:'Sin cambiar potencia ni longitud, aumenta la sección hasta cumplir el 3 %.',ok:(s,q)=>s.sigma===48&&!s.tri&&s.l===90&&s.P===5520&&s.S>6&&q.pc<=3,result:'Una sección mayor reduce la resistencia y la caída.'},
+ {label:'La longitud importa',start:{tri:false,l:120,S:10,P:5520},hint:'Mantén sección y potencia; reduce la longitud a 60 m.',ok:s=>s.sigma===48&&!s.tri&&s.l===60&&s.S===10&&s.P===5520,result:'Al reducir a la mitad la longitud, la caída también se reduce a la mitad.'},
+ {label:'La potencia importa',start:{tri:false,l:90,S:10,P:5520},hint:'Duplica la potencia a 11.040 W, sin modificar los demás datos.',ok:s=>s.sigma===48&&!s.tri&&s.l===90&&s.S===10&&s.P===11040,result:'Con las demás variables constantes, duplicar la potencia duplica la caída del modelo.'},
+ {label:'Compara mono y trifásica',start:{tri:false,l:90,S:6,P:5520},hint:'Cambia a trifásica manteniendo longitud, sección y potencia total.',ok:s=>s.sigma===48&&s.tri&&s.l===90&&s.S===6&&s.P===5520,result:'En trifásica equilibrada, para igual potencia total, la caída porcentual es menor.'},
+ {label:'Compara conductividades',start:{tri:false,l:90,S:10,P:5520,sigma:48},hint:'Mantén longitud, potencia y sección. Selecciona σ = 56 y observa cómo baja la caída.',ok:s=>!s.tri&&s.l===90&&s.S===10&&s.P===5520&&s.sigma===56,result:'Una conductividad mayor implica menor resistencia y menor caída.'}
 ];
 cdGuide=gpMake('cd',CD_GUIDE,t=>xSet(t.start));$('xReset').onclick=()=>{cdGuide.clear();xSet({tri:false,l:90,S:10,P:5520})};
 
@@ -1756,26 +1785,26 @@ const CL=[
 ];
 let cd={lvl:0,done:new Set(),tri:false,l:0,Pc:0,Pi:0,prot:0,ans:null,pick:null};
 function cdGen(i){const L=CL[i];for(let t=0;t<5000;t++){const tri=L.tri===null?Math.random()<.5:L.tri;const l=L.l[0]+5*Math.floor(Math.random()*((L.l[1]-L.l[0])/5+1));
-  const Pi=(tri?rnd([9200,11040,13800,16560,18400,20700,23000]):rnd([2760,3680,4600,5520,6440,6900,8280,9200]));const Pc=Pi*0.8;
+  const Pi=(tri?rnd([9200,11040,13800,16560,18400,20700,23000]):rnd([2760,3680,4600,5520,6440,6900,8280,9200]));const Pc=Pi*0.8;const sigma=rnd([44,48,56]);
   const I=tri?Pc/(Math.sqrt(3)*400*0.8):Pc/(230*0.8);const prot=CAL.find(c=>c>I);if(!prot)continue;
-  const pcs=SECS.map(S=>pct(tri,drop(tri,Pc,l,S)));if(pcs.some(v=>Math.abs(v-3)<0.08))continue;
+  const pcs=SECS.map(S=>pct(tri,drop(tri,Pc,l,S,sigma)));if(pcs.some(v=>Math.abs(v-3)<0.08))continue;
   const minAmp=L.amp?SECS.findIndex((S,k)=>CAB[k][1]>prot):0;const ans=SECS.findIndex((S,k)=>k>=minAmp&&pcs[k]<=3);
   if(ans<0||ans<1||ans===SECS.length-1&&Math.random()<.7)continue;if(L.amp&&ans===minAmp&&Math.random()<.6)continue;
-  Object.assign(cd,{lvl:i,tri,l,Pc,Pi,I,prot,ans:SECS[ans],pick:null,minAmp});return}}
+  Object.assign(cd,{lvl:i,tri,l,Pc,Pi,I,prot,sigma,ans:SECS[ans],pick:null,minAmp});return}}
 function cdDraw(full=true){const L=CL[cd.lvl];
  $('clevels').innerHTML=CL.map((l,i)=>`<button class="lvl${cd.done.has(i)?' done':''}" role="listitem" data-i="${i}" aria-current="${i===cd.lvl}"><b>NIVEL ${i+1}</b><span>${l.name}</span><i>${l.hint}</i></button>`).join('');
  $('clevels').querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{cdGen(+b.dataset.i);cdDraw()});
  $('cTitle').textContent=`Nivel ${cd.lvl+1} · ${L.name}`;
- $('cStatement').textContent=`La FOH está a ${cd.l} m del cuadro y no se puede mover. La línea es ${cd.tri?'trifásica (400 V)':'monofásica (230 V)'}, con mangueras de cobre aisladas en PVC (σ = 48). ${L.inst?`La potencia instalada en la FOH es de ${fW(cd.Pi)} W: calcula primero la potencia de cálculo.`:`La potencia de cálculo de la línea es de ${fW(cd.Pc)} W.`} ${L.amp?`La protección de la línea es de ${cd.prot} A, así que la manguera tiene que admitir más de ${cd.prot} A y además cumplir la caída.`:''} Elige la menor sección con una caída de tensión de como máximo el 3 %.`;
+ $('cStatement').textContent=`La FOH está a ${cd.l} m del cuadro y no se puede mover. La línea es ${cd.tri?'trifásica (400 V)':'monofásica (230 V)'}, con mangueras de cobre aisladas en PVC (σ = ${cd.sigma} m/(Ω·mm²), dato de cálculo). ${L.inst?`La potencia instalada en la FOH es de ${fW(cd.Pi)} W: calcula primero la potencia de cálculo.`:`La potencia de cálculo de la línea es de ${fW(cd.Pc)} W.`} ${L.amp?`La protección de la línea es de ${cd.prot} A, así que la manguera tiene que admitir más de ${cd.prot} A y además cumplir la caída.`:''} Elige la menor sección con una caída de tensión de como máximo el 3 %.`;
  $('cScene').innerHTML=sceneSVG(cd.l,cd.pick||4,null,cd.pick?pfTxt(cd.pick)+' mm²':'Sección por determinar',cd.tri);
- $('cFacts').innerHTML=`<div class="fact"><span>Longitud</span><b>${cd.l} m</b></div><div class="fact"><span>${L.inst?'P instalada':'Pc'}</span><b>${fW(L.inst?cd.Pi:cd.Pc)} W</b></div><div class="fact"><span>Tensión</span><b>${cd.tri?400:230} V</b></div><div class="fact"><span>σ</span><b>48</b></div>${L.amp?`<div class="fact"><span>Protección</span><b>${cd.prot} A</b></div>`:''}`;
+ $('cFacts').innerHTML=`<div class="fact"><span>Longitud</span><b>${cd.l} m</b></div><div class="fact"><span>${L.inst?'P instalada':'Pc'}</span><b>${fW(L.inst?cd.Pi:cd.Pc)} W</b></div><div class="fact"><span>Tensión</span><b>${cd.tri?400:230} V</b></div><div class="fact"><span>σ</span><b>${cd.sigma} m/(Ω·mm²)</b></div>${L.amp?`<div class="fact"><span>Protección</span><b>${cd.prot} A</b></div>`:''}`;
  $('cAdmH').style.display=L.amp?'':'none';
  if(full){cd.pick=null;$('cPcBox').hidden=!L.inst;$('cPcInput').value='';$('cPcInput').className='';$('cPcMsg').textContent='';$('cScene').innerHTML=sceneSVG(cd.l,4,null,'Sección por determinar',cd.tri);$('cBody').innerHTML=CAB.map(([S,a])=>`<tr data-s="${S}"><td class="sec">${pfTxt(S)} mm²</td><td class="num" style="display:${L.amp?'':'none'};font:600 14px var(--mono);color:var(--muted)">${a} A</td><td><input inputmode="decimal" data-k="e" aria-label="Caída en voltios con ${pfTxt(S)} mm²"></td><td><input inputmode="decimal" data-k="p" aria-label="Caída en porcentaje con ${pfTxt(S)} mm²"></td><td><span class="yn" role="group" aria-label="¿Cumple ${pfTxt(S)} mm²?"><button class="y" aria-pressed="false">Sí</button><button class="n" aria-pressed="false">No</button></span></td></tr>`).join('');
   $('cBody').querySelectorAll('.yn').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g.classList.remove('bad')}));
   $('cPick').innerHTML=SECS.map(S=>`<button class="opt" data-v="${S}" aria-pressed="false">${pfTxt(S)} mm²</button>`).join('');
   $('cPick').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cd.pick=+b.dataset.v;$('cPick').querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.remove('badc')});$('cScene').innerHTML=sceneSVG(cd.l,cd.pick,null,pfTxt(cd.pick)+' mm²',cd.tri)});
   $('cMsg').innerHTML='';$('cBody').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{inp.classList.remove('ok','bad');$('cMsg').innerHTML=''})}}
-function cdRow(S,ve,vp,choice,m){const e=drop(m.tri,m.Pc,m.l,S),pc=pct(m.tri,e),amp=CAB.find(c=>c[0]===S)[1]>m.prot,meets=pc<=3&&(!m.amp||amp);return {e,pc,amp,meets,eOK:isFinite(ve)&&Math.abs(ve-e)<=Math.max(.05,e*.01),pOK:isFinite(vp)&&Math.abs(vp-pc)<=Math.max(.02,pc*.01),choiceOK:choice!==null&&choice===meets}}
+function cdRow(S,ve,vp,choice,m){const e=drop(m.tri,m.Pc,m.l,S,m.sigma),pc=pct(m.tri,e),amp=CAB.find(c=>c[0]===S)[1]>m.prot,meets=pc<=3&&(!m.amp||amp);return {e,pc,amp,meets,eOK:isFinite(ve)&&Math.abs(ve-e)<=Math.max(.05,e*.01),pOK:isFinite(vp)&&Math.abs(vp-pc)<=Math.max(.02,pc*.01),choiceOK:choice!==null&&choice===meets}}
 function cdPcVerify(){const ok=near(parse($('cPcInput').value),cd.Pc);$('cPcInput').className=ok?'ok':'bad';$('cPcMsg').textContent=ok?'Potencia de cálculo correcta.':'Revisa Pc = P instalada × 0,8.';return ok}
 $('cPcCheck').onclick=cdPcVerify;$('cPcInput').oninput=()=>{$('cPcInput').className='';$('cPcMsg').textContent='';$('cMsg').innerHTML=''};
 $('cCheck').onclick=()=>{const L=CL[cd.lvl],pcOK=!L.inst||cdPcVerify(),m={...cd,amp:L.amp},details=[],required=SECS.filter((S,k)=>k>=(L.amp?cd.minAmp:0)&&S<=cd.ans);let bad=0,pending=0;
@@ -1794,8 +1823,8 @@ $('cCheck').onclick=()=>{const L=CL[cd.lvl],pcOK=!L.inst||cdPcVerify(),m={...cd,
 $('cSol').onclick=()=>{const L=CL[cd.lvl];const V=cd.tri?400:230;const lines=[];
  if(L.inst)lines.push(`Pc = ${fW(cd.Pi)} × 0,8 = ${fW(cd.Pc)} W`);
  if(L.amp)lines.push(`Por intensidad: la manguera debe admitir más de ${cd.prot} A → desde ${pfTxt(SECS[cd.minAmp])} mm² (${CAB[cd.minAmp][1]} A)`);
- lines.push(cd.tri?`e = Pc · l / (σ · S · 400) = ${fW(cd.Pc)} · ${cd.l} / (48 · S · 400) = ${fmt(cd.Pc*cd.l/(48*400))} / S`:`e = 2 · Pc · l / (σ · S · 230) = 2 · ${fW(cd.Pc)} · ${cd.l} / (48 · S · 230) = ${fmt(2*cd.Pc*cd.l/(48*230))} / S`);
- for(let k=L.amp?cd.minAmp:0;k<SECS.length;k++){const S=SECS[k];const e=drop(cd.tri,cd.Pc,cd.l,S),pc=pct(cd.tri,e);lines.push(`  ${pfTxt(S).padEnd(4)} mm² → e = ${fmt(e)} V → ${fmt(e)} / ${V} · 100 = ${fmt(pc)} %  ${pc<=3?'✓ cumple':'✗ pasa del 3 %'}`);if(S===cd.ans)break}
+ lines.push(cd.tri?`e = Pc · l / (σ · S · 400) = ${fW(cd.Pc)} · ${cd.l} / (${cd.sigma} · S · 400) = ${fmt(cd.Pc*cd.l/(cd.sigma*400))} / S`:`e = 2 · Pc · l / (σ · S · 230) = 2 · ${fW(cd.Pc)} · ${cd.l} / (${cd.sigma} · S · 230) = ${fmt(2*cd.Pc*cd.l/(cd.sigma*230))} / S`);
+ for(let k=L.amp?cd.minAmp:0;k<SECS.length;k++){const S=SECS[k];const e=drop(cd.tri,cd.Pc,cd.l,S,cd.sigma),pc=pct(cd.tri,e);lines.push(`  ${pfTxt(S).padEnd(4)} mm² → e = ${fmt(e)} V → ${fmt(e)} / ${V} · 100 = ${fmt(pc)} %  ${pc<=3?'✓ cumple':'✗ pasa del 3 %'}`);if(S===cd.ans)break}
  lines.push(`\nManguera: ${pfTxt(cd.ans)} mm², la primera que cumple${L.amp?' la intensidad y':''} la caída.`);$('cMsg').innerHTML=`<div class="formula">${lines.join('\n')}</div>`};
 $('cClear').onclick=()=>cdDraw(true);$('cNew').onclick=()=>{cdGen(cd.lvl);cdDraw()};
 cdGen(0);xDraw();
