@@ -712,9 +712,9 @@ function wvFrequencyProgress(f){return Math.log10(Math.max(20,Math.min(20000,f))
 // ventana de tiempo FIJA (no depende de la frecuencia): al subir f caben más ciclos, en proporción
 const WV_WINS=[1,2,5,10,20,50,100];let wvAuto=true;
 function wvZoomMark(){const z=$('wvZT');if(!z)return;z.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(wvAuto?x.dataset.z==='auto':+x.dataset.z===wvZT)))}
-// En «Auto» la ventana solo cambia cuando la onda deja de verse bien (menos de 1,5 ciclos o más de 25);
+// En «Auto» la ventana solo cambia cuando la onda deja de verse bien (menos de 2 ciclos o más de 25);
 // mientras tanto queda fija y los ciclos crecen en proporción a la frecuencia.
-function wvAutoWin(f){const c=f*wvZT/1000;if(c>=1.5&&c<=25)return wvZT;let best=WV_WINS[0],d=1e9;for(const w of WV_WINS){const k=Math.abs(Math.log(f*w/1000/8));if(k<d){d=k;best=w}}return best}
+function wvAutoWin(f){const c=f*wvZT/1000;if(c>=2&&c<=25)return wvZT;let best=WV_WINS[0],d=1e9;for(const w of WV_WINS){const k=Math.abs(Math.log(f*w/1000/8));if(k<d){d=k;best=w}}return best}
 function wvTimeSpan(f,requested){return requested||20}
 // cámara lenta: la ventana entera tarda 4 s en pasar, así que los ciclos por segundo también son proporcionales a f
 function wvVisualRate(f){return f*wvZT/4000}
@@ -739,7 +739,7 @@ function wvFrame(ts){
  wvScope('wvScopeT',spanT,perMs,wvPhase);
  wvAirWidth=wvStagePlot()/(spanT/perMs);wvAirPhase=wvPhase;wvAirMove(wvAirPhase);
  const note=$('wvNoteT'),read=$('wvTimeRead');
- const cyc=spanT/perMs;if(note)note.textContent=(wvAuto?'Auto: ventana de '+fmt(spanT,1)+' ms. ':'')+cyc>60?'Hay demasiados ciclos para verlos: elige una ventana más cerca.':cyc<1?'No cabe ni un ciclo: elige una ventana más amplia.':'Doble de frecuencia: doble de ciclos en la ventana y el doble de rápido.';
+ const cyc=spanT/perMs;if(note)note.textContent=cyc>25?'Con '+fmt(spanT,1)+' ms caben demasiados ciclos: elige una ventana más corta o pulsa Auto.':cyc<2?'Con '+fmt(spanT,1)+' ms no cabe un ciclo completo: elige una ventana más larga o pulsa Auto.':'Doble de frecuencia: doble de ciclos en la ventana y el doble de rápido.';
  if(read)read.textContent='Ventana: '+fmt(spanT,1)+' ms · '+(cyc>=10?fW(cyc):fmt(cyc,1))+' ciclos';
  wvRaf=requestAnimationFrame(wvFrame)
 }
