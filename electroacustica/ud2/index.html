@@ -880,6 +880,13 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 
 @media(max-width:900px){#lab-ef .ef-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#lab-ef .ef-gen{grid-template-columns:1fr}#lab-ef .ef-end{white-space:normal;flex-wrap:wrap;gap:4px}#lab-ef .cb-head{flex-direction:column;align-items:stretch}}
+
+#lab-ef .ef-end{cursor:pointer;color:inherit}#lab-ef .ef-end:hover{filter:brightness(1.2)}
+#lab-ef .ef-end.sel{outline:2px solid #ffffff;outline-offset:2px}
+#lab-ef .ef-end small{font-size:11px}
+#lab-ef .ef-perm{margin:-2px 0 0;text-align:center;font-size:10.5px;color:#8fa6b4}
+#lab-ef .ef-lis button[aria-pressed=true]{background:#e9f6ff;color:#050b10}
+#lab-ef .ef-ovl{font-size:12px}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Electroacústica</small></span>
 <a class="pill" href="../ud1/#ud2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
@@ -1639,10 +1646,13 @@ function efDspMeters(){if(!$('efDsp')){efDMet=0;return}
  efDMet=requestAnimationFrame(efDspMeters)}
 // ---------- MODO 1 · Propagación y suma: vista longitudinal sobre el eje de los subs ----------
 // En el eje, el modelo 1D coincide con el de campo lejano: p_i(x,t) = s(t − τ_i − |x − x_i|/c), s(u) = sen(2πfu) si u ≥ 0 (frente de arranque) y 0 antes.
-let efMode='long',efTop=false,efFlash={arr:0,f:0,r:0},efSayTxt='',efSayAt=0,efLongW=900;
+let efOver=false,efMode='long',efTop=false,efFlash={arr:0,f:0,r:0},efSayTxt='',efSayAt=0,efLongW=900;
 function efEndInfo(th){const L=efLv(th),e=((efPhiAt(th)%360)+360)%360;if(L===-Infinity)return['Cancelación','cancel'];if(efPeak(th))return['+6 dB','sum'];if(Math.abs(e-90)<1e-4||Math.abs(e-270)<1e-4)return['+3 dB','part'];return[(L>=0?'+':'')+fmt(L,1)+' dB',L<-20?'cancel':'part']}
-function efEnds(){const b=$('efEndB'),f=$('efEndF');if(!b)return;const [tb,cb]=efEndInfo(180),[tf,cf]=efEndInfo(0);
- b.className='ef-end '+cb;b.innerHTML='<b>← ESCENARIO</b><small>180°</small><em>'+tb+'</em>';f.className='ef-end '+cf;f.innerHTML='<em>'+tf+'</em><small>0°</small><b>PÚBLICO →</b>';
+function efEnds(){const b=$('efEndB'),f=$('efEndF');if(!b)return;const [tb,cb]=efEndInfo(180),[tf,cf]=efEndInfo(0),ph=th=>{const p=efPhiAt(th);return(p<0?'−':'')+fmt(Math.abs(p),2)+'°'};
+ const put=(el,c,h)=>{if(el.className!==c)el.className=c;if(el.innerHTML!==h)el.innerHTML=h}; // sin redibujar si no cambia: un clic en curso no se pierde
+ put(b,'ef-end '+cb+(efTh===180?' sel':''),'<b>← ESCENARIO</b><small>desfase '+ph(180)+'</small><em>'+tb+'</em>');put(f,'ef-end '+cf+(efTh===0?' sel':''),'<em>'+tf+'</em><small>desfase '+ph(0)+'</small><b>PÚBLICO →</b>');
+ b.title='Escuchar en el escenario';f.title='Escuchar en el público';
+ document.querySelectorAll('#efLis button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.th===efTh)));
  const r=$('efRecipeLine');if(r){const L=EF_C/efF;r.innerHTML='λ = c / f = <b>'+fmt(L,2)+' m</b> · λ / 4 = <b>'+fmt(L/4,2)+' m</b> · retardo de la receta = λ/4 / c = <b class="ob">'+efSec(L/4/EF_C)+' s</b> · montaje: d = '+fmt(efD,2)+' m, delantero '+efMs(efTF)+' ms, trasero '+efMs(efTR)+' ms'}}
 function efSayTarget(){const t=efT,T=1/efF,sR=efTR,sF=efTF,arr=efTR+efD/EF_C,R=t>=sR,F=t>=sF;
  const word=th=>{const L=efLv(th);return L===-Infinity?'se cancelan':efPeak(th)?'se refuerzan':L<-20?'casi se cancelan':L<0?'se debilitan':'se suman a medias'};
@@ -1656,43 +1666,55 @@ function efSayTarget(){const t=efT,T=1/efF,sR=efTR,sF=efTF,arr=efTR+efD/EF_C,R=t
  return'Delante '+word(0)+' · detrás '+word(180)+'.'}
 function efSay(now){const el=$('efSay');if(!el)return;const tg=efSayTarget();if(tg!==efSayTxt&&(now-efSayAt>1100||!efSayTxt)){efSayTxt=tg;efSayAt=now;el.textContent=tg;el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}}
 function efNeon(x,p,col,w){x.save();x.lineJoin='round';x.lineCap='round';x.strokeStyle=col;x.shadowColor=col;x.globalAlpha=.35;x.lineWidth=w+9;x.shadowBlur=22;x.stroke(p);x.globalAlpha=.85;x.lineWidth=w+3;x.shadowBlur=10;x.stroke(p);x.globalAlpha=1;x.shadowBlur=0;x.lineWidth=w;x.stroke(p);x.strokeStyle='#f2ffff';x.globalAlpha=.85;x.lineWidth=1;x.stroke(p);x.restore()}
-function efSub(x,fx,cy,col,name,on,disp,flash,status){const H=88,gapPx=efD*efLongS(),D=Math.min(70,Math.max(24,gapPx*.7)),L=fx-D,top=cy-H/2,tight=gapPx<95,rear=col==='#3ff0ff';
+function efSub(x,fx,cy,col,name,on,disp,flash,status){const H=66,gapPx=efD*efLongS(),D=Math.min(70,Math.max(24,gapPx*.7)),L=fx-D,top=cy-H/2,tight=gapPx<95,rear=col==='#3ff0ff';
  x.save();const g=x.createLinearGradient(L,0,fx,0);g.addColorStop(0,'#08141b');g.addColorStop(1,'#10242e');x.fillStyle=g;x.strokeStyle=col;x.lineWidth=2;x.shadowColor=col;x.shadowBlur=on?16:4;
  x.beginPath();x.roundRect?x.roundRect(L,top,D,H,6):x.rect(L,top,D,H);x.fill();x.stroke();x.shadowBlur=0;
  x.globalAlpha=.6;x.beginPath();x.moveTo(fx-5,top+4);x.lineTo(fx-5,top+H-4);x.stroke();x.globalAlpha=1; // pantalla frontal
  x.fillStyle='#050b10';x.fillRect(L+6,top+H-14,D*.45,5);x.strokeStyle=col;x.globalAlpha=.5;x.strokeRect(L+6,top+H-14,D*.45,5);x.globalAlpha=1; // puerto
  x.fillStyle='#1d3540';x.fillRect(L+4,top+H,8,4);x.fillRect(fx-12,top+H,8,4); // patas
  // cono de perfil (se mueve con la señal que emite)
- const cx=fx-6+disp,cw=Math.min(22,D*.45);x.strokeStyle=col;x.lineWidth=2;x.fillStyle='rgba(255,255,255,.04)';x.beginPath();x.moveTo(cx-cw,cy-9);x.lineTo(cx,cy-30);x.lineTo(cx,cy+30);x.lineTo(cx-cw,cy+9);x.closePath();x.fill();x.stroke();
- x.beginPath();x.moveTo(cx-cw,cy-9);x.lineTo(cx-cw-8,cy-9);x.lineTo(cx-cw-8,cy+9);x.lineTo(cx-cw,cy+9);x.stroke(); // motor
+ const cx=fx-6+disp,cw=Math.min(22,D*.45);x.strokeStyle=col;x.lineWidth=2;x.fillStyle='rgba(255,255,255,.04)';x.beginPath();x.moveTo(cx-cw,cy-7);x.lineTo(cx,cy-24);x.lineTo(cx,cy+24);x.lineTo(cx-cw,cy+7);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(cx-cw,cy-7);x.lineTo(cx-cw-7,cy-7);x.lineTo(cx-cw-7,cy+7);x.lineTo(cx-cw,cy+7);x.stroke(); // motor
  x.beginPath();x.arc(cx-2,cy,6,-Math.PI/2,Math.PI/2);x.stroke(); // tapa
  if(flash>0){x.globalAlpha=flash;x.shadowColor=col;x.shadowBlur=30;x.strokeStyle='#ffffff';x.lineWidth=3;x.beginPath();x.arc(fx,cy,26+(1-flash)*26,0,2*Math.PI);x.stroke();x.globalAlpha=1;x.shadowBlur=0}
  const tx=tight?(rear?fx-D-4:fx+4):L+D/2;x.textAlign=tight?(rear?'right':'left'):'center';x.fillStyle=col;x.font='700 12px system-ui';x.fillText(name,tx,tight?cy-4:top-8);
- x.font='10.5px JetBrains Mono,monospace';x.fillStyle=on?col:'#e9f6ff';x.fillText(status,tx,tight?cy+12:top+H+17);x.restore()}
+ x.font='10.5px JetBrains Mono,monospace';x.fillStyle=on?col:'#e9f6ff';x.fillText(status,tx,tight?cy+12:top+H+14);x.restore()}
 const efLongS=()=>efLongW/Math.max(4,8*efD);
-function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.round(Math.max(410,Math.min(440,W*.4))),dpr=Math.min(2,window.devicePixelRatio||1);
+function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.round(Math.max(400,Math.min(430,W*.39))),dpr=Math.min(2,window.devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);cv.style.height=Hh+'px'}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#050b10';x.fillRect(0,0,W,Hh);
- const s=efLongS(),X=m=>W/2+m*s,T=1/efF,src=[{x:-efD/2,tau:efTR,col:'#3ff0ff',n:'Trasero'},{x:efD/2,tau:efTF,col:'#ffa44a',n:'Delantero'}];
- const cy=62,top=150,gap=26,amp=Math.min(26,(Hh-top-24-3*gap)/8),yA=top+gap+amp,yB=yA+2*amp+gap,yS=yB+amp+gap+2*amp,lanes=[{y:yA,k:0},{y:yB,k:1},{y:yS,k:2}];
- // reglas: metros y referencia de cada carril
- x.strokeStyle='#0f2028';x.lineWidth=1;for(let m=Math.ceil(-W/2/s);m<=W/2/s;m++){x.beginPath();x.moveTo(X(m),cy+48);x.lineTo(X(m),Hh-18);x.stroke()}
- for(const L of lanes){const a=L.k===2?2*amp:amp;x.strokeStyle='#23414e';x.beginPath();x.moveTo(0,L.y);x.lineTo(W,L.y);x.stroke();x.strokeStyle='#11232b';x.setLineDash([2,4]);x.beginPath();x.moveTo(0,L.y-a);x.lineTo(W,L.y-a);x.moveTo(0,L.y+a);x.lineTo(W,L.y+a);x.stroke();x.setLineDash([])}
- // guías verticales desde el frente de cada sub
- for(const q of src){x.strokeStyle=q.col;x.globalAlpha=.35;x.setLineDash([4,5]);x.beginPath();x.moveTo(X(q.x),cy+46);x.lineTo(X(q.x),Hh-18);x.stroke();x.setLineDash([]);x.globalAlpha=1}
- // ondas
+ const s=efLongS(),X=m=>W/2+m*s,src=[{x:-efD/2,tau:efTR,col:'#3ff0ff',n:'Trasero'},{x:efD/2,tau:efTF,col:'#ffa44a',n:'Delantero'}];
+ const cy=54,top=108,gap=24,over=efOver,nA=over?6:8,amp=Math.min(30,(Hh-top-22-(over?2:3)*gap)/nA);
+ // carriles: separados (trasero, delantero, suma) o superpuestos (trasero + delantero, suma)
+ const lanes=over?[{y:top+gap+amp,k:[0,1]},{y:top+gap+amp+amp+gap+2*amp,k:[2]}]:(()=>{const yA=top+gap+amp,yB=yA+2*amp+gap;return[{y:yA,k:[0]},{y:yB,k:[1]},{y:yB+amp+gap+2*amp,k:[2]}]})();
+ const laneOf=k=>lanes.find(L=>L.k.includes(k)),ampOf=L=>L.k.includes(2)?2*amp:amp,xa=X(-efD/2),xb=X(efD/2),yTop=top+4,yBot=Hh-18;
+ // zona entre los subs, muy suave, y rótulos de las tres zonas
+ x.fillStyle='rgba(233,246,255,.035)';x.fillRect(xa,yTop,xb-xa,yBot-yTop);
+ x.font='10px system-ui';x.fillStyle='#5f7886';x.textAlign='center';if(xa>110)x.fillText('← hacia el escenario',xa/2,yTop+10);if(W-xb>110)x.fillText('hacia el público →',(xb+W)/2,yTop+10);if(xb-xa>70)x.fillText('entre los subs',(xa+xb)/2,yTop+10);
+ // reglas
+ x.strokeStyle='#0f2028';x.lineWidth=1;for(let m=Math.ceil(-W/2/s);m<=W/2/s;m++){x.beginPath();x.moveTo(X(m),yTop+14);x.lineTo(X(m),yBot);x.stroke()}
+ for(const L of lanes){const a=ampOf(L);x.strokeStyle='#23414e';x.beginPath();x.moveTo(0,L.y);x.lineTo(W,L.y);x.stroke();x.strokeStyle='#11232b';x.setLineDash([2,4]);x.beginPath();x.moveTo(0,L.y-a);x.lineTo(W,L.y-a);x.moveTo(0,L.y+a);x.lineTo(W,L.y+a);x.stroke();x.setLineDash([])}
+ for(const q of src){x.strokeStyle=q.col;x.globalAlpha=.3;x.setLineDash([4,5]);x.beginPath();x.moveTo(X(q.x),cy+36);x.lineTo(X(q.x),yBot);x.stroke();x.setLineDash([]);x.globalAlpha=1}
+ // ondas (presión en el eje: cada una solo existe detrás de su frente de arranque)
  const val=(q,m)=>{const u=efT-q.tau-Math.abs(m-q.x)/EF_C;return u>=0?Math.sin(2*Math.PI*efF*u):0};
- const paths=[new Path2D(),new Path2D(),new Path2D()];for(let px=0;px<=W;px+=2){const m=(px-W/2)/s,a=val(src[0],m),b=val(src[1],m);[[0,a],[1,b],[2,a+b]].forEach(([k,v])=>{const y=lanes[k].y-amp*v;px?paths[k].lineTo(px,y):paths[k].moveTo(px,y)})}
+ const paths=[new Path2D(),new Path2D(),new Path2D()];for(let px=0;px<=W;px+=2){const m=(px-W/2)/s,a=val(src[0],m),b=val(src[1],m);[[0,a],[1,b],[2,a+b]].forEach(([k,v])=>{const y=laneOf(k).y-amp*v;px?paths[k].lineTo(px,y):paths[k].moveTo(px,y)})}
  efNeon(x,paths[0],'#3ff0ff',2.6);efNeon(x,paths[1],'#ffa44a',2.6);efNeon(x,paths[2],'#5dff9a',2.8);
- // frentes de arranque: un punto brillante en la cabeza de cada onda
- for(const [i,q] of src.entries()){const e=efT-q.tau;if(e<0)continue;for(const dir of [-1,1]){const fxp=X(q.x+dir*EF_C*e);if(fxp<-4||fxp>W+4)continue;x.save();x.fillStyle='#ffffff';x.shadowColor=q.col;x.shadowBlur=14;x.beginPath();x.arc(fxp,lanes[i].y,3.5,0,2*Math.PI);x.fill();x.restore()}}
- // rótulos de carril
- x.font='700 11.5px system-ui';x.textAlign='left';[['Trasero','#3ff0ff'],['Delantero','#ffa44a'],['Suma','#5dff9a']].forEach(([t,c],k)=>{x.fillStyle='rgba(5,11,16,.75)';x.fillRect(4,lanes[k].y-(k===2?2*amp:amp)-16,x.measureText(t).width+10,15);x.fillStyle=c;x.fillText(t,9,lanes[k].y-(k===2?2*amp:amp)-5)});
- // destellos (tiempo real, para que se vean aunque la cámara lenta sea rápida)
  const fl=t0=>t0?Math.max(0,1-(now-t0)/900):0;
+ // origen de cada onda: un emisor claro en el frente de su sub (esconde el pico del arranque y deja claro de dónde sale)
+ src.forEach((q,i)=>{const L=laneOf(i),on=efT>=q.tau,px=X(q.x),y=L.y-amp*val(q,q.x);x.save();x.shadowColor=q.col;x.shadowBlur=on?18:0;
+  x.strokeStyle=q.col;x.lineWidth=2.2;x.fillStyle=on?q.col:'#050b10';x.beginPath();x.arc(px,on?y:L.y,on?6.5:6,0,2*Math.PI);x.fill();x.stroke();if(on){x.fillStyle='#ffffff';x.beginPath();x.arc(px,y,2.5,0,2*Math.PI);x.fill()}
+  x.shadowBlur=0;x.globalAlpha=.85;x.font='700 9.5px system-ui';x.textAlign='center';x.fillStyle=q.col;x.fillText(on?'origen':'en espera',px,L.y+ampOf(L)+12);x.restore();
+  if(on){x.save();x.strokeStyle=q.col;x.globalAlpha=.55;x.lineWidth=1.5;x.beginPath();x.moveTo(px,cy+36);x.lineTo(px,L.y-ampOf(L)-4);x.stroke();x.restore()}});
+ // frentes de arranque: punto brillante en la cabeza de cada onda
+ for(const [i,q] of src.entries()){const e=efT-q.tau;if(e<0)continue;const L=laneOf(i);for(const dir of [-1,1]){const fxp=X(q.x+dir*EF_C*e);if(fxp<-4||fxp>W+4)continue;x.save();x.fillStyle='#ffffff';x.shadowColor=q.col;x.shadowBlur=14;x.beginPath();x.arc(fxp,L.y,3.5,0,2*Math.PI);x.fill();x.restore()}}
+ // llegada del frente del trasero al delantero: guía luminosa del punto de llegada al cono
+ {const k=fl(efFlash.arr);if(k>0){const L=laneOf(0);x.save();x.globalAlpha=k;x.strokeStyle='#ffffff';x.shadowColor='#3ff0ff';x.shadowBlur=20;x.lineWidth=3;x.beginPath();x.moveTo(xb,L.y);x.lineTo(xb,cy+10);x.stroke();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(xb,L.y,7,0,2*Math.PI);x.fill();x.font='700 11px system-ui';x.textAlign='left';x.fillStyle='#e9f6ff';x.fillText('llega el frente del trasero',xb+10,L.y-ampOf(L)-6);x.restore()}}
+ // rótulos de carril
+ x.font='700 11.5px system-ui';x.textAlign='left';lanes.forEach(L=>{const names=L.k.map(k=>[['Trasero','#3ff0ff'],['Delantero','#ffa44a'],['Suma','#5dff9a']][k]);let px=4;names.forEach(([t,c],j)=>{const w=x.measureText(t).width+10;x.fillStyle='rgba(5,11,16,.8)';x.fillRect(px,L.y-ampOf(L)-15,w,15);x.fillStyle=c;x.fillText(t,px+5,L.y-ampOf(L)-4);px+=w+(j<names.length-1?4:0)})});
+ // subs y cota
  src.forEach((q,i)=>{const on=efT>=q.tau,disp=on?3*Math.sin(2*Math.PI*efF*(efT-q.tau)):0;efSub(x,X(q.x),cy,q.col,q.n,on,disp,Math.max(fl(i?efFlash.f:efFlash.r),i?fl(efFlash.arr)*.9:0),on?'emite':(q.tau>0?'espera '+fmt((q.tau-efT)*1000,2)+' ms':'—'))});
- // cota de frente a frente
- {const xa=X(-efD/2),xb=X(efD/2),yy=cy+76;x.strokeStyle='#e9f6ff';x.lineWidth=1;x.beginPath();x.moveTo(xa,yy);x.lineTo(xb,yy);x.moveTo(xa,yy-4);x.lineTo(xa,yy+4);x.moveTo(xb,yy-4);x.lineTo(xb,yy+4);x.stroke();x.fillStyle='#e9f6ff';x.font='10.5px system-ui';x.textAlign='center';x.fillText('d = '+fmt(efD,2)+' m · de frente a frente',(xa+xb)/2,yy+13)}
+ {const yy=cy+46;x.strokeStyle='#e9f6ff';x.lineWidth=1;x.beginPath();x.moveTo(xa,yy);x.lineTo(xb,yy);x.moveTo(xa,yy-4);x.lineTo(xa,yy+4);x.moveTo(xb,yy-4);x.lineTo(xb,yy+4);x.stroke();x.fillStyle='#e9f6ff';x.font='10.5px system-ui';x.textAlign='center';x.fillText('d = '+fmt(efD,2)+' m · de frente a frente',(xa+xb)/2,yy+13)}
  x.font='10px JetBrains Mono,monospace';x.fillStyle='#8fa6b4';x.textAlign='left';x.fillText('t = '+fmt(efT*1000,2)+' ms · cámara lenta: 1 periodo = '+fmt(efSlow,1)+' s (el arranque, 3 veces más lento) · cuadrícula: 1 m',8,Hh-5)}
 
 function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
@@ -1712,10 +1734,10 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
 <div class="ph-ctl"><span class="ph-lbl">Escuchar</span><div class="seg ph-out" id="efOut" role="group"><button data-o="R" class="oa" aria-pressed="false">Trasero</button><button data-o="F" class="ob" aria-pressed="false">Delantero</button><button data-o="S" class="os" aria-pressed="false">Suma</button></div></div>
 <div class="ph-ctl ph-vol" id="efVolBox"><label class="ph-lbl" for="efVol">Volumen <b id="efVolV">${Math.round(efVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="efMuteB" type="button" aria-pressed="false"></button><input id="efVol" type="range" min="0" max="100" step="1" value="${Math.round(efVol*100)}"></div></div>
 </div>
-<div class="el-pane cb-stage ef-stage"><div class="cb-head"><h4>02 · Simulación</h4><div class="seg ef-mode" id="efMode" role="tablist"><button data-m="long">Propagación y suma</button><button data-m="polar">Análisis polar</button></div><div class="cb-tools"><button class="btn ghost" id="efPause">⏸  Pausar</button><button class="btn ghost" id="efRestart">↺  Reiniciar propagación</button><div class="seg" id="efSpd" role="group" aria-label="Velocidad"><button data-s="2.5">Lenta</button><button data-s="6">Muy lenta</button></div></div></div>
-<div id="efM1"><div class="ef-ends"><span class="ef-end" id="efEndB"></span><span class="ef-say" id="efSay" aria-live="polite"></span><span class="ef-end" id="efEndF"></span></div>
+<div class="el-pane cb-stage ef-stage"><div class="cb-head"><h4>02 · Simulación</h4><div class="seg ef-mode" id="efMode" role="tablist"><button data-m="long">Propagación y suma</button><button data-m="polar">Análisis polar</button></div><div class="cb-tools"><button class="btn ghost" id="efPause">⏸  Pausar</button><button class="btn ghost" id="efRestart">↺  Reiniciar propagación</button><label class="ph-chk ef-ovl"><input type="checkbox" id="efOver"> Superponer ondas</label><div class="seg" id="efSpd" role="group" aria-label="Velocidad"><button data-s="2.5">Lenta</button><button data-s="6">Muy lenta</button></div></div></div>
+<div id="efM1"><div class="ef-ends"><button class="ef-end" id="efEndB"></button><span class="ef-say" id="efSay" aria-live="polite"></span><button class="ef-end" id="efEndF"></button></div><p class="ef-perm">Resultado en régimen permanente · pulsa un extremo para escuchar ahí</p>
 <canvas id="efLong" role="img" aria-label="Los dos subs de perfil y las ondas del trasero, del delantero y su suma a lo largo del eje"></canvas>
-<p class="el-note" id="efRecipeLine"></p></div>
+<p class="el-note" id="efRecipeLine"></p><p class="el-note">Las curvas representan la presión del aire en cada punto del eje: el sonido no se mueve de lado, se propaga hacia delante y hacia atrás.</p></div>
 <div id="efM2" hidden><div class="cb-meas" id="efMeas"></div>
 <div class="ef-lupa"><div class="ef-polar"><svg id="efPolar" viewBox="0 0 300 300" role="img" aria-label="Nivel de la suma en cada dirección, comparado con un solo sub; arrastra para mover al oyente"></svg><div class="ef-polar-tools"><button class="btn ghost" id="efRefSet">Fijar para comparar</button><button class="btn ghost" id="efRefClr">Quitar</button></div><p class="el-note"><b style="color:#5dff9a">Suma</b> en cada dirección · <b style="color:#3ff0ff">- - 0 dB</b> = un solo sub · escala fija de +6,02 a −30 dB (suelo), sin normalizar · campo lejano, subs que radian igual en todas direcciones. <span id="efRefLbl" style="color:#e9f6ff"></span></p></div>
 <div class="ef-dial"><svg id="efDial" viewBox="0 0 300 300" role="img" aria-label="Rueda de fase en el oyente"></svg><p class="el-note" id="efDialCap"></p></div>
@@ -1748,14 +1770,17 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  $('efFs').oninput=()=>efSet({f:EF_FMIN*Math.pow(EF_FMAX/EF_FMIN,+$('efFs').value/1000)},'f');
  const num=(id,fn,lo,hi)=>{$(id).oninput=()=>{const v=parse($(id).value);if(isFinite(v)&&v>=lo&&v<=hi)fn(v)};$(id).onchange=()=>efApply()};
  num('efFn',v=>efSet({f:v},'f'),EF_FMIN,EF_FMAX);num('efDn',v=>efSet({d:v},'d'),.05,8);num('efTFn',v=>efSet({tf:v/1000},'tf'),0,50);num('efTRn',v=>efSet({tr:v/1000},'tr'),0,50);
- $('efPreset').onclick=()=>efSet({f:85,d:1,tf:1/340,tr:0},'preset');$('efRecipe').onclick=efRecipe;
+ const restart=()=>{efT=0;efFlash={arr:0,f:0,r:0};efSayTxt='';efSayAt=0;efWDirty=true};
+ $('efPreset').onclick=()=>{efSet({f:85,d:1,tf:1/340,tr:0},'preset');restart()};$('efRecipe').onclick=()=>{efRecipe();restart()};
  $('efVol').oninput=()=>{efVol=+$('efVol').value/100;if(efMute)efMuteSet(false);else{$('efVolV').textContent=Math.round(efVol*100)+' %';if(efM&&efCtx)efM.gain.setTargetAtTime(efGainOut(),efCtx.currentTime,.03)}};
  $('efMuteB').onclick=()=>efMuteSet(!efMute);efMuteSet(efMute);
  $('efPause').onclick=()=>{efPaused=!efPaused;$('efPause').textContent=efPaused?'▶  Seguir':'⏸  Pausar'};$('efPause').textContent=efPaused?'▶  Seguir':'⏸  Pausar';
  $('efRestart').onclick=()=>{efT=0;efFlash={arr:0,f:0,r:0};efSayTxt='';efSayAt=0;efWDirty=true;if(efPaused){efLong(performance.now());efScene();efWaves()}};
- const modeSet=m=>{efMode=m;$('efMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));$('efM1').hidden=m!=='long';$('efM2').hidden=m!=='polar';efWDirty=true;efApply()};
+ const modeSet=m=>{efMode=m;$('efOver').closest('label').hidden=m!=='long';document.querySelectorAll('#efLis button[data-th="90"],#efLis button[data-th="270"]').forEach(b=>b.hidden=m==='long');if(m==='long'&&efTh!==0&&efTh!==180)efTh=0;$('efMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));$('efM1').hidden=m!=='long';$('efM2').hidden=m!=='polar';efWDirty=true;efApply()};
  $('efMode').querySelectorAll('button').forEach(b=>b.onclick=()=>modeSet(b.dataset.m));
  const spdSet=v=>{efSlow=v;$('efSpd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===v)))};$('efSpd').querySelectorAll('button').forEach(b=>b.onclick=()=>spdSet(+b.dataset.s));spdSet(efSlow);
+ $('efOver').checked=efOver;$('efOver').onchange=()=>{efOver=$('efOver').checked;efWDirty=true};
+ $('efEndB').onclick=()=>efSet({th:180},'listener');$('efEndF').onclick=()=>efSet({th:0},'listener');
  $('efTopB').onclick=()=>{efTop=!efTop;$('efTopBox').hidden=!efTop;$('efTopB').textContent=efTop?'Ocultar vista desde arriba':'Ver desde arriba';efWDirty=true};
  $('efLis').querySelectorAll('button').forEach(b=>b.onclick=()=>efSet({th:+b.dataset.th},'listener'));
  $('efRefSet').onclick=()=>{efRef={pts:efCurve(),lbl:fmt(efF,2)+' Hz · d '+fmt(efD,2)+' m · delantero '+efMs(efTF)+' ms · trasero '+efMs(efTR)+' ms'};efPolar()};$('efRefClr').onclick=()=>{efRef=null;efPolar()};
