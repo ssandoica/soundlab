@@ -1754,18 +1754,17 @@ function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.
  const paths=['','',''];for(let px=0;px<=W;px+=2){const m=(px-W/2)/s,a=val(src[0],m),b=val(src[1],m);[[0,a],[1,b],[2,a+b]].forEach(([k,v])=>{const y=laneOf(k).y-amp*v;paths[k]+=(px?'L':'M')+px+' '+y.toFixed(2)})}
  efLongNeon(paths,W,Hh);
  const fl=t0=>t0?Math.max(0,1-(now-t0)/900):0;
- // origen de cada onda: anillo grande que late con la emisión, etiqueta «nace aquí» y línea sólida hasta su cono
+ // origen de cada onda: anillo grande que late con la emisión y línea sólida hasta su cono
  src.forEach((q,i)=>{const L=laneOf(i),on=efT>=q.tau,px=X(q.x),y=L.y-amp*val(q,q.x),ph=on?((efT-q.tau)*efF)%1:0;x.save();
   if(on){x.strokeStyle=q.col;x.globalAlpha=.8;x.lineWidth=2;x.shadowColor=q.col;x.shadowBlur=10;x.beginPath();x.moveTo(px,cy+34);x.lineTo(px,y-12);x.stroke();
    x.globalAlpha=Math.max(0,1-ph);x.lineWidth=2;x.beginPath();x.arc(px,y,11+ph*22,0,2*Math.PI);x.stroke()}
   x.globalAlpha=1;x.shadowColor=q.col;x.shadowBlur=on?22:0;x.fillStyle='#050b10';x.strokeStyle=q.col;x.lineWidth=3;x.beginPath();x.arc(px,on?y:L.y,10,0,2*Math.PI);x.fill();x.stroke();
   x.shadowBlur=0;x.fillStyle=on?q.col:'#2c4b5a';x.beginPath();x.arc(px,on?y:L.y,5,0,2*Math.PI);x.fill();
-  const lbl=on?'nace aquí':'en espera';x.font='700 10.5px system-ui';const tw=x.measureText(lbl).width+12,ty=L.y+ampOf(L)+6;x.fillStyle='rgba(5,11,16,.9)';x.strokeStyle=q.col;x.lineWidth=1.2;x.beginPath();x.roundRect?x.roundRect(px-tw/2,ty,tw,16,8):x.rect(px-tw/2,ty,tw,16);x.fill();x.stroke();x.fillStyle=q.col;x.textAlign='center';x.fillText(lbl,px,ty+11.5);x.restore()});
- // frentes de arranque: punto brillante en la cabeza de cada onda
- for(const [i,q] of src.entries()){const e=efT-q.tau;if(e<0)continue;const L=laneOf(i);for(const dir of [-1,1]){const fxp=X(q.x+dir*EF_C*e);if(fxp<-4||fxp>W+4)continue;x.save();x.fillStyle='#ffffff';x.shadowColor=q.col;x.shadowBlur=14;x.beginPath();x.arc(fxp,L.y,3.5,0,2*Math.PI);x.fill();x.restore()}}
+  x.restore()});
+
  // llegada del frente del trasero al delantero: guía luminosa del punto de llegada al cono
  {const k=fl(efFlash.arr);if(k>0){const L=laneOf(0);x.save();x.globalAlpha=k;x.strokeStyle='#ffffff';x.shadowColor='#3ff0ff';x.shadowBlur=20;x.lineWidth=3;x.beginPath();x.moveTo(xb,L.y);x.lineTo(xb,cy+10);x.stroke();
-  x.fillStyle='#ffffff';x.beginPath();x.arc(xb,L.y,7,0,2*Math.PI);x.fill();x.font='700 11px system-ui';x.textAlign='left';x.fillStyle='#e9f6ff';x.fillText('llega el frente del trasero',xb+10,L.y-ampOf(L)-6);x.restore()}}
+  x.font='700 11px system-ui';x.textAlign='left';x.fillStyle='#e9f6ff';x.fillText('llega el frente del trasero',xb+10,L.y-ampOf(L)-6);x.restore()}}
  // rótulos de carril
  x.font='700 11.5px system-ui';x.textAlign='left';lanes.forEach(L=>{const names=L.k.map(k=>[['Trasero','#3ff0ff'],['Delantero','#ffa44a'],['Suma','#5dff9a']][k]);let px=4;names.forEach(([t,c],j)=>{const w=x.measureText(t).width+10;x.fillStyle='rgba(5,11,16,.8)';x.fillRect(px,L.y-ampOf(L)-15,w,15);x.fillStyle=c;x.fillText(t,px+5,L.y-ampOf(L)-4);px+=w+(j<names.length-1?4:0)})});
  // subs y cota
