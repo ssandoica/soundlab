@@ -1445,6 +1445,7 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
 // subs omnidireccionales en el eje; el delantero está d más cerca del público.
 // Δt(θ) = (τ_del − τ_tras) − d·cos θ / c  (retraso del delantero respecto al trasero visto desde la dirección θ)
 let efTab='sim',efF=85,efD=1,efTF=1/340,efTR=0,efTh=0,efOut=null,efVol=.15,efMute=false,efPaused=false,efT=0,efField=true,efRef=null,efRaf=0,efLast=0,efFrom='',efG=null,efSW=900,efLW=600,efWDirty=true;
+let efQuiet=0; // instante (en el reloj de audio) en que el último motor queda en silencio
 let efCtx=null,efOsc=null,efDR=null,efDF=null,efGR=null,efGF=null,efM=null;
 const EF_C=340,EF_FMIN=20,EF_FMAX=200, // rango de subgraves
  EF_SLOW=2.5; // cámara lenta: 1 periodo = 2,5 s
@@ -1466,9 +1467,9 @@ function efAudio(mode){
  if(mode){try{efCtx=efCtx||new (window.AudioContext||window.webkitAudioContext)();if(efCtx.state!=='running'&&efCtx.resume)efCtx.resume();
   if(!efOsc){const c=efCtx,[a,b]=efDelays();efOsc=c.createOscillator();efOsc.frequency.value=efF;efDR=c.createDelay(1);efDF=c.createDelay(1);efDR.delayTime.value=a;efDF.delayTime.value=b;
    efGR=c.createGain();efGF=c.createGain();efGR.gain.value=0;efGF.gain.value=0;efM=c.createGain();efM.gain.value=efGainOut();const dm=c.createChannelMerger(2);
-   efOsc.connect(efDR);efOsc.connect(efDF);efDR.connect(efGR);efDF.connect(efGF);efGR.connect(efM);efGF.connect(efM);efM.connect(dm,0,0);efM.connect(dm,0,1);dm.connect(c.destination);efOsc.start()} // doble mono: L y R con lo mismo
+   efOsc.connect(efDR);efOsc.connect(efDF);efDR.connect(efGR);efDF.connect(efGF);efGR.connect(efM);efGF.connect(efM);efM.connect(dm,0,0);efM.connect(dm,0,1);dm.connect(c.destination);efOsc.start(Math.max(c.currentTime,efQuiet))} // doble mono: L y R con lo mismo
   const t=efCtx.currentTime;efGR.gain.setTargetAtTime(mode!=='F'?.5:0,t,.02);efGF.gain.setTargetAtTime(mode!=='R'?.5:0,t,.02)}catch(e){mode=null}}
- else if(efOsc){const o=efOsc,m=efM,t=efCtx.currentTime;efOsc=null;efM=null;efDR=efDF=efGR=efGF=null;try{m.gain.setTargetAtTime(0,t,.02);o.stop(t+.15);o.onended=()=>{try{o.disconnect();m.disconnect()}catch(e){}}}catch(e){}}
+ else if(efOsc){const o=efOsc,m=efM,t=efCtx.currentTime;efOsc=null;efM=null;efDR=efDF=efGR=efGF=null;efQuiet=Math.max(efQuiet,t+.07);try{m.gain.cancelScheduledValues(t);m.gain.setTargetAtTime(0,t,.01);o.stop(t+.07);o.onended=()=>{try{o.disconnect();m.disconnect()}catch(e){}}}catch(e){}}
  efOut=mode;const g=$('efOut');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===efOut)))}
 function efMuteSet(m){efMute=m;if(efM&&efCtx)efM.gain.setTargetAtTime(efGainOut(),efCtx.currentTime,.03);const b=$('efMuteB');if(b){b.setAttribute('aria-pressed',String(m));b.title=m?'Activar el sonido':'Silenciar';b.innerHTML=m?PH_ICO_OFF:PH_ICO_ON}const w=$('efVolBox');if(w)w.classList.toggle('muted',m);const v=$('efVolV');if(v)v.textContent=m?'silenciado':Math.round(efVol*100)+' %'}
 // ---------- estado ----------
@@ -1581,18 +1582,23 @@ function efDspGains(){const S=efDsp,anySolo=S.ch.some(c=>c.solo);return S.ch.map
 let efDspWarn='';
 const efDspOut=i=>((i===0)!==efDsp.swap)?0:1; // canal 0 = trasero → L (0) por defecto
 function efDspBuild(c,startAt){const S=efDsp,o=c.createOscillator();o.frequency.value=S.f;const mg=c.createChannelMerger(2),ms=c.createGain();ms.channelCountMode='explicit';ms.channelCount=2;ms.channelInterpretation='discrete';ms.gain.value=S.mute?0:Math.pow(10,Math.max(EF_LMIN,Math.min(EF_LMAX,S.lvl))/20);
- efDspWarn='';if(c.destination.maxChannelCount<2)efDspWarn='La salida de audio del ordenador no admite dos canales: no se puede separar L y R.';else{try{c.destination.channelCount=2;c.destination.channelCountMode='explicit';c.destination.channelInterpretation='discrete'}catch(e){efDspWarn='No se ha podido configurar la salida estéreo: '+e.message}}
+ efDspWarn='';if(!(c.destination.maxChannelCount>=2))efDspWarn='La salida de audio del ordenador no admite dos canales: no se puede separar L y R. El DSP no se pone en marcha.';else{try{c.destination.channelCount=2;c.destination.channelCountMode='explicit';c.destination.channelInterpretation='discrete'}catch(e){efDspWarn='No se ha podido configurar la salida estéreo: '+e.message}}
  const G=efDspGains(),br=S.ch.map((ch,i)=>{const d=c.createDelay(1);d.delayTime.value=ch.dl;const g=c.createGain();g.gain.value=G[i];o.connect(d);d.connect(g);g.connect(mg,0,efDspOut(i));return{d,g}});
- mg.connect(ms);ms.connect(c.destination);const sp=c.createChannelSplitter(2);ms.connect(sp);const an=[0,1].map(k=>{const a=c.createAnalyser();a.fftSize=2048;sp.connect(a,k);return a});
- o.start(startAt||0);return{o,mg,ms,br,an}}
-function efDspPlay(on){if(on){try{efCtx=efCtx||new (window.AudioContext||window.webkitAudioContext)();if(efCtx.state!=='running'&&efCtx.resume)efCtx.resume();if(!efDN){efDN=efDspBuild(efCtx);const t=efCtx.currentTime,v=efDN.ms.gain.value;efDN.ms.gain.setValueAtTime(0,t);efDN.ms.gain.setTargetAtTime(v,t,.02)}}catch(e){efDN=null}}
+ const xg=c.createGain();xg.channelCountMode='explicit';xg.channelCount=2;xg.channelInterpretation='discrete'; // fundidos de arranque e intercambio
+ mg.connect(ms);ms.connect(xg);xg.connect(c.destination);const sp=c.createChannelSplitter(2);xg.connect(sp);const an=[0,1].map(k=>{const a=c.createAnalyser();a.fftSize=2048;sp.connect(a,k);return a});
+ o.start(startAt||0);return{o,mg,ms,xg,br,an}}
+function efDspPlay(on){if(on){try{efCtx=efCtx||new (window.AudioContext||window.webkitAudioContext)();if(efCtx.state!=='running'&&efCtx.resume)efCtx.resume();if(!efDN){const c=efCtx;
+   // 2. sin dos salidas independientes no se arranca: el experimento necesita L y R separados
+   if(!(c.destination.maxChannelCount>=2)){efDspWarn='La salida de audio del ordenador no admite dos canales: no se puede separar L y R. El DSP no se pone en marcha.';efDspUI();return}
+   const t0=Math.max(c.currentTime,efQuiet),n=efDspBuild(c,t0);if(efDspWarn){try{n.o.stop();n.o.disconnect();n.xg.disconnect()}catch(e){}efDspUI();return}
+   n.xg.gain.setValueAtTime(0,t0);n.xg.gain.setTargetAtTime(1,t0,.02);efDN=n}}catch(e){efDN=null;efDspWarn='No se ha podido iniciar el audio: '+e.message}}
  else efDspStop();efDspUI()}
 function efDestReset(){if(!efCtx)return;try{const d=efCtx.destination;d.channelCount=Math.min(2,d.maxChannelCount||2);d.channelCountMode='explicit';d.channelInterpretation='speakers'}catch(e){}}
-function efDspStop(){if(!efDN)return;const n=efDN,t=efCtx.currentTime;efDN=null;efDspGen++;try{n.ms.gain.setTargetAtTime(0,t,.02);n.o.stop(t+.15);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
+function efDspStop(){if(!efDN)return;const n=efDN,t=efCtx.currentTime;efDN=null;efDspGen++;efQuiet=Math.max(efQuiet,t+.07);try{n.xg.gain.cancelScheduledValues(t);n.xg.gain.setTargetAtTime(0,t,.01);n.o.stop(t+.07);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
 function efDspApply(){const S=efDsp;if(efDN&&efCtx){const t=efCtx.currentTime,G=efDspGains();efDN.o.frequency.setTargetAtTime(S.f,t,.015);efDN.ms.gain.setTargetAtTime(S.mute?0:Math.pow(10,S.lvl/20),t,.02);
   efDN.br.forEach((b,i)=>{b.d.delayTime.setTargetAtTime(S.ch[i].dl,t,.015);b.g.gain.setTargetAtTime(G[i],t,.015)})}efDspUI()}
-function efDspRoute(){if(!efDN)return;const n=efDN,t=efCtx.currentTime,v=n.ms.gain.value,gen=++efDspGen;n.ms.gain.cancelScheduledValues(t);n.ms.gain.setTargetAtTime(0,t,.01);
- setTimeout(()=>{if(efDN!==n||gen!==efDspGen)return;n.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(n.mg,0,efDspOut(i))});const S=efDsp;n.ms.gain.setTargetAtTime(S.mute?0:Math.pow(10,S.lvl/20),efCtx.currentTime,.02)},70)} // fundido de salida y de entrada
+function efDspRoute(){if(!efDN)return;const n=efDN,t=efCtx.currentTime,gen=++efDspGen;n.xg.gain.cancelScheduledValues(t);n.xg.gain.setTargetAtTime(0,t,.01);
+ setTimeout(()=>{if(efDN!==n||gen!==efDspGen)return;n.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(n.mg,0,efDspOut(i))});const t2=efCtx.currentTime;n.xg.gain.cancelScheduledValues(t2);n.xg.gain.setTargetAtTime(1,t2,.02)},70)} // fundido propio: efDspApply solo toca el nivel general (ms)
 function efDspUI(){const S=efDsp;if(!$('efDsp'))return;const act=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&act!==e)e.value=v};
  set('dsF',fmt(S.f,2));set('dsLvl',S.lvl);set('dsD',fmt(S.d,4));const lv=$('dsLvlV');if(lv)lv.textContent=S.mute?'silenciado':S.lvl+' dBFS';
  $('dsPlay').textContent=efDN?'■  Detener':'▶  Reproducir';$('dsPlay').classList.toggle('on',!!efDN);$('dsStatus').textContent=efDN?(S.test!==null?'Prueba: solo salida '+(S.test?'R':'L'):'Sonando · '+fmt(S.f,2)+' Hz'):(S.test!==null?'Prueba '+(S.test?'R':'L')+' preparada · pulsa Reproducir':'Detenido');
