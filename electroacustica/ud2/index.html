@@ -710,6 +710,11 @@ function wvNeon(d,dim){const o=dim?.28:1;return '<g opacity="'+o+'"><path d="'+d
 // Zoom parcial continuo: más ciclos a toda frecuencia, sin saturarse a 300 Hz.
 function wvFrequencyProgress(f){return Math.log10(Math.max(20,Math.min(20000,f))/20)/3}
 // ventana de tiempo FIJA (no depende de la frecuencia): al subir f caben más ciclos, en proporción
+const WV_WINS=[1,2,5,10,20,50,100];let wvAuto=true;
+function wvZoomMark(){const z=$('wvZT');if(!z)return;z.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(wvAuto?x.dataset.z==='auto':+x.dataset.z===wvZT)))}
+// En «Auto» la ventana solo cambia cuando la onda deja de verse bien (menos de 1,5 ciclos o más de 25);
+// mientras tanto queda fija y los ciclos crecen en proporción a la frecuencia.
+function wvAutoWin(f){const c=f*wvZT/1000;if(c>=1.5&&c<=25)return wvZT;let best=WV_WINS[0],d=1e9;for(const w of WV_WINS){const k=Math.abs(Math.log(f*w/1000/8));if(k<d){d=k;best=w}}return best}
 function wvTimeSpan(f,requested){return requested||20}
 // cámara lenta: la ventana entera tarda 4 s en pasar, así que los ciclos por segundo también son proporcionales a f
 function wvVisualRate(f){return f*wvZT/4000}
@@ -726,6 +731,7 @@ function wvFrame(ts){
  if(!$('wvScopeT')){wvRaf=0;return}
  if(!wvT0)wvT0=ts;
  const dt=wvLast?Math.min(.08,Math.max(0,(ts-wvLast)/1000)):0;wvLast=ts;
+ if(wvAuto){const w=wvAutoWin(wvF);if(w!==wvZT){wvZT=w;wvZoomMark()}}
  const perMs=1000/wvF,spanT=wvTimeSpan(wvF,wvZT),rate=wvVisualRate(wvF);
  // Avance de fase continuo; la velocidad visual es ilustrativa, no la frecuencia de audio.
  wvPhase=(wvPhase+TP*rate*dt)%TP;
@@ -733,16 +739,17 @@ function wvFrame(ts){
  wvScope('wvScopeT',spanT,perMs,wvPhase);
  wvAirWidth=wvStagePlot()/(spanT/perMs);wvAirPhase=wvPhase;wvAirMove(wvAirPhase);
  const note=$('wvNoteT'),read=$('wvTimeRead');
- const cyc=spanT/perMs;if(note)note.textContent=cyc>60?'Hay demasiados ciclos para verlos: elige una ventana más cerca.':cyc<1?'No cabe ni un ciclo: elige una ventana más amplia.':'Doble de frecuencia: doble de ciclos en la ventana y el doble de rápido.';
+ const cyc=spanT/perMs;if(note)note.textContent=(wvAuto?'Auto: ventana de '+fmt(spanT,1)+' ms. ':'')+cyc>60?'Hay demasiados ciclos para verlos: elige una ventana más cerca.':cyc<1?'No cabe ni un ciclo: elige una ventana más amplia.':'Doble de frecuencia: doble de ciclos en la ventana y el doble de rápido.';
  if(read)read.textContent='Ventana: '+fmt(spanT,1)+' ms · '+(cyc>=10?fW(cyc):fmt(cyc,1))+' ciclos';
  wvRaf=requestAnimationFrame(wvFrame)
 }
 // Escala adaptativa parcial: la longitud real cambia 1000:1, el ancho visual ~3:1.
 function wvSpatialWidth(f){return 310-205*Math.log10(Math.max(20,Math.min(20000,f))/20)/3}
+const WV_AMAX=34;
 function wvAirDisplacement(x,width,phase){
  // Desplazamiento longitudinal alrededor de posiciones de equilibrio.
  // k*A < 1 evita cruces de partículas: la materia no viaja con la perturbación.
- return .075*width*Math.cos(TP*x/width-phase)
+ return Math.min(.075*width,WV_AMAX)*Math.cos(TP*x/width-phase)
 }
 function wvAirMove(phase){
  for(const el of wvAirCols){const x=+el.dataset.x;el.setAttribute('transform','translate('+(x+wvAirDisplacement(x-WV_X0,wvAirWidth,phase)).toFixed(2)+' 0)')}
@@ -754,7 +761,7 @@ function wvAirBuild(){
  svg.setAttribute('viewBox','0 0 '+wvStageW+' 89');
  let g='<defs><clipPath id="wvAirClip"><rect x="'+WV_X0+'" y="17" width="'+width+'" height="53" rx="4"/></clipPath><radialGradient id="wvOrangeHalo"><stop offset="0" stop-color="#ffb64b" stop-opacity=".85"/><stop offset=".35" stop-color="#ff891f" stop-opacity=".62"/><stop offset=".7" stop-color="#ff5c13" stop-opacity=".25"/><stop offset="1" stop-color="#ff5c13" stop-opacity="0"/></radialGradient><linearGradient id="wvAirBg" x2="0" y2="1"><stop stop-color="#23130c"/><stop offset="1" stop-color="#0c0807"/></linearGradient></defs><rect width="'+wvStageW+'" height="89" fill="#080d12"/><text x="'+WV_X0+'" y="12" fill="#ffb36b" font-size="10.5" font-weight="700">AIRE EN MOVIMIENTO</text><text x="'+right+'" y="12" text-anchor="end" fill="#b4bfd2" font-size="10">Cámara lenta</text>';
  g+='<rect x="'+WV_X0+'" y="17" width="'+width+'" height="53" rx="4" fill="url(#wvAirBg)" stroke="#61432c"/><g clip-path="url(#wvAirClip)">';
- const step=Math.max(2.8,width/145),pad=.075*width+step,dot=Math.min(1,step/6);
+ const step=Math.max(2.8,width/145),pad=WV_AMAX+step*2,dot=Math.min(1,step/6);
  for(let x=WV_X0-pad;x<=right+pad;x+=step){g+='<g data-air="1" data-x="'+x+'">';for(let j=0;j<5;j++){const y=23+j*10;g+='<circle cx="0" cy="'+y+'" r="'+(4.3*dot)+'" fill="url(#wvOrangeHalo)"/><circle cx="0" cy="'+y+'" r="'+(1.5*dot)+'" fill="#ff992e"/><circle cx="0" cy="'+y+'" r="'+(.65*dot)+'" fill="#fff2d6"/>'}g+='</g>'}
  g+='</g><text x="'+(WV_X0+right)/2+'" y="83" text-anchor="middle" fill="#ffb36b" font-size="10">Las partículas oscilan ↔ · la perturbación avanza →</text>';
  svg.innerHTML=g;svg.dataset.ready=String(wvStageW);
@@ -779,7 +786,7 @@ function wvSpace(){
  wvAirBuild();
 }
 function wvFacts(){wvSpace();const el=$('wvFacts');if(!el)return;const T=1/wvF,lam=C_AIR/wvF;
- el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+fmt(wvF,1)+' Hz</b></div><div class="fact"><span>Periodo T = 1 / f</span><b>'+fmt(T,6)+' s</b></div><div class="fact"><span>Periodo en ms</span><b>'+fmt(T*1000,3)+' ms</b></div>';
+ el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+(wvF>=1000?fW(wvF):fmt(wvF,1))+' Hz</b></div><div class="fact"><span>Periodo T = 1 / f</span><b>'+fmt(T,6)+' s</b></div><div class="fact"><span>Periodo en ms</span><b>'+fmt(T*1000,3)+' ms</b></div>';
  if(wvG)wvG.check({f:wvF,on:!!wvOsc})}
 const WV_LV=[{name:'Frecuencia',hint:'f = 1 / T'},{name:'Periodo',hint:'T = 1 / f, en segundos'},{name:'Longitud de onda',hint:'λ = c / f'},{name:'Al revés',hint:'De λ a la frecuencia'}];
 function wvGen(i){const pick=rnd([[50,'0,02','20'],[100,'0,01','10'],[125,'0,008','8'],[200,'0,005','5'],[250,'0,004','4'],[400,'0,0025','2,5'],[500,'0,002','2'],[1000,'0,001','1'],[2000,'0,0005','0,5'],[2500,'0,0004','0,4'],[4000,'0,00025','0,25'],[5000,'0,0002','0,2']]),[f,Ts,Tms]=pick,T=1/f;
@@ -798,14 +805,14 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
 <div class="wv-freq"><p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div></div>
 <div class="sl"><label for="wvVol">Volumen <b id="wvVolV">${Math.round(wvVol*100)} %</b></label><input id="wvVol" type="range" min="0" max="100" step="1" value="${Math.round(wvVol*100)}"></div>
 <p class="wv-safe">Escucha segura: empieza con el volumen del ordenador bajo.</p></div>
-<div class="el-pane wv-visual wv-stage"><div class="wv-stage-head"><div class="wv-stage-info"><h4>02 · Onda de presión y partículas del aire</h4><div class="wv-facts" id="wvFacts"></div><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[[1,"1 ms"],[5,"5 ms"],[20,"20 ms"],[100,"100 ms"]].map(([z,label])=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+label+'</button>').join('')}</div><div class="wv-time-note"><p class="el-note" id="wvNoteT">La señal se repite cada periodo T.</p><b id="wvTimeRead"></b></div></div><aside class="wv-lambda" aria-label="Longitud de onda"><div class="wv-lambda-head"><span>Longitud de onda · λ</span><b id="wvLambdaRead"></b></div><svg id="wvScopeX" viewBox="0 0 220 74" role="img" aria-label="Ciclo estático de longitud de onda con regla adaptativa"></svg><small>Escala adaptativa · c = 340 m/s</small></aside></div>
+<div class="el-pane wv-visual wv-stage"><div class="wv-stage-head"><div class="wv-stage-info"><h4>02 · Onda de presión y partículas del aire</h4><div class="wv-facts" id="wvFacts"></div><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo"><button data-z="auto" aria-pressed="true">Auto</button>${[[1,"1 ms"],[5,"5 ms"],[20,"20 ms"],[100,"100 ms"]].map(([z,label])=>'<button data-z="'+z+'" aria-pressed="false">'+label+'</button>').join('')}</div><div class="wv-time-note"><p class="el-note" id="wvNoteT">La señal se repite cada periodo T.</p><b id="wvTimeRead"></b></div></div><aside class="wv-lambda" aria-label="Longitud de onda"><div class="wv-lambda-head"><span>Longitud de onda · λ</span><b id="wvLambdaRead"></b></div><svg id="wvScopeX" viewBox="0 0 220 74" role="img" aria-label="Ciclo estático de longitud de onda con regla adaptativa"></svg><small>Escala adaptativa · c = 340 m/s</small></aside></div>
 <svg class="wv-scope" id="wvScopeT" viewBox="0 0 900 164" role="img" aria-label="Onda de presión animada a velocidad ilustrativa"></svg><svg class="wv-scope" id="wvAirScope" viewBox="0 0 900 89" role="img" aria-label="Compresiones y rarefacciones sincronizadas con la onda de presión"></svg><p class="wv-air-legend"><span>Cresta = compresión · valle = rarefacción</span><span class="el-note">Cámara lenta ilustrativa · escalas adaptadas · audio y medidas reales</span></p></div></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div></div>
 <p class="safety">Escucha segura: empieza con el volumen físico bajo.</p></section>`;
  $('wvPlay').onclick=()=>wvSound(!wvOsc);
- $('wvZT').querySelectorAll('button').forEach(b=>b.onclick=()=>{wvZT=+b.dataset.z;$('wvZT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ $('wvZT').querySelectorAll('button').forEach(b=>b.onclick=()=>{wvAuto=b.dataset.z==='auto';if(!wvAuto)wvZT=+b.dataset.z;wvZoomMark()});
  $('wvFs').oninput=()=>wvSet(wvLg(+$('wvFs').value));
  $('wvFn').oninput=()=>{const v=parse($('wvFn').value);if(Number.isFinite(v)&&v>=20&&v<=20000)wvSet(v)};$('wvFn').onchange=()=>{$('wvFn').value=fmt(wvF,1)};
  document.querySelectorAll('.wv-presets button').forEach(b=>b.onclick=()=>wvSet(+b.dataset.f));
