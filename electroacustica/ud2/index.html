@@ -828,6 +828,11 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-ef .ds-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3540;padding-bottom:8px;margin-bottom:10px}
 #lab-ef .ds-brand{font:800 13px var(--mono);letter-spacing:2px;color:#3ff0ff;text-shadow:0 0 10px rgba(63,240,255,.6)}
 #lab-ef .ds-status{font:700 12px var(--mono);color:#5dff9a}
+#lab-ef .ds-hr{display:flex;align-items:center;gap:10px}#lab-ef .ds-sr{font:600 11px var(--mono);color:#9ab0c2;border:1px solid #23414e;border-radius:6px;padding:2px 6px}
+#lab-ef .ds-stop{background:#2a0e0e;border-color:#ff6b6b;color:#ff9b9b}#lab-ef .ds-stop:disabled{opacity:.35;cursor:default}
+#lab-ef .ds-warn{margin:0 0 10px;padding:8px 10px;border:1px solid #ff6b6b;border-radius:8px;color:#ffb3b3;font-size:12.5px;background:#2a0e0e}
+#lab-ef .ds-ovl{font:800 10px var(--mono);color:#4a2a2a;border:1px solid #4a2a2a;border-radius:5px;padding:1px 5px}#lab-ef .ds-ovl.on{color:#fff;background:#ff3b3b;border-color:#ff3b3b;box-shadow:0 0 10px rgba(255,60,60,.8)}
+#lab-ef .ds-phys{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 12px var(--mono);color:#e9f6ff}#lab-ef .ds-jack{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #e9f6ff;font-size:11px}#lab-ef .ds-jack.r{margin-left:14px}#lab-ef .ds-jack.l{border-color:#e9f6ff}
 #lab-ef .ds-gen,#lab-ef .ds-setup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-bottom:10px}
 #lab-ef .ds-play{min-width:150px;font-size:15px}#lab-ef .ds-play.on{background:#ff6b6b;border-color:#ff6b6b}
 #lab-ef .ds-f{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);min-width:0}
@@ -1441,7 +1446,8 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
 // Δt(θ) = (τ_del − τ_tras) − d·cos θ / c  (retraso del delantero respecto al trasero visto desde la dirección θ)
 let efTab='sim',efF=85,efD=1,efTF=1/340,efTR=0,efTh=0,efOut=null,efVol=.15,efMute=false,efPaused=false,efT=0,efField=true,efRef=null,efRaf=0,efLast=0,efFrom='',efG=null,efSW=900,efLW=600,efWDirty=true;
 let efCtx=null,efOsc=null,efDR=null,efDF=null,efGR=null,efGF=null,efM=null;
-const EF_C=340,EF_FMIN=20,EF_FMAX=500,EF_SLOW=2.5; // cámara lenta: 1 periodo = 2,5 s
+const EF_C=340,EF_FMIN=20,EF_FMAX=200, // rango de subgraves
+ EF_SLOW=2.5; // cámara lenta: 1 periodo = 2,5 s
 const efR9=n=>Math.round(n*1e12)/1e12, // precisión interna (los textos se muestran con menos decimales)
  efSec=s=>(Math.round(s*1e9)/1e9).toLocaleString('es-ES',{maximumFractionDigits:9,useGrouping:false}),efMs=s=>fmt(Math.round(s*1e9)/1e6,6);
 const efRad=d=>d*Math.PI/180;
@@ -1459,8 +1465,8 @@ function efDelays(){const d=efDtAt(efTh);return[Math.max(0,-d),Math.max(0,d)]} /
 function efAudio(mode){
  if(mode){try{efCtx=efCtx||new (window.AudioContext||window.webkitAudioContext)();if(efCtx.state!=='running'&&efCtx.resume)efCtx.resume();
   if(!efOsc){const c=efCtx,[a,b]=efDelays();efOsc=c.createOscillator();efOsc.frequency.value=efF;efDR=c.createDelay(1);efDF=c.createDelay(1);efDR.delayTime.value=a;efDF.delayTime.value=b;
-   efGR=c.createGain();efGF=c.createGain();efGR.gain.value=0;efGF.gain.value=0;efM=c.createGain();efM.gain.value=efGainOut();
-   efOsc.connect(efDR);efOsc.connect(efDF);efDR.connect(efGR);efDF.connect(efGF);efGR.connect(efM);efGF.connect(efM);efM.connect(c.destination);efOsc.start()}
+   efGR=c.createGain();efGF=c.createGain();efGR.gain.value=0;efGF.gain.value=0;efM=c.createGain();efM.gain.value=efGainOut();const dm=c.createChannelMerger(2);
+   efOsc.connect(efDR);efOsc.connect(efDF);efDR.connect(efGR);efDF.connect(efGF);efGR.connect(efM);efGF.connect(efM);efM.connect(dm,0,0);efM.connect(dm,0,1);dm.connect(c.destination);efOsc.start()} // doble mono: L y R con lo mismo
   const t=efCtx.currentTime;efGR.gain.setTargetAtTime(mode!=='F'?.5:0,t,.02);efGF.gain.setTargetAtTime(mode!=='R'?.5:0,t,.02)}catch(e){mode=null}}
  else if(efOsc){const o=efOsc,m=efM,t=efCtx.currentTime;efOsc=null;efM=null;efDR=efDF=efGR=efGF=null;try{m.gain.setTargetAtTime(0,t,.02);o.stop(t+.15);o.onended=()=>{try{o.disconnect();m.disconnect()}catch(e){}}}catch(e){}}
  efOut=mode;const g=$('efOut');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===efOut)))}
@@ -1492,10 +1498,11 @@ function efScene(){const cv=$('efScene');if(!cv)return;const G=efGeom(),dpr=Math
  // frentes de onda: crestas (continuas) y valles (discontinuos) de cada sub
  x.save();x.beginPath();x.rect(0,0,G.W,G.H);x.clip();
  for(const q of src){const e=efT-q.tau;if(e<=0)continue;const lead=EF_C*e;x.shadowColor=q.col;
-  for(let n=0;;n++){const rc=EF_C*(e-T/4-n*T),rv=EF_C*(e-3*T/4-n*T);if(rc<=0&&rv<=0)break;if(rc>maxR&&rv>maxR)continue;
+  const nLo=Math.max(0,Math.floor((e-T/4-maxR/EF_C)/T)),nHi=Math.floor((e-T/4)/T); // de los que salen de la escena al último emitido
+  for(let n=nLo;n<=nHi;n++){const rc=EF_C*(e-T/4-n*T),rv=EF_C*(e-3*T/4-n*T);
    if(rc>0&&rc<maxR){x.setLineDash([]);x.lineWidth=2.2;x.globalAlpha=.9;x.shadowBlur=10;x.strokeStyle=q.col;x.beginPath();x.arc(G.X(q.x),G.cy,rc*G.s,0,2*Math.PI);x.stroke()}
    if(rv>0&&rv<maxR){x.setLineDash([6,6]);x.lineWidth=1.4;x.globalAlpha=.55;x.shadowBlur=0;x.strokeStyle=q.col;x.beginPath();x.arc(G.X(q.x),G.cy,rv*G.s,0,2*Math.PI);x.stroke()}
-   if(n>400)break}
+}
   if(lead<maxR){x.setLineDash([2,5]);x.lineWidth=1;x.globalAlpha=.45;x.shadowBlur=0;x.strokeStyle=q.col;x.beginPath();x.arc(G.X(q.x),G.cy,lead*G.s,0,2*Math.PI);x.stroke()}}
  x.restore();x.setLineDash([]);x.globalAlpha=1;x.shadowBlur=0;
  // rótulos de los lados
@@ -1512,41 +1519,43 @@ function efScene(){const cv=$('efScene');if(!cv)return;const G=efGeom(),dpr=Math
  x.setLineDash([4,4]);x.strokeStyle='#e9f6ff';x.globalAlpha=.5;x.beginPath();x.moveTo(G.cx,G.cy);x.lineTo(lx,ly);x.stroke();x.setLineDash([]);x.globalAlpha=1;
  x.shadowColor='#ffffff';x.shadowBlur=12;x.fillStyle='#ffffff';x.beginPath();x.arc(lx,ly,8,0,2*Math.PI);x.fill();x.shadowBlur=0;
  x.fillStyle='#050b10';x.beginPath();x.arc(lx,ly,3,0,2*Math.PI);x.fill();
- const lab='Oyente · '+efLvTxt(efTh).replace(' (cerca de una cancelación)',' · cerca');x.font='700 11px system-ui';const tw=x.measureText(lab).width+12,bx=Math.max(4,Math.min(G.W-tw-4,lx-tw/2)),by=ly>G.H-40?ly-34:ly+14;
+ const lab='Oyente · '+efLvTxt(efTh).replace(' (cerca de una cancelación)',' · cerca')+' (régimen permanente)';x.font='700 11px system-ui';const tw=x.measureText(lab).width+12,bx=Math.max(4,Math.min(G.W-tw-4,lx-tw/2)),by=ly>G.H-40?ly-34:ly+14;
  x.fillStyle='rgba(5,11,16,.85)';x.strokeStyle='#ffffff';x.globalAlpha=.9;x.beginPath();x.roundRect?x.roundRect(bx,by,tw,18,5):x.rect(bx,by,tw,18);x.fill();x.stroke();x.globalAlpha=1;x.fillStyle='#ffffff';x.textAlign='left';x.fillText(lab,bx+6,by+13);
  // reloj de la simulación
- x.font='10.5px JetBrains Mono,monospace';x.fillStyle='#9ab0c2';x.textAlign='left';x.fillText('t = '+fmt(efT*1000,2)+' ms · cámara lenta (1 periodo = '+fmt(EF_SLOW,1)+' s) · 1 cuadro = 1 m',10,G.H-8)}
+ x.font='10.5px JetBrains Mono,monospace';x.fillStyle='#9ab0c2';x.textAlign='left';x.fillText('Propagación ilustrativa · t = '+fmt(efT*1000,2)+' ms · cámara lenta (1 periodo = '+fmt(EF_SLOW,1)+' s) · 1 cuadro = 1 m',10,G.H-8)}
 function efSceneDrag(cv){let on=false;const at=ev=>{const r=cv.getBoundingClientRect(),G=efGeom(),px=(ev.clientX-r.left)/r.width*G.W,py=(ev.clientY-r.top)/r.height*G.H;let th=Math.atan2(G.cy-py,px-G.cx)*180/Math.PI;th=(th+360)%360;const s=Math.round(th/90)*90;if(Math.abs(th-s)<=3)th=s%360;else th=Math.round(th);efSet({th},'listener')};
  cv.addEventListener('pointerdown',ev=>{ev.preventDefault();on=true;try{cv.setPointerCapture(ev.pointerId)}catch(e){}at(ev)});cv.addEventListener('pointermove',ev=>{if(on)at(ev)});const end=()=>{on=false};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 // ---------- patrón polar: nivel de la suma en cada dirección, comparado con un solo sub (sin normalizar) ----------
-const EF_PR=118,efPr=db=>EF_PR*Math.max(0,(Math.max(-30,Math.min(6,db))+30)/36);
-function efCurve(){const pts=[];for(let i=0;i<=720;i++){const th=i/2;const L=efLv(th);pts.push(L===-Infinity?-31:L)}return pts}
+const EF_PR=118,EF_PTOP=20*Math.log10(2),efPr=db=>EF_PR*Math.max(0,(Math.max(-30,Math.min(EF_PTOP,db))+30)/(EF_PTOP+30)); // +6,02 dB es el máximo real
+// Direcciones exactas de cancelación: |f·Δt(θ)| = k + ½ → cos θ = ((τ_del − τ_tras) ∓ (k+½)/f)·c/d
+function efNulls(){const out=[],e=efTF-efTR;for(let k=0;k<200;k++){let any=false;for(const sg of [1,-1]){const cth=(e-sg*(k+.5)/efF)*EF_C/efD;if(Math.abs(cth)<=1+1e-12){any=true;const a=Math.acos(Math.max(-1,Math.min(1,cth)))*180/Math.PI;out.push(a);if(a>1e-9&&a<180-1e-9)out.push(360-a)}}if(!any&&(k+.5)/efF>Math.abs(e)+efD/EF_C)break}return [...new Set(out.map(a=>Math.round(a*1e6)/1e6))]}
+function efCurve(){const th=[];for(let i=0;i<=720;i++)th.push(i/2);for(const a of efNulls())th.push(a);th.sort((a,b)=>a-b);return th.map(t=>{const L=efLv(t);return[t,L===-Infinity?-31:L]})}
 function efPolar(){const svg=$('efPolar');if(!svg)return;const P=(th,db)=>[150+efPr(db)*Math.cos(efRad(th)),150-efPr(db)*Math.sin(efRad(th))];
  let g='<defs><filter id="efP1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="efP2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter><radialGradient id="efPb" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#0b1c26"/><stop offset="1" stop-color="#050b10"/></radialGradient></defs><rect width="300" height="300" fill="#050b10"/><circle cx="150" cy="150" r="'+(EF_PR+4)+'" fill="url(#efPb)" stroke="#1f3a48"/>';
- for(const db of [-24,-18,-12,-6,6]){g+='<circle cx="150" cy="150" r="'+efPr(db).toFixed(1)+'" fill="none" stroke="'+(db===6?'#2c4b5a':'#13262f')+'"'+(db===6?' stroke-dasharray="4 4"':'')+'/>'}
- for(let a=0;a<360;a+=30){const [x1,y1]=P(a,-30),[x2,y2]=P(a,6);g+='<path d="M'+x1+' '+y1+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+(a%90?'#10222a':'#1f3f4c')+'"/>'}
+ for(const db of [-24,-18,-12,-6,EF_PTOP]){g+='<circle cx="150" cy="150" r="'+efPr(db).toFixed(1)+'" fill="none" stroke="'+(db===EF_PTOP?'#2c4b5a':'#13262f')+'"'+(db===EF_PTOP?' stroke-dasharray="4 4"':'')+'/>'}
+ for(let a=0;a<360;a+=30){const [x1,y1]=P(a,-30),[x2,y2]=P(a,EF_PTOP);g+='<path d="M'+x1+' '+y1+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+(a%90?'#10222a':'#1f3f4c')+'"/>'}
  g+='<circle cx="150" cy="150" r="'+efPr(0).toFixed(1)+'" fill="none" stroke="#3ff0ff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="5 4"/>';
- for(const [db,l] of [[6,'+6'],[0,'0'],[-12,'−12'],[-24,'−24']]){const [x,y]=P(70,db);g+='<text x="'+(x+3).toFixed(1)+'" y="'+(y-2).toFixed(1)+'" fill="'+(db===0?'#3ff0ff':'#6d8796')+'" font-size="9" font-family="JetBrains Mono,monospace">'+l+'</text>'}
- g+='<text x="296" y="146" text-anchor="end" fill="#5dff9a" font-size="10.5" font-weight="700">PÚBLICO</text><text x="4" y="146" fill="#9ab0c2" font-size="10.5" font-weight="700">ESCENARIO</text><text x="150" y="12" text-anchor="middle" fill="#6d8796" font-size="9.5">90° · lateral</text><text x="150" y="296" text-anchor="middle" fill="#6d8796" font-size="9.5">270° · lateral</text>';
- const path=pts=>pts.map((db,i)=>{const [x,y]=P(i/2,db);return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')+'Z';
+ for(const [db,l] of [[EF_PTOP,'+6,02'],[0,'0 dB'],[-12,'−12'],[-24,'−24']]){const [x,y]=P(70,db);g+='<text x="'+(x+3).toFixed(1)+'" y="'+(y-2).toFixed(1)+'" fill="'+(db===0?'#3ff0ff':'#6d8796')+'" font-size="9" font-family="JetBrains Mono,monospace">'+l+'</text>'}
+ g+='<text x="296" y="140" text-anchor="end" fill="#5dff9a" font-size="10.5" font-weight="700">PÚBLICO</text><text x="296" y="164" text-anchor="end" fill="#5dff9a" font-size="9.5">0°</text><text x="4" y="140" fill="#9ab0c2" font-size="10.5" font-weight="700">ESCENARIO</text><text x="4" y="164" fill="#9ab0c2" font-size="9.5">180°</text><text x="150" y="153.5" text-anchor="middle" fill="#6d8796" font-size="8">−30 (suelo)</text><text x="150" y="12" text-anchor="middle" fill="#6d8796" font-size="9.5">90° · lateral</text><text x="150" y="296" text-anchor="middle" fill="#6d8796" font-size="9.5">270° · lateral</text>';
+ const path=pts=>pts.map(([th,db],i)=>{const [x,y]=P(th,db);return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')+'Z';
  if(efRef)g+='<path d="'+path(efRef.pts)+'" fill="none" stroke="#e9f6ff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="4 3"/>';
  const d=path(efCurve());g+='<path d="'+d+'" fill="#5dff9a" fill-opacity=".1"/><path d="'+d+'" fill="none" stroke="#5dff9a" stroke-opacity=".45" stroke-width="10" filter="url(#efP2)"/><path d="'+d+'" fill="none" stroke="#5dff9a" stroke-opacity=".75" stroke-width="4.5" filter="url(#efP1)"/><path d="'+d+'" fill="none" stroke="#5dff9a" stroke-width="2.2"/><path d="'+d+'" fill="none" stroke="#f2ffff" stroke-opacity=".8" stroke-width=".8"/>';
  // cancelación exacta en la escala: al centro, rotulada
- for(let i=0;i<720;i++){const th=i/2;if(efNotch(th)){const [x,y]=P(th,-14);g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" stroke="#050b10" stroke-width="3" paint-order="stroke">cancelación</text>';break}}
- const Ll=efLv(efTh),[ox,oy]=P(efTh,Ll===-Infinity?-30:Ll);g+='<path d="M150 150L'+P(efTh,6).map(v=>v.toFixed(1)).join(' ')+'" stroke="#ffffff" stroke-opacity=".45" stroke-dasharray="3 3"/><circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="9" fill="#ffffff" fill-opacity=".25" filter="url(#efP1)"/><circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="5" fill="#ffffff" stroke="#050b10"/>';
+ for(const th of efNulls()){const [x,y]=P(th,-16);g+='<path d="M150 150L'+P(th,-22).map(v=>v.toFixed(1)).join(' ')+'" stroke="#ffffff" stroke-width="1.2"/><text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700" stroke="#050b10" stroke-width="3" paint-order="stroke">cancelación '+fmt(th,1)+'°</text>'}
+ const Ll=efLv(efTh),[ox,oy]=P(efTh,Ll===-Infinity?-30:Ll);g+='<path d="M150 150L'+P(efTh,EF_PTOP).map(v=>v.toFixed(1)).join(' ')+'" stroke="#ffffff" stroke-opacity=".45" stroke-dasharray="3 3"/><circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="9" fill="#ffffff" fill-opacity=".25" filter="url(#efP1)"/><circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="5" fill="#ffffff" stroke="#050b10"/>';
  svg.innerHTML=g;const rl=$('efRefLbl');if(rl)rl.textContent=efRef?'Comparando con: '+efRef.lbl:''}
 function efPolarDrag(svg){let on=false;const at=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*300-150,y=150-(ev.clientY-r.top)/r.height*300;let th=(Math.atan2(y,x)*180/Math.PI+360)%360;const s=Math.round(th/90)*90;th=Math.abs(th-s)<=3?s%360:Math.round(th);efSet({th},'listener')};
  svg.addEventListener('pointerdown',ev=>{ev.preventDefault();on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}at(ev)});svg.addEventListener('pointermove',ev=>{if(on)at(ev)});const end=()=>{on=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
 // ---------- lupa: rueda de fase y ondas que llegan al oyente ----------
-function efDialDraw(){const svg=$('efDial');if(!svg)return;const p=efPhiAt(efTh),e=((p%360)+360)%360,R=PH_R,XY=phXY,ra=R-22,rv=R/2;
+function efDialDraw(){const svg=$('efDial');if(!svg)return;const p=efPhiAt(efTh),lead=p<0,e=((Math.abs(p)%360)+360)%360,R=PH_R,XY=phXY,ra=R-22,rv=R/2;
  let g='<defs><filter id="efHalo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><circle cx="150" cy="150" r="146" fill="#071219" stroke="#1f3a48"/><circle cx="150" cy="150" r="'+R+'" fill="none" stroke="#2c4b5a" stroke-width="1.5"/>';
  for(let d=0;d<360;d+=10){const big=d%90===0,[x1,y1]=XY(d,R+(big?-10:-5)),[x2,y2]=XY(d,R);g+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+(big?'#9ab0c2':'#2f4a58')+'" stroke-width="'+(big?1.8:1)+'"/>'}
  for(const [d,l] of [[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']]){const [x,y]=XY(d,R+27);g+='<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle" fill="#b4c6d4" font-size="15" font-family="JetBrains Mono,monospace">'+l+'</text>'}
- if(e>1e-6){const [x,y]=XY(e,ra);g+='<path d="M150 '+(150-ra)+'A'+ra+' '+ra+' 0 '+(e>180?1:0)+' 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="#ffa44a" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>'}
+ if(e>1e-6){const ang=lead?360-e:e,[x,y]=XY(ang,ra);g+='<path d="M150 '+(150-ra)+'A'+ra+' '+ra+' 0 '+(e>180?1:0)+' '+(lead?0:1)+' '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="#ffa44a" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"'+(lead?' stroke-dasharray="6 5"':'')+'/>'}
  const vec=(x2,y2,col)=>{const ang=Math.atan2(y2-150,x2-150),h=11,ax=x2-h*Math.cos(ang-.4),ay=y2-h*Math.sin(ang-.4),bx=x2-h*Math.cos(ang+.4),by=y2-h*Math.sin(ang+.4);return '<path d="M150 150L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="10" stroke-opacity=".3" filter="url(#efHalo)"/><path d="M150 150L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/><path d="M'+x2.toFixed(1)+' '+y2.toFixed(1)+'L'+ax.toFixed(1)+' '+ay.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'Z" fill="'+col+'"/>'};
- const [bx,by]=XY(e,rv);g+=vec(150,150-rv,'#3ff0ff')+vec(bx,by,'#ffa44a')+'<circle cx="150" cy="150" r="5" fill="#e9ffff"/>';
- const [kx,ky]=XY(e,R);g+='<circle cx="150" cy="'+(150-R)+'" r="7" fill="#3ff0ff"/><circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="9" fill="#ffa44a"/>';
- svg.innerHTML=g;const cap=$('efDialCap');if(cap)cap.innerHTML='Trasero <b style="color:#3ff0ff">A</b> · delantero <b class="ob">B</b> · φ = <b>'+fmt(p,2)+'°</b>'+(Math.abs(p)>=360?' = '+Math.floor(Math.abs(p)/360+1e-9)+' v + '+fmt(e,2)+'°':'')}
+ const eb=lead?360-e:e,[bx,by]=XY(eb,rv);g+=vec(150,150-rv,'#3ff0ff')+vec(bx,by,'#ffa44a')+'<circle cx="150" cy="150" r="5" fill="#e9ffff"/>';
+ const [kx,ky]=XY(eb,R);g+='<circle cx="150" cy="'+(150-R)+'" r="7" fill="#3ff0ff"/><circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="9" fill="#ffa44a"/>';
+ svg.innerHTML=g;const cap=$('efDialCap');if(cap){const v=Math.floor(Math.abs(p)/360+1e-9);cap.innerHTML='Trasero <b style="color:#3ff0ff">A</b> · delantero <b class="ob">B</b> · φ = <b>'+(lead?'−':'')+fmt(Math.abs(p),2)+'°</b>'+(v?' = '+(lead?'−(':'')+v+' v + '+fmt(e,2)+'°'+(lead?')':''):'')+(lead?' · <b class="ob">B se adelanta</b> (gira al revés)':Math.abs(p)>1e-9?' · B se retrasa':'')}}
 function efWaves(){const svg=$('efWaves');if(!svg)return;const W=efLW,H=196,X0=62,x1=W-10,pw=x1-X0,T=1/efF,span=2*T,amp=17,dt=efDtAt(efTh),lanes=[{y:27,k:'A',c:'#3ff0ff',l:'Trasero'},{y:72,k:'B',c:'#ffa44a',l:'Delantero'},{y:138,k:'S',c:'#5dff9a',l:'Suma'}],axisY=H-6;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);const tau=efT%T;
  const val=(k,t)=>{const a=Math.sin(2*Math.PI*(t+tau)/T),b=Math.sin(2*Math.PI*(t+tau-dt)/T);return k==='A'?a:k==='B'?b:a+b};
@@ -1564,35 +1573,43 @@ function efFrame(ts){if(!$('efScene')||efTab!=='sim'){efRaf=0;return}
  efRaf=requestAnimationFrame(efFrame)}
 // ================= DSP estéreo real: dos canales independientes, sin sumas =================
 // Generador mono → [trasero: retardo · ganancia · polaridad] y [delantero: …] → ChannelMerger (L/R) → nivel general → salida
+let efDspGen=0;
 let efDsp={f:85,lvl:-30,mute:false,swap:false,test:null,d:1,ch:[{n:'Trasero',dl:0,g:0,mute:false,solo:false,inv:false},{n:'Delantero',dl:1/340,g:0,mute:false,solo:false,inv:false}]},efDN=null,efDMet=0;
-function efDspGains(){const S=efDsp,anySolo=S.ch.some(c=>c.solo);return S.ch.map((c,i)=>{const out=(i===0)!==S.swap?0:1;let on=!c.mute&&(!anySolo||c.solo);if(S.test!==null)on=out===S.test;return on?Math.pow(10,c.g/20)*(c.inv?-1:1):0})}
+const EF_GMIN=-24,EF_GMAX=6,EF_LMIN=-60,EF_LMAX=-6; // nivel general ≤ −6 dBFS y ganancia ≤ +6 dB: el pico nunca pasa de 0 dBFS
+// El mute de canal y el general mandan siempre; la prueba L/R ignora el solo, nunca el mute.
+function efDspGains(){const S=efDsp,anySolo=S.ch.some(c=>c.solo);return S.ch.map((c,i)=>{const out=(i===0)!==S.swap?0:1;let on=!c.mute&&(S.test!==null?out===S.test:(!anySolo||c.solo));return on?Math.pow(10,Math.max(EF_GMIN,Math.min(EF_GMAX,c.g))/20)*(c.inv?-1:1):0})}
+let efDspWarn='';
 const efDspOut=i=>((i===0)!==efDsp.swap)?0:1; // canal 0 = trasero → L (0) por defecto
-function efDspBuild(c,startAt){const S=efDsp,o=c.createOscillator();o.frequency.value=S.f;const mg=c.createChannelMerger(2),ms=c.createGain();ms.channelCountMode='explicit';ms.channelCount=2;ms.channelInterpretation='discrete';ms.gain.value=S.mute?0:Math.pow(10,S.lvl/20);
- try{c.destination.channelCount=2;c.destination.channelCountMode='explicit';c.destination.channelInterpretation='discrete'}catch(e){}
+function efDspBuild(c,startAt){const S=efDsp,o=c.createOscillator();o.frequency.value=S.f;const mg=c.createChannelMerger(2),ms=c.createGain();ms.channelCountMode='explicit';ms.channelCount=2;ms.channelInterpretation='discrete';ms.gain.value=S.mute?0:Math.pow(10,Math.max(EF_LMIN,Math.min(EF_LMAX,S.lvl))/20);
+ efDspWarn='';if(c.destination.maxChannelCount<2)efDspWarn='La salida de audio del ordenador no admite dos canales: no se puede separar L y R.';else{try{c.destination.channelCount=2;c.destination.channelCountMode='explicit';c.destination.channelInterpretation='discrete'}catch(e){efDspWarn='No se ha podido configurar la salida estéreo: '+e.message}}
  const G=efDspGains(),br=S.ch.map((ch,i)=>{const d=c.createDelay(1);d.delayTime.value=ch.dl;const g=c.createGain();g.gain.value=G[i];o.connect(d);d.connect(g);g.connect(mg,0,efDspOut(i));return{d,g}});
  mg.connect(ms);ms.connect(c.destination);const sp=c.createChannelSplitter(2);ms.connect(sp);const an=[0,1].map(k=>{const a=c.createAnalyser();a.fftSize=2048;sp.connect(a,k);return a});
  o.start(startAt||0);return{o,mg,ms,br,an}}
 function efDspPlay(on){if(on){try{efCtx=efCtx||new (window.AudioContext||window.webkitAudioContext)();if(efCtx.state!=='running'&&efCtx.resume)efCtx.resume();if(!efDN){efDN=efDspBuild(efCtx);const t=efCtx.currentTime,v=efDN.ms.gain.value;efDN.ms.gain.setValueAtTime(0,t);efDN.ms.gain.setTargetAtTime(v,t,.02)}}catch(e){efDN=null}}
  else efDspStop();efDspUI()}
-function efDspStop(){if(!efDN)return;const n=efDN,t=efCtx.currentTime;efDN=null;try{n.ms.gain.setTargetAtTime(0,t,.02);n.o.stop(t+.15);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
+function efDestReset(){if(!efCtx)return;try{const d=efCtx.destination;d.channelCount=Math.min(2,d.maxChannelCount||2);d.channelCountMode='explicit';d.channelInterpretation='speakers'}catch(e){}}
+function efDspStop(){if(!efDN)return;const n=efDN,t=efCtx.currentTime;efDN=null;efDspGen++;try{n.ms.gain.setTargetAtTime(0,t,.02);n.o.stop(t+.15);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
 function efDspApply(){const S=efDsp;if(efDN&&efCtx){const t=efCtx.currentTime,G=efDspGains();efDN.o.frequency.setTargetAtTime(S.f,t,.015);efDN.ms.gain.setTargetAtTime(S.mute?0:Math.pow(10,S.lvl/20),t,.02);
   efDN.br.forEach((b,i)=>{b.d.delayTime.setTargetAtTime(S.ch[i].dl,t,.015);b.g.gain.setTargetAtTime(G[i],t,.015)})}efDspUI()}
-function efDspRoute(){if(!efDN)return;const S=efDsp;efDN.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(efDN.mg,0,efDspOut(i))})}
+function efDspRoute(){if(!efDN)return;const n=efDN,t=efCtx.currentTime,v=n.ms.gain.value,gen=++efDspGen;n.ms.gain.cancelScheduledValues(t);n.ms.gain.setTargetAtTime(0,t,.01);
+ setTimeout(()=>{if(efDN!==n||gen!==efDspGen)return;n.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(n.mg,0,efDspOut(i))});const S=efDsp;n.ms.gain.setTargetAtTime(S.mute?0:Math.pow(10,S.lvl/20),efCtx.currentTime,.02)},70)} // fundido de salida y de entrada
 function efDspUI(){const S=efDsp;if(!$('efDsp'))return;const act=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&act!==e)e.value=v};
  set('dsF',fmt(S.f,2));set('dsLvl',S.lvl);set('dsD',fmt(S.d,4));const lv=$('dsLvlV');if(lv)lv.textContent=S.mute?'silenciado':S.lvl+' dBFS';
- $('dsPlay').textContent=efDN?'■  Detener':'▶  Reproducir';$('dsPlay').classList.toggle('on',!!efDN);$('dsStatus').textContent=efDN?(S.test!==null?'Prueba de canal '+(S.test?'R':'L'):'Sonando · '+fmt(S.f,2)+' Hz'):'Detenido';
+ $('dsPlay').textContent=efDN?'■  Detener':'▶  Reproducir';$('dsPlay').classList.toggle('on',!!efDN);$('dsStatus').textContent=efDN?(S.test!==null?'Prueba: solo salida '+(S.test?'R':'L'):'Sonando · '+fmt(S.f,2)+' Hz'):(S.test!==null?'Prueba '+(S.test?'R':'L')+' preparada · pulsa Reproducir':'Detenido');
+ $('dsStop').disabled=!efDN;$('dsSR').textContent=efCtx?fmt(efCtx.sampleRate/1000,1)+' kHz':'— kHz';const wn=$('dsWarn');wn.hidden=!efDspWarn;wn.textContent=efDspWarn;
+ $('dsPhysL').textContent=S.ch[efDsp.swap?1:0].n;$('dsPhysR').textContent=S.ch[efDsp.swap?0:1].n;
  $('dsMute').setAttribute('aria-pressed',String(S.mute));['dsTL','dsTR'].forEach((id,k)=>$(id).setAttribute('aria-pressed',String(S.test===k)));
  S.ch.forEach((c,i)=>{const p='ds'+i;set(p+'dl',efMs(c.dl));set(p+'g',c.g);set(p+'gn',fmt(c.g,1));const s=$(p+'sec');if(s)s.textContent='= '+efSec(c.dl)+' s';
   $(p+'out').textContent='Salida '+(efDspOut(i)?'R':'L');['mute','solo','inv'].forEach(k=>$(p+k).setAttribute('aria-pressed',String(c[k])))})}
 function efDspMeters(){if(!$('efDsp')){efDMet=0;return}
  for(let i=0;i<2;i++){const out=efDspOut(i),bar=$('ds'+i+'m'),pk=$('ds'+i+'pk');let db=-Infinity;if(efDN){const a=efDN.an[out],buf=new Float32Array(a.fftSize);a.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));db=m>0?20*Math.log10(m):-Infinity}
-  const pct=db===-Infinity?0:Math.max(0,Math.min(100,(db+60)/60*100));if(bar){bar.style.width=pct+'%';bar.classList.toggle('hot',db>-6)}if(pk)pk.textContent=db===-Infinity?'−∞ dBFS':fmt(db,1)+' dBFS'}
+  const pct=db===-Infinity?0:Math.max(0,Math.min(100,(db+60)/60*100));if(bar){bar.style.width=pct+'%';bar.classList.toggle('hot',db>-6)}if(pk)pk.textContent=db===-Infinity?'−∞ dBFS':(db>-.05?'0':fmt(db,1))+' dBFS';const ov=$('ds'+i+'ov');if(ov)ov.classList.toggle('on',db>=-.5)}
  efDMet=requestAnimationFrame(efDspMeters)}
 function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  $('ud2Content').innerHTML=`<section class="lab on" id="lab-ef"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>End-fire</h2><p>Dos subgraves en fila, separados λ/4 y con el delantero retrasado: suman hacia el público y se cancelan hacia el escenario.</p></div>
 <div class="seg ef-tabs" id="efTabs" role="tablist"><button data-t="sim" role="tab">01 · Simulador acústico</button><button data-t="dsp" role="tab">02 · DSP estéreo · experimento real</button></div>
 <div id="efSimTab">
-<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>La receta</h4><p class="f">λ = c / f  ·  d = λ / 4  ·  Δt = d / c</p><p>c = 340 m/s. Δt en segundos: es el retardo del sub delantero.</p></div><div class="box2"><h4>Por qué funciona</h4><p class="f">Delante: λ/4 − λ/4 = 0 → 0° · Detrás: λ/4 + λ/4 = λ/2 → 180°</p><p>Hacia el público el camino y el retardo se compensan: suman. Hacia el escenario se acumulan: se cancelan. Máximo a la frecuencia de diseño.</p></div></div></details>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>La receta</h4><p class="f">λ = c / f  ·  d = λ / 4  ·  Δt = d / c</p><p>c = 340 m/s. Δt en segundos: es el retardo del sub delantero.</p></div><div class="box2"><h4>Por qué funciona</h4><p class="f">Delante: λ/4 − λ/4 = 0 → 0° · Detrás: λ/4 + λ/4 = λ/2 → 180°</p><p>Hacia el público el camino y el retardo se compensan: suman. Hacia el escenario se acumulan: se cancelan. Se calcula para una frecuencia: la de diseño.</p></div></div></details>
 <div class="panel guided-practice" id="efGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="efGuideScore">0 / 7</span></div><p class="gp-note"></p><div class="gp-list" id="efGuideList"></div><p class="gp-feedback" id="efGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="efGuideReset">Reiniciar retos</button></div></div>
 <div class="panel"><h3>Banco de simulación · Dos subgraves en fila</h3><div class="el-bank">
 <div class="el-pane ph-gen ef-gen"><h4>01 · Generador y montaje</h4>
@@ -1604,11 +1621,11 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
 <div class="ph-ctl"><span class="ph-lbl">Escuchar en el oyente</span><div class="seg ph-out" id="efOut" role="group"><button data-o="R" class="oa" aria-pressed="false">Trasero</button><button data-o="F" class="ob" aria-pressed="false">Delantero</button><button data-o="S" class="os" aria-pressed="false">Suma</button></div></div>
 <div class="ph-ctl ph-vol" id="efVolBox"><label class="ph-lbl" for="efVol">Volumen <b id="efVolV">${Math.round(efVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="efMuteB" type="button" aria-pressed="false"></button><input id="efVol" type="range" min="0" max="100" step="1" value="${Math.round(efVol*100)}"></div></div>
 </div>
-<div class="el-pane cb-stage ef-stage"><div class="cb-head"><h4>02 · Vista desde arriba</h4><div class="cb-tools"><button class="btn ghost" id="efPause">⏸  Pausar</button><button class="btn ghost" id="efRestart">↺  Reiniciar propagación</button><label class="ph-chk"><input type="checkbox" id="efField"> Campo sumado</label><span class="ph-lbl">Oyente:</span><div class="seg" id="efLis"><button data-th="0">Público</button><button data-th="180">Escenario</button><button data-th="90">Lateral</button></div></div></div>
+<div class="el-pane cb-stage ef-stage"><div class="cb-head"><h4>02 · Vista desde arriba</h4><div class="cb-tools"><button class="btn ghost" id="efPause">⏸  Pausar</button><button class="btn ghost" id="efRestart">↺  Reiniciar propagación</button><label class="ph-chk"><input type="checkbox" id="efField"> Campo sumado</label><span class="ph-lbl">Oyente:</span><div class="seg" id="efLis"><button data-th="0">Público</button><button data-th="180">Escenario</button><button data-th="90">Lateral izq.</button><button data-th="270">Lateral der.</button></div></div></div>
 <div class="cb-meas" id="efMeas"></div>
 <canvas id="efScene" role="img" aria-label="Vista desde arriba de los dos subgraves con sus frentes de onda; arrastra para mover al oyente"></canvas>
-<p class="el-note">Crestas: línea continua · valles: discontinua. Arrastra para mover al oyente: cuenta su dirección (campo lejano), no su distancia.</p>
-<div class="ef-lupa"><div class="ef-polar"><svg id="efPolar" viewBox="0 0 300 300" role="img" aria-label="Nivel de la suma en cada dirección, comparado con un solo sub; arrastra para mover al oyente"></svg><div class="ef-polar-tools"><button class="btn ghost" id="efRefSet">Fijar para comparar</button><button class="btn ghost" id="efRefClr">Quitar</button></div><p class="el-note"><b style="color:#5dff9a">Suma</b> en cada dirección · <b style="color:#3ff0ff">- - 0 dB</b> = un solo sub · sin normalizar · campo lejano, subs que radian igual en todas direcciones. <span id="efRefLbl" style="color:#e9f6ff"></span></p></div>
+<p class="el-note">Propagación ilustrativa: crestas con línea continua y valles con discontinua. El nivel del oyente, el polar, la rueda y lo que se escucha son el resultado ideal en campo lejano y en régimen permanente: cuenta la dirección del oyente, no su distancia.</p>
+<div class="ef-lupa"><div class="ef-polar"><svg id="efPolar" viewBox="0 0 300 300" role="img" aria-label="Nivel de la suma en cada dirección, comparado con un solo sub; arrastra para mover al oyente"></svg><div class="ef-polar-tools"><button class="btn ghost" id="efRefSet">Fijar para comparar</button><button class="btn ghost" id="efRefClr">Quitar</button></div><p class="el-note"><b style="color:#5dff9a">Suma</b> en cada dirección · <b style="color:#3ff0ff">- - 0 dB</b> = un solo sub · escala fija de +6,02 a −30 dB (suelo), sin normalizar · campo lejano, subs que radian igual en todas direcciones. <span id="efRefLbl" style="color:#e9f6ff"></span></p></div>
 <div class="ef-dial"><svg id="efDial" viewBox="0 0 300 300" role="img" aria-label="Rueda de fase en el oyente"></svg><p class="el-note" id="efDialCap"></p></div>
 <div class="ef-wv"><svg id="efWaves" viewBox="0 0 600 196" role="img" aria-label="Ondas que llegan al oyente y su suma"></svg><p class="el-note">Lo que llega al oyente: misma escala; la suma es el doble de alta.</p></div></div>
 </div></div></div>
@@ -1618,20 +1635,20 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
 <p class="safety">Escucha segura: empieza con el volumen físico bajo. A 85 Hz hacen falta auriculares o altavoces con graves.</p>
 </div>
 <div id="efDspTab" hidden>
-<div class="panel ef-guide"><h3>Antes de empezar</h3><ol><li>Salida <b>estéreo</b> del ordenador o de la interfaz: comprueba que el sistema no tenga activado el <b>audio mono</b> (accesibilidad).</li><li><b>L → sub trasero</b> y <b>R → sub delantero</b> (puedes intercambiarlo abajo). Comprueba el conexionado con «Probar L» y «Probar R».</li><li>85 Hz necesita <b>subgraves o cajas de rango completo</b>: con los altavoces del portátil no se oirá.</li><li>Empieza con el nivel general bajo (−30 dBFS) y el volumen físico al mínimo; súbelo poco a poco.</li><li>Este procesador <b>no suma nada</b>: cada altavoz recibe su señal por separado. La suma y la cancelación ocurren en el aire del aula.</li></ol></div>
-<div class="panel ef-dsp" id="efDsp"><div class="ds-head"><span class="ds-brand">SOUNDLAB · DSP 2 CANALES</span><span class="ds-status" id="dsStatus">Detenido</span></div>
+<div class="panel ef-guide"><h3>Antes de empezar</h3><ol><li>Salida <b>estéreo</b> del ordenador o de la interfaz: comprueba que el sistema no tenga activado el <b>audio mono</b> (accesibilidad).</li><li><b>L → sub trasero</b> y <b>R → sub delantero</b> (puedes intercambiarlo abajo). Comprueba el conexionado: pulsa «Reproducir» y luego «Probar L» o «Probar R» (los mute siguen mandando).</li><li>Para frecuencias graves (85 Hz, por ejemplo) usa <b>subgraves o cajas de rango completo</b>: los altavoces integrados del portátil las reproducen muy poco.</li><li>Empieza con el nivel general bajo (−30 dBFS) y el volumen físico al mínimo; súbelo poco a poco.</li><li>Este procesador <b>no suma nada</b>: cada altavoz recibe su señal por separado. La suma y la cancelación ocurren en el aire del aula.</li></ol></div>
+<div class="panel ef-dsp" id="efDsp"><div class="ds-head"><span class="ds-brand">SOUNDLAB · DSP 2 CANALES</span><span class="ds-hr"><span class="ds-sr" id="dsSR">— kHz</span><span class="ds-status" id="dsStatus">Detenido</span><button class="ds-k ds-stop" id="dsStop">■ Detener</button></span></div><p class="ds-warn" id="dsWarn" hidden></p>
 <div class="ds-gen"><button class="btn primary ds-play" id="dsPlay">▶  Reproducir</button>
 <label class="ds-f">Frecuencia (Hz)<input class="el-input" id="dsF" type="text" inputmode="decimal" autocomplete="off"></label>
 <div class="ds-fb">${[42.5,50,85,100,170].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fmt(f,1)+'</button>').join('')}</div>
 <label class="ds-l">Nivel general (pico) <b id="dsLvlV"></b><input id="dsLvl" type="range" min="-60" max="-6" step="1"></label>
-<button class="ds-k" id="dsMute" aria-pressed="false">Mute general</button><button class="ds-k" id="dsTL" aria-pressed="false">Probar L</button><button class="ds-k" id="dsTR" aria-pressed="false">Probar R</button></div>
+<button class="ds-k" id="dsMute" aria-pressed="false">Mute general</button><button class="ds-k" id="dsTL" aria-pressed="false" title="Suena solo la salida L (respeta los mute). Hay que pulsar Reproducir.">Probar L</button><button class="ds-k" id="dsTR" aria-pressed="false" title="Suena solo la salida R (respeta los mute). Hay que pulsar Reproducir.">Probar R</button></div>
 <div class="ds-setup"><label class="ds-f">Separación de frente a frente (m)<input class="el-input" id="dsD" type="text" inputmode="decimal" autocomplete="off"></label><button class="btn ghost" id="dsCalc">Aplicar retardo calculado</button><button class="btn ghost" id="dsZero">Retardos a 0</button><button class="btn ghost" id="dsPre">Preset de clase · 85 Hz</button><button class="btn ghost" id="dsImp">Importar ajustes del simulador</button><button class="btn ghost" id="dsSwap">⇄ Intercambiar L/R</button></div>
 <div class="ds-strips">${[0,1].map(i=>`<div class="ds-strip ds-c${i}"><div class="ds-sh"><b>${i?'DELANTERO':'TRASERO'}</b><span id="ds${i}out"></span></div>
 <label class="ds-f">Retardo (ms) <small id="ds${i}sec"></small><input class="el-input" id="ds${i}dl" type="text" inputmode="decimal" autocomplete="off"></label>
-<label class="ds-f">Ganancia (dB)<div class="ds-gr"><input id="ds${i}g" type="range" min="-24" max="6" step="0.5"><input class="el-input" id="ds${i}gn" type="text" inputmode="decimal" autocomplete="off"></div></label>
+<label class="ds-f">Ganancia (dB)<div class="ds-gr"><input id="ds${i}g" type="range" min="-24" max="6" step="0.5" aria-label="Ganancia del canal (−24 a +6 dB)"><input class="el-input" id="ds${i}gn" type="text" inputmode="decimal" autocomplete="off"></div></label>
 <div class="ds-keys"><button class="ds-k" id="ds${i}mute" aria-pressed="false">Mute</button><button class="ds-k" id="ds${i}solo" aria-pressed="false">Solo</button><button class="ds-k" id="ds${i}inv" aria-pressed="false">Ø Polaridad</button></div>
-<div class="ds-meter"><div class="ds-bar"><i id="ds${i}m"></i></div><span id="ds${i}pk">−∞ dBFS</span></div></div>`).join('')}</div>
-<p class="el-note">Generador mono → dos ramas independientes (retardo · ganancia · polaridad) → salida L y salida R. Sin sumas entre canales, sin normalización.</p></div>
+<div class="ds-meter"><div class="ds-bar"><i id="ds${i}m"></i></div><span id="ds${i}pk">−∞ dBFS</span><b class="ds-ovl" id="ds${i}ov">0 dBFS</b></div></div>`).join('')}</div><div class="ds-phys"><span class="ds-jack l">L</span><span id="dsPhysL"></span><span class="ds-jack r">R</span><span id="dsPhysR"></span></div>
+<p class="el-note">Generador mono → dos ramas independientes (retardo · ganancia · polaridad) → salida L y salida R. Sin sumas entre canales, sin normalización. Los vúmetros marcan <b>dBFS</b> (nivel digital de la salida del ordenador), no el nivel de presión sonora en la sala. Ganancia de −24 a +6 dB y nivel general hasta −6 dBFS: el pico nunca pasa de 0 dBFS.</p></div>
 </div></section>`;
  // ---- simulador ----
  $('efOut').querySelectorAll('button').forEach(b=>b.onclick=()=>efAudio(efOut===b.dataset.o?null:b.dataset.o));
@@ -1647,20 +1664,20 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  $('efLis').querySelectorAll('button').forEach(b=>b.onclick=()=>efSet({th:+b.dataset.th},'listener'));
  $('efRefSet').onclick=()=>{efRef={pts:efCurve(),lbl:fmt(efF,2)+' Hz · d '+fmt(efD,2)+' m · delantero '+efMs(efTF)+' ms · trasero '+efMs(efTR)+' ms'};efPolar()};$('efRefClr').onclick=()=>{efRef=null;efPolar()};
  efSceneDrag($('efScene'));efPolarDrag($('efPolar'));
- const nr=(a,b)=>Math.abs(a-b)<=Math.max(1e-9,Math.abs(b)*1e-4),pre=()=>nr(efD,1)&&nr(efTF,1/340)&&efTR===0;
+ const nr=(a,b)=>Math.abs(a-b)<=Math.max(1e-9,Math.abs(b)*1e-4),pre=()=>nr(efD,1)&&nr(efTF,1/340)&&efTR===0,peak=th=>efPeak(th)&&!efNotch(th),notch=th=>efNotch(th);
  efG=gpMake('ef',[
   {label:'Pon el montaje de clase a 85 Hz y comprueba la receta.',hint:'Pulsa «Clase · 85 Hz» y mira λ, λ/4 y el retardo en las medidas.',ok:s=>nr(s.f,85)&&pre(),result:'λ = 340 / 85 = 4 m · d = λ / 4 = 1 m · Δt = 1 / 340 = 0,00294 s para el sub delantero.'},
-  {label:'Con el montaje de clase, lleva al oyente al público.',hint:'Arrastra al oyente a la derecha o pulsa «Público».',ok:s=>nr(s.f,85)&&pre()&&s.th===0,result:'Camino −0,00294 s + retardo +0,00294 s = 0 s → 0° → +6 dB. Salen juntos y se suman.'},
-  {label:'Ahora llévalo al escenario.',hint:'Pulsa «Escenario» o arrástralo a la izquierda.',ok:s=>nr(s.f,85)&&pre()&&s.th===180,result:'Camino +0,00294 s + retardo +0,00294 s = 0,00588 s → λ/2 → 180°: cancelación.'},
+  {label:'Con el montaje de clase, lleva al oyente al público.',hint:'Arrastra al oyente a la derecha o pulsa «Público».',ok:s=>nr(s.f,85)&&pre()&&s.th===0&&peak(0),result:'Camino −0,00294 s + retardo +0,00294 s = 0 s → 0° → +6 dB. Salen juntos y se suman.'},
+  {label:'Ahora llévalo al escenario.',hint:'Pulsa «Escenario» o arrástralo a la izquierda.',ok:s=>nr(s.f,85)&&pre()&&s.th===180&&notch(180),result:'Camino +0,00294 s + retardo +0,00294 s = 0,00588 s → λ/2 → 180°: cancelación.'},
   {label:'Quita el retardo del delantero y mira el escenario.',hint:'Pon 0 en el retardo del delantero con el oyente en el escenario.',ok:s=>nr(s.f,85)&&nr(efD,1)&&s.tf===0&&s.tr===0&&s.th===180,result:'Solo queda λ/4 de camino: 90° → +3 dB. Sin el retardo no hay cancelación detrás.'},
-  {label:'Retrasa el trasero en vez del delantero y mira el público.',hint:'Delantero 0 ms, trasero 2,941176 ms y el oyente en el público.',ok:s=>nr(s.f,85)&&nr(efD,1)&&s.tf===0&&nr(s.tr,1/340)&&s.th===0,result:'Ahora se cancela hacia el público y suma hacia el escenario: por eso se retrasa el delantero.'},
-  {label:'Con el montaje de 85 Hz, cambia la frecuencia y mira el escenario.',hint:'Deja 1 m y 2,94 ms y prueba 42,5 Hz o 170 Hz con el oyente en el escenario.',ok:s=>!nr(s.f,85)&&pre()&&s.th===180,result:'A 42,5 Hz detrás salen 90° (+3 dB) y a 170 Hz 360° (+6 dB): la cancelación es máxima solo a la frecuencia de diseño.'},
-  {label:'Diseña un end-fire para 50 Hz.',hint:'Pon 50 Hz y pulsa «Aplicar receta λ/4», o calcúlalo tú.',ok:s=>nr(s.f,50)&&nr(efD,1.7)&&nr(efTF,.005)&&efTR===0,result:'λ = 340 / 50 = 6,8 m · d = 1,7 m · Δt = 1,7 / 340 = 0,005 s.'}
+  {label:'Retrasa el trasero en vez del delantero y mira el público.',hint:'Delantero 0 ms, trasero 2,941176 ms (escribe todos los decimales) y el oyente en el público.',ok:s=>nr(s.f,85)&&nr(efD,1)&&s.tf===0&&nr(s.tr,1/340)&&s.th===0&&notch(0),result:'Ahora se cancela hacia el público y suma hacia el escenario: por eso se retrasa el delantero.'},
+  {label:'Con el montaje de 85 Hz, prueba 42,5 Hz o 170 Hz y mira el escenario.',hint:'Pulsa «Clase · 85 Hz», pon el oyente en el escenario y cambia solo la frecuencia a 42,5 o 170 Hz.',ok:s=>(nr(s.f,42.5)||nr(s.f,170))&&pre()&&s.th===180&&!notch(180),result:'A 42,5 Hz detrás salen 90° (+3 dB) y a 170 Hz 360° (+6 dB). Al alejarnos de la frecuencia de diseño, cambia el comportamiento del montaje.'},
+  {label:'Diseña un end-fire para 50 Hz.',hint:'Pon 50 Hz y pulsa «Aplicar receta λ/4» (resultado exacto), o calcúlalo tú.',ok:s=>nr(s.f,50)&&nr(efD,1.7)&&nr(efTF,.005)&&efTR===0&&notch(180)&&peak(0),result:'λ = 340 / 50 = 6,8 m · d = 1,7 m · Δt = 1,7 / 340 = 0,005 s.'}
  ],()=>{});
  const x=exLab('u2',[{name:'Separación',hint:'d = λ / 4'},{name:'Retardo',hint:'Δt = d / c'},{name:'Diseño completo',hint:'λ, d, Δt y φ atrás'}],i=>makeEx('endfire',i));x.set(0);x.draw();
  // ---- DSP ----
  const S=efDsp,dsNum=(id,fn,lo,hi)=>{$(id).oninput=()=>{const v=parse($(id).value);if(isFinite(v)&&v>=lo&&v<=hi){fn(v);efDspApply()}};$(id).onchange=()=>efDspUI()};
- $('dsPlay').onclick=()=>efDspPlay(!efDN);
+ $('dsPlay').onclick=()=>efDspPlay(!efDN);$('dsStop').onclick=()=>efDspPlay(false);
  dsNum('dsF',v=>S.f=v,20,20000);document.querySelectorAll('.ds-fb button').forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;efDspApply()});
  $('dsLvl').oninput=()=>{S.lvl=+$('dsLvl').value;efDspApply()};$('dsMute').onclick=()=>{S.mute=!S.mute;efDspApply()};
  $('dsTL').onclick=()=>{S.test=S.test===0?null:0;efDspApply()};$('dsTR').onclick=()=>{S.test=S.test===1?null:1;efDspApply()};
@@ -1669,11 +1686,11 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  $('dsPre').onclick=()=>{S.f=85;S.d=1;S.ch[0].dl=0;S.ch[1].dl=1/340;S.ch.forEach(c=>{c.g=0;c.inv=false;c.mute=false;c.solo=false});S.test=null;efDspApply()};
  $('dsImp').onclick=()=>{S.f=efF;S.d=efD;S.ch[0].dl=efTR;S.ch[1].dl=efTF;efDspApply()}; // nunca arranca la reproducción
  $('dsSwap').onclick=()=>{S.swap=!S.swap;efDspRoute();efDspApply()};
- [0,1].forEach(i=>{const p='ds'+i,c=S.ch[i];dsNum(p+'dl',v=>c.dl=efR9(v/1000),0,1000);$(p+'g').oninput=()=>{c.g=+$(p+'g').value;efDspApply()};dsNum(p+'gn',v=>c.g=v,-60,12);
-  ['mute','solo','inv'].forEach(k=>$(p+k).onclick=()=>{c[k]=!c[k];efDspApply()})});
+ [0,1].forEach(i=>{const p='ds'+i,c=()=>efDsp.ch[i];dsNum(p+'dl',v=>c().dl=efR9(v/1000),0,1000);$(p+'g').oninput=()=>{c().g=+$(p+'g').value;efDspApply()};dsNum(p+'gn',v=>c().g=v,EF_GMIN,EF_GMAX);
+  ['mute','solo','inv'].forEach(k=>$(p+k).onclick=()=>{c()[k]=!c()[k];efDspApply()})}); // siempre el canal actual
  // ---- pestañas: al cambiar se para el audio de la otra ----
  const tab=t=>{efTab=t;$('efTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));$('efSimTab').hidden=t!=='sim';$('efDspTab').hidden=t!=='dsp';
-  if(t==='sim'){efDspStop();if(efDMet){cancelAnimationFrame(efDMet);efDMet=0}efLast=0;efWDirty=true;if(!efRaf)efRaf=requestAnimationFrame(efFrame);efApply()}
+  if(t==='sim'){efDspStop();efDestReset();if(efDMet){cancelAnimationFrame(efDMet);efDMet=0}efLast=0;efWDirty=true;if(!efRaf)efRaf=requestAnimationFrame(efFrame);efApply()}
   else{efAudio(null);if(efRaf){cancelAnimationFrame(efRaf);efRaf=0}efDspUI();if(!efDMet)efDMet=requestAnimationFrame(efDspMeters)}};
  $('efTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
  efSW=Math.max(300,Math.round($('efScene').clientWidth||900));efLW=Math.max(240,Math.round($('efWaves').clientWidth||600));tab(efTab)}
