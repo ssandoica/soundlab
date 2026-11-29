@@ -1665,15 +1665,17 @@ function efDspPlay(on){if(on){try{efCtx=efCtx||new (window.AudioContext||window.
    n.xg.gain.setValueAtTime(0,t0);n.xg.gain.setTargetAtTime(1,t0,.02);efDN=n}}catch(e){efDN=null;efDspWarn='No se ha podido iniciar el audio: '+e.message}}
  else{efDspStop();efDsp.test=null;efTestOwn=false}efDspUI()}
 function efDestReset(){if(!efCtx)return;try{const d=efCtx.destination;d.channelCount=Math.min(2,d.maxChannelCount||2);d.channelCountMode='explicit';d.channelInterpretation='speakers'}catch(e){}}
-function efDspStop(){if(!efDN)return;const n=efDN,t=efCtx.currentTime;efDN=null;efDspGen++;efQuiet=Math.max(efQuiet,t+.07);try{n.xg.gain.cancelScheduledValues(t);n.xg.gain.setTargetAtTime(0,t,.01);n.o.stop(t+.07);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
+function efDspStop(){efDsp.test=null;efTestOwn=false;if(!efDN){efDspUI();return}const n=efDN,t=efCtx.currentTime;efDN=null;efDspGen++;efQuiet=Math.max(efQuiet,t+.07);try{n.xg.gain.cancelScheduledValues(t);n.xg.gain.setTargetAtTime(0,t,.01);n.o.stop(t+.07);n.o.onended=()=>{try{n.o.disconnect();n.ms.disconnect()}catch(e){}}}catch(e){}efDspUI()}
 function efDspApply(){const S=efDsp;if(efDN&&efCtx){const t=efCtx.currentTime,G=efDspGains();efDN.o.frequency.setTargetAtTime(S.f,t,.015);efDN.ms.gain.setTargetAtTime(S.mute?0:Math.pow(10,S.lvl/20),t,.02);
   efDN.br.forEach((b,i)=>{b.d.delayTime.setTargetAtTime(efDspDl(i),t,.015);b.g.gain.setTargetAtTime(G[i],t,.015)})}efDspUI()}
 // Bajada y subida con la ganancia de transición (xg): entre medias se cambia lo que haga falta sin chasquidos ni cambios de nivel
 function efDspDip(fn){if(!efDN){fn(null);return}const n=efDN,t=efCtx.currentTime,gen=++efDspGen;n.xg.gain.cancelScheduledValues(t);n.xg.gain.setTargetAtTime(0,t,.01);
  setTimeout(()=>{if(efDN!==n||gen!==efDspGen)return;fn(n);const t2=efCtx.currentTime;n.xg.gain.cancelScheduledValues(t2);n.xg.gain.setTargetAtTime(1,t2,.02)},70)}
-function efDspRoute(){efDspDip(n=>{if(n)n.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(n.mg,0,efDspOut(i))})})}
-function efDspBypass(on){efDsp.byp=on;efDspDip(n=>{if(n){const t=efCtx.currentTime;n.br.forEach((b,i)=>{b.d.delayTime.cancelScheduledValues(t);b.d.delayTime.setValueAtTime(efDspDl(i),t)})}efDspUI()});efDspUI()}
-function efDspTest(k){const S=efDsp;if(S.test===k){S.test=null;if(efTestOwn){efTestOwn=false;efDspPlay(false);return}efDspApply();return}
+// Aplica el estado completo del DSP (salidas y retardos) dentro de la transición: si se encadenan intercambio y bypass, gana el estado final
+function efDspSync(n){if(!n)return;const t=efCtx.currentTime;n.br.forEach((b,i)=>{try{b.g.disconnect()}catch(e){}b.g.connect(n.mg,0,efDspOut(i));b.d.delayTime.cancelScheduledValues(t);b.d.delayTime.setValueAtTime(efDspDl(i),t)});efDspUI()}
+function efDspRoute(){efDspDip(efDspSync)}
+function efDspBypass(on){efDsp.byp=on;efDspDip(efDspSync);efDspUI()}
+function efDspTest(k){const S=efDsp;if(S.test===k){S.test=null;efTestOwn=false;efDspPlay(false);return} // al terminar la prueba se para todo, empezara como empezara
  S.test=k;if(!efDN){efTestOwn=true;efDspPlay(true);if(!efDN){S.test=null;efTestOwn=false}}efDspApply()} // fundido propio: efDspApply solo toca el nivel general (ms)
 function efDspUI(){const S=efDsp;if(!$('efDsp'))return;
  $('dsByp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.b==='1')===S.byp)));
@@ -1863,7 +1865,7 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  $('dsSolo').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.s;S.ch[0].solo=v==='0';S.ch[1].solo=v==='1';efDspApply()});
  dsNum('dsD',v=>S.d=v,.05,20);
  $('dsCalc').onclick=()=>{S.ch[1].dl=efR9(S.d/EF_C);S.ch[0].dl=0;efDspApply()};$('dsZero').onclick=()=>{S.ch.forEach(c=>c.dl=0);efDspApply()};
- $('dsPre').onclick=()=>{S.f=85;S.d=1;S.ch[0].dl=0;S.ch[1].dl=1/340;S.ch.forEach(c=>{c.g=0;c.inv=false;c.mute=false;c.solo=false});S.test=null;efDspApply()};
+ $('dsPre').onclick=()=>{S.f=85;S.d=1;S.ch[0].dl=0;S.ch[1].dl=1/340;S.ch.forEach(c=>{c.g=0;c.inv=false;c.solo=false});S.test=null;efTestOwn=false;efDspApply()}; // los mute se respetan
  $('dsImp').onclick=()=>{S.f=efF;S.d=efD;S.ch[0].dl=efTR;S.ch[1].dl=efTF;efDspApply()}; // nunca arranca la reproducción
  $('dsSwap').onclick=()=>{S.swap=!S.swap;efDspRoute();efDspApply()};
  [0,1].forEach(i=>{const p='ds'+i,c=()=>efDsp.ch[i];dsNum(p+'dl',v=>c().dl=efR9(v/1000),0,1000);$(p+'g').oninput=()=>{c().g=+$(p+'g').value;efDspApply()};dsNum(p+'gn',v=>c().g=v,EF_GMIN,EF_GMAX);
