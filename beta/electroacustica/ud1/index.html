@@ -454,27 +454,23 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 @media(max-width:480px){#lab-filtros .fi-types{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Primer orden · superficie de trabajo de ancho completo */
-.wrap:has(#lab-filtros.on){max-width:1480px}
-#lab-filtros .fi-bench{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#lab-filtros .fi-left,#lab-filtros .fi-right{min-width:0}
-#lab-filtros .fi-right{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px;align-items:stretch}
-#lab-filtros .fi-config-grid{display:grid;grid-template-columns:minmax(205px,.9fr) minmax(0,2fr) minmax(170px,.8fr);gap:12px;align-items:start}
-#lab-filtros .fi-config-grid>div{min-width:0}
-#lab-filtros .fi-config-base .sl{margin-bottom:5px}
-#lab-filtros #fiParts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#lab-filtros #fiParts:has(>.fi-comp:only-child){grid-template-columns:minmax(0,1fr)}
-#lab-filtros .fi-comp{margin:0;padding:7px}
-#lab-filtros .fi-config-results{border-left:1px solid var(--line);padding-left:12px}
-#lab-filtros .fi-config-parts #fiPartNote{margin-top:5px}
+/* Bancos de crossover · tres columnas, ancho general intacto */
+#lab-filtros .fi-bench,#lab-orden .or-bank,#lab-lpad .el-bank{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.08fr) minmax(0,1.35fr);gap:9px;align-items:start}
+#lab-filtros .fi-left,#lab-filtros .fi-right{display:contents}
+#lab-filtros .fi-config-grid,#lab-filtros #fiParts{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#lab-filtros .fi-config-results{border-top:1px solid var(--line);padding-top:8px}
+#lab-filtros .fi-modebar button{font-size:11px;padding:6px}
+#lab-filtros .fi-comp{margin:0;padding:6px}
 #lab-filtros #fiSch,#lab-filtros #fiSvg{max-height:none;width:100%;height:auto}
-#lab-filtros .fi-right .fi-pane{padding:12px;display:flex;flex-direction:column;min-width:0}
-#lab-filtros .fi-right .fi-pane:first-child #fiSch{margin:auto 0;flex-shrink:0}
-#lab-filtros .fi-right .fi-pane:nth-child(2) #fiSvg{flex-shrink:0;margin-top:8px}
-#lab-filtros .fi-right .fi-pane:first-child>.el-note{margin-top:auto;padding-top:8px}
-@media(max-width:1050px){#lab-filtros .fi-config-grid{grid-template-columns:minmax(200px,1fr) minmax(0,1.6fr)}#lab-filtros .fi-config-results{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:8px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#lab-filtros .fi-config-results h4{margin:0}#lab-filtros .fi-config-results .fi-cuts{display:flex;gap:10px;flex-wrap:wrap;margin:0}}
-@media(max-width:760px){#lab-filtros .fi-config-grid,#lab-filtros .fi-right{grid-template-columns:minmax(0,1fr)}#lab-filtros .fi-config-results{grid-column:auto}#lab-filtros .fi-right .fi-pane:first-child #fiSch{margin:6px 0}}
-@media(max-width:470px){#lab-filtros #fiParts{grid-template-columns:minmax(0,1fr)}}
+#lab-filtros .fi-numrow{grid-template-columns:minmax(0,1fr) 68px}
+#lab-filtros .fi-pane,#lab-orden .el-pane,#lab-lpad .el-pane{padding:9px;border-radius:10px;min-width:0}
+#lab-orden .el-pane .scene2,#lab-lpad .el-pane .scene2{background:#08141c;border:1px solid #263d4d;border-radius:8px}
+#lab-orden .or-bank{margin-top:12px}
+#lab-orden .or-bank>.facts,#lab-lpad .el-bank>.facts{grid-column:1/-1}
+#lab-orden .or-bank .legend{display:flex;flex-wrap:wrap;gap:7px;font-size:12px}
+#lab-orden #orMode{margin-top:8px}
+#lab-lpad .el-two{grid-template-columns:minmax(0,.82fr) minmax(0,2.43fr);gap:9px}
+@media(max-width:850px){#lab-filtros .fi-bench,#lab-orden .or-bank,#lab-lpad .el-bank,#lab-lpad .el-two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1393,11 +1389,11 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <section class="lab" id="lab-orden" aria-labelledby="ort">
 <div class="labhead"><span class="kicker">PARTE 04 · AMPLIACIÓN VOLUNTARIA</span><h2 id="ort">Filtros de orden superior</h2><p>Con más bobinas y condensadores el corte es más brusco: 12, 18 o 24 dB por octava. Cada componente se calcula con su propio coeficiente.</p></div>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Coeficientes y cómo se colocan</summary><div class="in"><div class="box2" style="grid-column:1/-1"><h4>Fórmula general</h4><p class="f" style="margin:0 0 6px">L = k · R / f<sub>c</sub> &nbsp;·&nbsp; C = k / (R · f<sub>c</sub>)</p><p style="margin:0 0 10px">Valen con el altavoz tratado como una resistencia R y el amplificador ideal. Cada componente tiene su coeficiente k. Los del paso alto <b>no</b> son los del paso bajo cambiados de sitio.</p><div id="orCoef"></div></div><div class="box2"><h4>Cómo se colocan</h4><p style="margin:0">Paso bajo: desde el amplificador, <b>L1 en serie</b>, después C1 en paralelo, L2 en serie… Paso alto: <b>C1 en serie</b>, después L1 en paralelo, C2 en serie… El altavoz va al final.</p></div><div class="box2"><h4>Butterworth y Linkwitz-Riley</h4><p style="margin:0">Butterworth: −3 dB en la frecuencia de corte. Linkwitz-Riley de 4.º orden: −6 dB en el corte, y al sumar las dos vías queda plano. En pasivo no se monta con dos Butterworth de 2.º orden seguidos: tiene sus propios coeficientes.</p></div></div></details>
-<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Explora</h3><div class="seg" id="orMode" role="group" aria-label="Alineamiento" style="flex-wrap:wrap"><button data-a="BW1" aria-pressed="false">1.er orden</button><button data-a="BW2" aria-pressed="true">Butterworth 2.º</button><button data-a="BW3" aria-pressed="false">Butterworth 3.º</button><button data-a="BW4" aria-pressed="false">Butterworth 4.º</button><button data-a="LR4" aria-pressed="false">Linkwitz-Riley 4.º</button></div></div>
-<svg class="scene2" id="orSvg" viewBox="0 0 760 300" role="img" aria-label="Respuesta del paso bajo, del paso alto y de la suma" style="margin-top:12px"></svg>
+<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Banco de diseño · Crossover pasivo</h3><div class="seg" id="orMode" role="group" aria-label="Alineamiento" style="flex-wrap:wrap"><button data-a="BW1" aria-pressed="false">1.er orden</button><button data-a="BW2" aria-pressed="true">Butterworth 2.º</button><button data-a="BW3" aria-pressed="false">Butterworth 3.º</button><button data-a="BW4" aria-pressed="false">Butterworth 4.º</button><button data-a="LR4" aria-pressed="false">Linkwitz-Riley 4.º</button></div></div>
+<div class="or-bank"><div class="el-pane"><h4>01 · Diseño y componentes</h4><div class="sl"><label for="orF">Frecuencia de corte <b id="orFv"></b></label><input id="orF" type="range" min="0" max="1000" step="1" value="625"></div><div class="sl"><label for="orZ">Impedancia por vía <b id="orZv">8 Ω</b></label><input id="orZ" type="range" min="0" max="2" step="1" value="1"></div><div class="seg" id="orPol" role="group" aria-label="Polaridad del tweeter"><button data-pol="1" aria-pressed="true">Normal</button><button data-pol="-1" aria-pressed="false">Invertida</button></div><p class="el-note">Suma compleja ideal: misma sensibilidad y sin retardo entre vías.</p><div class="facts" id="orFacts"></div></div>
+<div class="el-pane"><h4>02 · Circuitos de ambas vías</h4><svg class="scene2" id="orSchL" viewBox="0 0 560 170" role="img" aria-label="Esquema del paso bajo"></svg><svg class="scene2" id="orSchH" viewBox="0 0 560 170" role="img" aria-label="Esquema del paso alto" style="margin-top:8px"></svg></div><div class="el-pane"><h4>03 · Respuesta en frecuencia</h4><svg class="scene2" id="orSvg" viewBox="0 0 760 300" role="img" aria-label="Respuesta del paso bajo, del paso alto y de la suma" style="margin-top:12px"></svg>
 <div class="legend" style="margin-top:8px"><span><i style="background:#ff9f43"></i>Paso bajo (woofer)</span><span><i style="background:#36e2e8"></i>Paso alto (tweeter)</span><span id="orSumLeg"><i style="background:#f1f3fc"></i>Suma de las dos vías</span></div>
-<div class="el-two"><div class="el-pane"><h4>Configuración y resultados</h4><div class="sl"><label for="orF">Frecuencia de corte <b id="orFv"></b></label><input id="orF" type="range" min="0" max="1000" step="1" value="625"></div><div class="sl"><label for="orZ">Impedancia por vía <b id="orZv">8 Ω</b></label><input id="orZ" type="range" min="0" max="2" step="1" value="1"></div><div class="seg" id="orPol" role="group" aria-label="Polaridad del tweeter"><button data-pol="1" aria-pressed="true">Normal</button><button data-pol="-1" aria-pressed="false">Invertida</button></div><p class="el-note">Suma compleja ideal: misma sensibilidad y sin retardo entre vías.</p><div class="facts" id="orFacts"></div></div>
-<div class="el-pane"><h4>Circuitos de ambas vías</h4><svg class="scene2" id="orSchL" viewBox="0 0 560 170" role="img" aria-label="Esquema del paso bajo"></svg><svg class="scene2" id="orSchH" viewBox="0 0 560 170" role="img" aria-label="Esquema del paso alto" style="margin-top:8px"></svg></div></div></div>
+</div></div></div>
 <div class="panel"><div class="levels" id="orLv" role="list"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="orTitle" style="margin:0"></h3><button class="btn ghost" id="orNew">Otro ejercicio</button></div>
 <p class="statement" id="orSt" style="margin-top:10px"></p><div id="orFig"></div><div class="mini" id="orIn"></div>
