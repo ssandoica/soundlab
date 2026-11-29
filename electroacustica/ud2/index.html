@@ -633,6 +633,59 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .guided-practice .gp-feedback.gp-inline{flex:1;min-width:0;margin:0!important;font-size:13px}
 .guided-practice [id$=GuideReset]{flex:none;padding:3px 11px;font-size:12px;min-height:0}.guided-practice .gp-score{flex:none}
 @media(max-width:700px){.guided-practice>.row:first-child{flex-wrap:wrap}.guided-practice .gp-feedback.gp-inline{order:5;flex-basis:100%}}
+/* ===== Fase y suma ===== */
+#lab-phase .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
+#lab-phase .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
+#lab-phase .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
+#lab-phase .ph-gen .ph-wide{grid-column:span 1}
+#lab-phase .ph-gen h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-phase .ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lab-phase .ph-lbl{font-size:11.5px;color:var(--muted)}
+#lab-phase .ph-lbl b{color:var(--text)}
+#lab-phase .ph-pair{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center}
+#lab-phase .ph-pair input[type=range],#lab-phase .ph-ctl>input[type=range]{width:100%;margin:0}
+#lab-phase .el-input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-phase .ph-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lab-phase .ph-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-phase .seg{display:flex;height:auto;min-height:0;padding:3px;margin:0;align-self:stretch}
+#lab-phase .seg button{flex:1;font-size:11.5px;padding:5px 6px;min-height:28px}
+#lab-phase .ph-out button{font-weight:800;min-width:0}
+#lab-phase .ph-out .oa{color:#3ff0ff}#lab-phase .ph-out .ob{color:#ffa44a}#lab-phase .ph-out .os{color:#5dff9a}
+#lab-phase .ph-out .oa[aria-pressed=true]{background:#3ff0ff;color:#04161b}
+#lab-phase .ph-out .ob[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+#lab-phase .ph-out .os[aria-pressed=true]{background:#5dff9a;color:#03180b}
+#lab-phase .ob{color:#ffa44a}
+#lab-phase .ph-stage{display:flex;flex-direction:column}
+#lab-phase .ph-head{display:flex;flex-direction:column;gap:6px}
+#lab-phase .ph-head h4{margin:0;font-size:14px}
+#lab-phase .ph-facts{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#lab-phase .ph-facts .fact{padding:6px 9px;min-width:0}
+#lab-phase .ph-facts .fact span{font-size:10px}
+#lab-phase .ph-facts .fact b{font-size:clamp(12px,1.25vw,16px)}
+#lab-phase .ph-facts .fact b small{font-size:10px;color:var(--muted);font-weight:500;display:block}
+#lab-phase .ph-facts .ph-b b{color:#ffa44a}
+#lab-phase .ph-facts .ph-s b{color:#5dff9a}
+#lab-phase .ph-body{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:12px;align-items:start}
+#lab-phase .ph-dial{display:flex;flex-direction:column;gap:4px}
+#lab-phase #phCircle{width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:50%;outline-offset:4px}
+#lab-phase #phCircle:active{cursor:grabbing}
+#lab-phase .ph-wavebox{min-width:0;display:flex;flex-direction:column;gap:6px}
+#lab-phase #phWaves{width:100%;height:auto;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:ew-resize}
+#lab-phase .ph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#lab-phase .ph-tools .btn{padding:5px 10px;font-size:12px;min-height:30px}
+#lab-phase .ph-chk{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+#lab-phase #phLvNote{margin:0 0 0 auto;color:#5dff9a}
+#lab-phase .el-note{font-size:11px;line-height:1.4;margin:0}
+#lab-phase .ph-volrow{display:flex;align-items:center;gap:8px}
+#lab-phase .ph-volrow input{flex:1;min-width:0;margin:0}
+#lab-phase .ph-mute{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #38515b;background:#0b1821;color:var(--accent);cursor:pointer;padding:0;transition:color .2s,border-color .2s,box-shadow .2s}
+#lab-phase .ph-mute:hover{border-color:var(--accent)}
+#lab-phase .ph-mute[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b;box-shadow:0 0 8px rgba(255,90,90,.45)}
+#lab-phase .ph-vol.muted .ph-lbl b{color:#ff6b6b}
+#lab-phase .ph-vol.muted input[type=range]{opacity:.4}
+@media(max-width:900px){#lab-phase .ph-gen{grid-template-columns:repeat(2,minmax(0,1fr))}#lab-phase .ph-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){#lab-phase .ph-body{grid-template-columns:1fr}#lab-phase .ph-dial{max-width:300px;margin:0 auto;width:100%}}
+@media(max-width:520px){#lab-phase .ph-gen{grid-template-columns:1fr}#lab-phase .ph-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Electroacústica</small></span>
 <a class="pill" href="../ud1/#ud2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
@@ -641,7 +694,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 </header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta"><a href="../ud1/">Inicio</a> / <a href="../ud1/#electro">Electroacústica</a> / <a href="../ud1/#ud2">UD2 · Sonido y medida</a></nav><section class="hero"><span class="kicker">02 / ELECTRO · UD2 · TEMA 2.1</span><h1>Sonido y medida</h1><p>Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.</p></section><nav id="ud2Nav" hidden></nav><div id="ud2Content"></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id),TP=2*Math.PI,parse=s=>String(s).trim()===''?NaN:Number(String(s).replace(',','.')),rnd=a=>a[Math.floor(Math.random()*a.length)],fmt=(n,d=2)=>{const k=10**d,v=Math.trunc(n*k+(n>=0?1e-9:-1e-9))/k;return v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false})},fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const D=[["wave","01","Frecuencia, periodo y longitud de onda","Relaciona las magnitudes temporales y espaciales de una senoide.",[["Periodo y frecuencia","f = 1 / T · T = 1 / f","T en segundos, f en Hz."],["Longitud de onda","λ = c / f","En clase usamos c = 340 m/s."]],["Frecuencia","Periodo","Longitud de onda"],true],["phase","01","Fase y suma","Relaciona fase, retardo y nivel de la suma de dos señales.",[["Desfase y tiempo","φ = 360 · f · Δt","Δt en segundos."],["Suma de dos tonos iguales","0°: +6 dB · 90°: +3 dB · 180°: cancelación","Modelo de señales coherentes con igual amplitud."]],["Grados a tiempo","Tiempo a grados","Suma de ondas"],true],["comb","01","Filtrado en peine","Explora el efecto de sumar una señal con su copia retrasada.",[["Diferencia de camino","Δt = Δd / c","Usa c = 340 m/s."],["Desfase","φ = 360 · f · Δt","El mismo retardo produce desfases distintos según la frecuencia."]],["Distancia y retardo","Retardo y fase","Frecuencia de cancelación"],true],["endfire","01","End-fire · DSP estéreo","Ajusta dos subgraves en fila mediante distancia y retardo.",[["Separación","d = λ / 4 = c / (4 · f)","Separación entre centros acústicos en el modelo ideal."],["Retardo delantero","Δt = d / c","Hacia delante se compensan los tiempos; hacia atrás se suman."]],["Separación","Retardo","Ajuste completo"],true],["distance","02","Propagación y distancia crítica","Distancia y campo reverberante.",[],[],false],["reverb","02","Reverberación y RT60","Impulso y cola reverberante.",[],[],false],["mask","03","Enmascaramiento frecuencial","Percepción de tonos en presencia de ruido.",[],[],false],["temporal","03","Enmascaramiento temporal","Percepción de sonidos próximos en el tiempo.",[],[],false],["harmonics","03","Armónicos y fundamental ausente","Construcción y percepción del timbre.",[],[],false],["decibels","04","Suma de decibelios","Comparación de niveles de fuentes.",[],[],false],["signals","04","Señales de test","Tonos, ruidos, barridos e impulsos.",[],[],false]];
+const D=[["wave","01","Frecuencia, periodo y longitud de onda","Relaciona las magnitudes temporales y espaciales de una senoide.",[["Periodo y frecuencia","f = 1 / T · T = 1 / f","T en segundos, f en Hz."],["Longitud de onda","λ = c / f","En clase usamos c = 340 m/s."]],["Frecuencia","Periodo","Longitud de onda"],true],["phase","01","Fase y suma","Relaciona fase, retardo y nivel de la suma de dos señales.",[["Desfase y tiempo","φ = 360 · f · Δt","Δt en segundos."],["Suma de dos tonos iguales","0°: +6 dB · 90°: +3 dB · 180°: cancelación","Modelo de señales coherentes con igual amplitud."]],["Grados a tiempo","Tiempo a grados","Suma de ondas"],true],["comb","01","Filtro peine","Explora el efecto de sumar una señal con su copia retrasada.",[["Diferencia de camino","Δt = Δd / c","Usa c = 340 m/s."],["Desfase","φ = 360 · f · Δt","El mismo retardo produce desfases distintos según la frecuencia."]],["Distancia y retardo","Retardo y fase","Frecuencia de cancelación"],true],["endfire","01","End-fire · DSP estéreo","Ajusta dos subgraves en fila mediante distancia y retardo.",[["Separación","d = λ / 4 = c / (4 · f)","Separación entre centros acústicos en el modelo ideal."],["Retardo delantero","Δt = d / c","Hacia delante se compensan los tiempos; hacia atrás se suman."]],["Separación","Retardo","Ajuste completo"],true],["distance","02","Propagación y distancia crítica","Distancia y campo reverberante.",[],[],false],["reverb","02","Reverberación y RT60","Impulso y cola reverberante.",[],[],false],["mask","03","Enmascaramiento frecuencial","Percepción de tonos en presencia de ruido.",[],[],false],["temporal","03","Enmascaramiento temporal","Percepción de sonidos próximos en el tiempo.",[],[],false],["harmonics","03","Armónicos y fundamental ausente","Construcción y percepción del timbre.",[],[],false],["decibels","04","Suma de decibelios","Comparación de niveles de fuentes.",[],[],false],["signals","04","Señales de test","Tonos, ruidos, barridos e impulsos.",[],[],false]];
 function gpMake(prefix,tasks,onStart){
  {const fb=$(prefix+'GuideFeedback'),rs=$(prefix+'GuideReset'),ls=$(prefix+'GuideList'),head=ls&&ls.parentElement.querySelector(':scope>.row');
   if(fb&&head&&!head.contains(fb)){const h=head.querySelector('h3'),sc=head.querySelector('.gp-score');fb.classList.add('gp-inline');if(h)h.after(fb);if(rs&&sc){const old=rs.parentElement;sc.before(rs);if(old&&!old.children.length)old.remove()}}}
@@ -664,7 +717,7 @@ function exLab(p,LV,gen,tol=0.02){const S={lvl:0,done:new Set(),ex:null};
    $(p+'In').innerHTML=`<div class="qopts" style="width:100%">${ex.opts.map((o,j)=>`<button class="qopt" data-j="${j}">${o}</button>`).join('')}</div>`;
    $(p+'In').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{if(ex.answered)return;ex.answered=true;const ok=ex.opts[+b.dataset.j]===ex.ans;b.classList.add(ok?'ok':'bad');
     $(p+'In').querySelectorAll('.qopt').forEach(x=>{if(ex.opts[+x.dataset.j]===ex.ans)x.classList.add('ok')});if(ok)mark();
-    $(p+'Msg').innerHTML=`<p class="msg ${ok?'ok':'bad'}">${ok?'¡Correcto! ':'No es esa. '}${ex.why}</p>`+more();hookMore()})}
+    $(p+'Msg').innerHTML=`<p class="msg ${ok?'ok':'bad'}">${ok?'¡Correcto! ':'No es esa: '+((ex.whyOpt&&ex.whyOpt[+b.dataset.j])||'')+' '}${ex.why}</p>`+more();hookMore()})}
   else{$(p+'Check').style.display='';$(p+'Sol').style.display='';
    $(p+'In').innerHTML=ex.a.map(([k,u],j)=>`<label for="${p}a${j}">${k} (${u})<input id="${p}a${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}};
  $(p+'Check').onclick=()=>{const ex=S.ex;if(ex.opts)return;let ok=0;const why=[];ex.a.forEach(([k,u,v],j)=>{const x=parse($(p+'a'+j).value);const g=isFinite(x)&&Math.abs(x-v)<=Math.max(Math.abs(v)*tol,Math.min(0.011,Math.abs(v)*0.05));$(p+'a'+j).className=g?'ok':'bad';if(g)ok++;else{const w=exWhy(p,ex,j,x,v);if(w)why.push('<b>'+k+':</b> '+w)}});
@@ -695,7 +748,7 @@ if(k==='phase'){
  if(i===0)return e('Un tono de '+fW(F)+' Hz llega con '+P+'° de retraso de fase. ¿Cuánto tiempo de retardo es, en segundos?',[['Δt','s',Dt]],'T = 1 / f = 1 / '+fW(F)+' = '+sx(T)+' s\nΔt = φ / 360 · T = '+P+' / 360 · '+sx(T)+' = '+sx(Dt)+' s','Primero T = 1 / f; luego la parte de T que corresponde a '+P+'°.',[[0,Dt*1000,'lo has puesto en ms; se pide en segundos (1 ms = 0,001 s).'],[0,T,'ese es el periodo entero (360°); solo se retrasa '+P+' / 360 de él.'],[0,P*T,'falta dividir entre 360: Δt = φ / 360 · T.']]);
  if(i===1)return e('Un tono de '+fW(F)+' Hz llega con '+sx(Dt)+' s de retardo. ¿Cuántos grados de desfase son?',[['φ','°',P]],'φ = 360 · f · Δt = 360 · '+fW(F)+' · '+sx(Dt)+' = '+P+'°','φ = 360 · f · Δt, con Δt en segundos.',[[0,P*1000,'has metido el retardo en ms: en la fórmula va en segundos.'],[0,F*Dt,'falta multiplicar por 360: eso son vueltas, no grados.']]);
  const q=rnd([0,90,180]),r=q===0?86:q===90?83:0;
- if(q===180)return e('Dos tonos iguales de 80 dB SPL llegan con 180° de desfase. ¿Cuánto sube el nivel respecto a uno solo? Si se cancelan, escribe 0.',[['Subida','dB',0]],'A 180° una onda tiene cresta donde la otra tiene valle: se cancelan. No hay suma: se escribe 0.','Piensa en cresta contra valle.',[[0,6,'+6 dB es con 0° (en fase): a 180° están en contrafase.'],[0,3,'+3 dB es con 90°: a 180° se cancelan.']]);
+ if(q===180)return {st:'Dos tonos iguales de 80 dB SPL llegan con 180° de desfase. ¿Qué pasa con la suma?',opts:['Sube +6 dB','Sube +3 dB','Se queda igual (80 dB SPL)','Se cancelan: no queda sonido'],ans:'Se cancelan: no queda sonido',whyOpt:['+6 dB es cuando llegan en fase (0°).','+3 dB es con 90° de desfase.','que el nivel no cambie no es lo que pasa a 180°.'],why:'A 180° una onda tiene su cresta donde la otra tiene su valle: las presiones se anulan y la suma desaparece.'};
  return e('Dos tonos iguales de 80 dB SPL llegan con '+q+'° de desfase. ¿Qué nivel tiene la suma?',[['Nivel','dB SPL',r]],(q===0?'En fase (0°) la suma sube +6 dB':'A 90° la suma sube +3 dB')+': 80 + '+(r-80)+' = '+r+' dB SPL','0°: +6 dB · 90°: +3 dB · 180°: cancelación.',[[0,160,'los decibelios no se suman así: dos tonos iguales suben unos pocos dB, no el doble.'],[0,q===0?83:86,q===0?'+3 dB es con 90°; en fase (0°) son +6 dB.':'+6 dB es en fase (0°); a 90° son +3 dB.']])}
 if(k==='comb'){
  const [Dd,Dt]=rnd([[.17,.0005],[.34,.001],[.68,.002],[1.7,.005],[3.4,.01]]),F=rnd([50,100,125,250,500]),P=360*F*Dt,Fc=1/(2*Dt);
@@ -845,9 +898,174 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
  ],()=>{});
  const x=exLab('u2',WV_LV,wvGen);x.set(0);x.draw();wvSet(wvF);wvT0=0;if(!wvRaf)wvRaf=requestAnimationFrame(wvFrame)}
 
+/* ================= Fase y suma ================= */
+// Modelo: una sola fuente; A = directa, B = la misma señal retrasada Δt (DelayNode). φ = 360 · f · Δt.
+let phF=100,phDt=60/36000,phVol=.15,phMode='phase',phOut=null,phPaused=false,phOver=false,phVec=false,phTau=0,phRaf=0,phLast=0,phCur=.3,phSrc='',phG=null,phP3=0,phStageW=640;
+let phMute=false;
+const PH_ICO_ON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',PH_ICO_OFF='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+const phGainOut=()=>phMute?0:phVol*.35;
+function phMuteSet(m){phMute=m;if(phMaster&&phCtx)phMaster.gain.setTargetAtTime(phGainOut(),phCtx.currentTime,.03);const b=$('phMute');if(b){b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',m?'Activar el sonido':'Silenciar');b.title=m?'Activar el sonido':'Silenciar';b.innerHTML=m?PH_ICO_OFF:PH_ICO_ON}const w=$('phVolBox');if(w)w.classList.toggle('muted',m);const v=$('phVolV');if(v)v.textContent=m?'silenciado':Math.round(phVol*100)+' %'}
+let phCtx=null,phOsc=null,phGA=null,phGB=null,phDel=null,phMaster=null;
+// 20–2.000 Hz: por encima, el retardo fraccionario del navegador ya no cancela del todo (medido: < −50 dB hasta 2 kHz)
+const PH_FMAX=2000,phLg=v=>20*Math.pow(PH_FMAX/20,v/1000),phSl=f=>(1000*Math.log10(f/20)/Math.log10(PH_FMAX/20)).toFixed(1);
+const PH_A='#3ff0ff',PH_B='#ffa44a',PH_S='#5dff9a',PH_MAXDT=1;
+const phR6=n=>Math.round(n*1e6)/1e6;
+const phPhi=()=>phR6(360*phF*phDt);
+const phEq=()=>{let p=phPhi()%360;if(p<0)p+=360;if(p>359.999999)p=0;return phR6(p)};
+const phAng=(a,b,t=1.5)=>{const d=Math.abs(((a-b)%360+540)%360-180);return d<=t};
+function phLevel(){const c=Math.abs(2*Math.cos(Math.PI*phPhi()/360));return c<1e-6?-Infinity:20*Math.log10(c)}
+function phStop(){if(phRaf)cancelAnimationFrame(phRaf);phRaf=0;phLast=0;phAudio(null)}
+function phAudio(mode){
+ if(mode){try{phCtx=phCtx||new (window.AudioContext||window.webkitAudioContext)();if(phCtx.state!=='running'&&phCtx.resume)phCtx.resume();
+  if(!phOsc){const c=phCtx;phOsc=c.createOscillator();phOsc.type='sine';phOsc.frequency.value=phF;phDel=c.createDelay(2);phDel.delayTime.value=phDt;
+   phGA=c.createGain();phGB=c.createGain();phGA.gain.value=0;phGB.gain.value=0;phMaster=c.createGain();phMaster.gain.value=phGainOut();
+   phOsc.connect(phGA);phOsc.connect(phDel);phDel.connect(phGB);phGA.connect(phMaster);phGB.connect(phMaster);phMaster.connect(c.destination);phOsc.start()}
+  // misma ganancia por rama en A, B y A+B: la suma conserva su diferencia real de nivel (sin normalizar)
+  const t=phCtx.currentTime;phGA.gain.setTargetAtTime(mode!=='B'?.5:0,t,.02);phGB.gain.setTargetAtTime(mode!=='A'?.5:0,t,.02)}catch(e){mode=null}}
+ else if(phOsc){const o=phOsc,m=phMaster;phOsc=null;phMaster=null;phGA=phGB=phDel=null;try{m.gain.setTargetAtTime(0,phCtx.currentTime,.02);setTimeout(()=>{try{o.stop();o.disconnect()}catch(e){}},150)}catch(e){}}
+ phOut=mode;const g=$('phOut');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===phOut)));
+}
+function phSetF(f,src){f=Math.max(20,Math.min(PH_FMAX,f));phTau*=phF/f;if(phMode==='phase'){const p=phPhi();phF=f;phDt=Math.min(PH_MAXDT,p/(360*f))}else phF=f;phSrc=src||'f';phApply()}
+function phSetPhi(p,src){phDt=Math.min(PH_MAXDT,Math.max(0,p)/(360*phF));phSrc=src;phApply()}
+function phSetDt(dt,src){phDt=Math.max(0,Math.min(PH_MAXDT,dt));phSrc=src;phApply()}
+function phApply(){
+ if(phOsc&&phCtx){const t=phCtx.currentTime;phOsc.frequency.setTargetAtTime(phF,t,.015);phDel.delayTime.setTargetAtTime(phDt,t,.015)}
+ const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};
+ set('phFs',phSl(phF));set('phFn',fmt(phF,1));set('phPs',Math.min(360,phPhi()));set('phPn',fmt(phPhi(),2));set('phDn',fmt(phR6(phDt*1000),6));
+ phFacts();phCircle();phWaves();
+ if(phG)phG.check({f:phF,phi:phPhi(),eq:phEq(),dt:phDt,mode:phMode,src:phSrc})}
+function phLevelTxt(){const L=phLevel(),e=phEq();
+ if(L===-Infinity)return['Cancelación total','A y B se anulan: no queda sonido.'];
+ const v=(L>=0?'+':'')+fmt(L,2)+' dB';
+ if(phAng(e,0,.01))return[v+' ≈ +6 dB','En fase: la suma es el doble de alta.'];
+ if(phAng(e,90,.01)||phAng(e,270,.01))return[v+' ≈ +3 dB','A 90° o 270° la suma crece menos que en fase.'];
+ return[v,'Valor intermedio: lo calcula el simulador.']}
+function phFacts(){const el=$('phFacts');if(!el)return;const p=phPhi(),e=phEq(),turns=Math.floor(p/360+1e-9),[lv,lvn]=phLevelTxt();
+ const phiTxt=fmt(p,2)+'°'+(p>=360?' <small>= '+turns+' vuelta'+(turns>1?'s':'')+(e?' + '+fmt(e,2)+'°':'')+'</small>':'');
+ el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+(phF>=1000?fW(phF):fmt(phF,1))+' Hz</b></div><div class="fact"><span>Periodo T</span><b>'+fmt(1/phF,6)+' s</b></div><div class="fact ph-b"><span>Retardo de B · Δt</span><b>'+fmt(phR6(phDt*1000),6)+' ms <small>= '+phDt.toLocaleString('es-ES',{maximumFractionDigits:9,useGrouping:false})+' s</small></b></div><div class="fact ph-b"><span>Desfase · φ</span><b>'+phiTxt+'</b></div><div class="fact ph-s"><span>Suma frente a una señal</span><b>'+lv+'</b></div>';
+ const n=$('phLvNote');if(n)n.textContent=lvn}
+// ---------- círculo de fase: A es la referencia (arriba); B se retrasa en el sentido de las agujas del reloj ----------
+const PH_C=150,PH_R=106;
+const phXY=(deg,r)=>[PH_C+r*Math.sin(deg*Math.PI/180),PH_C-r*Math.cos(deg*Math.PI/180)];
+function phCircle(){const svg=$('phCircle');if(!svg)return;const p=phPhi(),e=phEq(),full=p>0&&e===0;
+ let g='<defs><filter id="phHalo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><radialGradient id="phBg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#0c2230"/><stop offset="1" stop-color="#050b10"/></radialGradient></defs>';
+ g+='<circle cx="150" cy="150" r="146" fill="url(#phBg)" stroke="#1f3a48"/><circle cx="150" cy="150" r="'+PH_R+'" fill="none" stroke="#2c4b5a" stroke-width="1.5"/>';
+ for(let d=0;d<360;d+=5){const big=d%90===0,mid=d%30===0,[x1,y1]=phXY(d,PH_R+(big?-10:mid?-7:-4)),[x2,y2]=phXY(d,PH_R);g+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+(big?'#9ab0c2':mid?'#5a7686':'#2f4a58')+'" stroke-width="'+(big?1.6:1)+'"/>'}
+ for(const [d,l] of [[0,'0° / 360°'],[90,'90°'],[180,'180°'],[270,'270°']]){const [x,y]=phXY(d,PH_R+27);g+='<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" fill="#b4c6d4" font-size="11" font-family="JetBrains Mono,monospace">'+l+'</text>'}
+ // arco del desfase (de A a B, en sentido horario); a 360° el anillo se cierra entero
+ const ra=PH_R-22;
+ if(p>=360&&!full)g+='<circle cx="150" cy="150" r="'+ra+'" fill="none" stroke="'+PH_B+'" stroke-opacity=".22" stroke-width="4"/>'; // vueltas completas ya dadas
+ if(full)g+='<circle cx="150" cy="150" r="'+ra+'" fill="none" stroke="'+PH_B+'" stroke-opacity=".55" stroke-width="4"/>';
+ else if(e>0){const [x,y]=phXY(e,ra);g+='<path d="M150 '+(150-ra)+'A'+ra+' '+ra+' 0 '+(e>180?1:0)+' 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+PH_B+'" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>'}
+ const rv=PH_R/2,vec=(x2,y2,col,w,x1=150,y1=150)=>{const ang=Math.atan2(y2-y1,x2-x1),h=9,ax=x2-h*Math.cos(ang-.4),ay=y2-h*Math.sin(ang-.4),bx=x2-h*Math.cos(ang+.4),by=y2-h*Math.sin(ang+.4);
+  return '<g><path d="M'+x1+' '+y1+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="'+(w+5)+'" stroke-opacity=".3" filter="url(#phHalo)"/><path d="M'+x1+' '+y1+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/><path d="M'+x2.toFixed(1)+' '+y2.toFixed(1)+'L'+ax.toFixed(1)+' '+ay.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'Z" fill="'+col+'"/></g>'};
+ const [bx,by]=phXY(e,rv);
+ if(phVec){const sx=bx,sy=by-rv;g+='<path d="M150 '+(150-rv)+'L'+sx.toFixed(1)+' '+sy.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'" fill="none" stroke="#6d8796" stroke-dasharray="4 4"/>';if(phLevel()!==-Infinity)g+=vec(sx,sy,PH_S,3)}
+ g+=vec(150,150-rv,PH_A,3.2)+vec(bx,by,PH_B,3.2)+'<circle cx="150" cy="150" r="4" fill="#e9ffff"/>';
+ // marcador fijo de A y mando de B en el anillo
+ g+='<circle cx="150" cy="'+(150-PH_R)+'" r="6" fill="'+PH_A+'"/>';
+ const [kx,ky]=phXY(e,PH_R);g+='<circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="16" fill="'+PH_B+'" fill-opacity=".2" filter="url(#phHalo)"/><circle class="ph-knob" cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="10" fill="#1a1208" stroke="'+PH_B+'" stroke-width="3"/><text x="'+kx.toFixed(1)+'" y="'+(ky+4).toFixed(1)+'" text-anchor="middle" fill="'+PH_B+'" font-size="10" font-weight="700">B</text>';
+ g+='<text x="150" y="'+(150-PH_R+4)+'" dx="12" fill="'+PH_A+'" font-size="10" font-weight="700" text-anchor="start">A</text>';
+ svg.innerHTML=g;svg.setAttribute('aria-valuenow',String(Math.round(p)));svg.setAttribute('aria-valuetext','Desfase '+fmt(p,1)+' grados')}
+function phCircleDrag(svg){let on=false,prev=0,tot=0;
+ const ang=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*300-150,y=(ev.clientY-r.top)/r.height*300-150;let a=Math.atan2(x,-y)*180/Math.PI;return a<0?a+360:a};
+ const maxP=()=>360*phF*PH_MAXDT;
+ const snap=v=>{const s=Math.round(v/90)*90;return Math.abs(v-s)<=3?s:Math.round(v)};
+ svg.addEventListener('pointerdown',ev=>{ev.preventDefault();on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}tot=phPhi();prev=phEq();const a=ang(ev);let d=a-prev;d=((d%360)+540)%360-180;tot=Math.max(0,Math.min(maxP(),tot+d));prev=a;phSetPhi(snap(tot),'circle')});
+ svg.addEventListener('pointermove',ev=>{if(!on)return;const a=ang(ev);let d=a-prev;d=((d%360)+540)%360-180;prev=a;tot=Math.max(0,Math.min(maxP(),tot+d));phSetPhi(snap(tot),'circle')});
+ const end=()=>{on=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('keydown',ev=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[ev.key];if(!k)return;ev.preventDefault();phSetPhi(Math.max(0,Math.round(phPhi())+k*(ev.shiftKey?15:1)),'circle')})}
+// ---------- ondas: misma escala de tiempo y amplitud; la pista A+B es el doble de alta ----------
+const PH_X0=40,PH_AMP=22;
+// Escala temporal adaptativa continua, sin saltos: más ciclos a mayor frecuencia.
+const phSpan=()=>2*Math.pow(phF/20,.35)/phF;
+function phLanes(){return phOver?[{y:58,k:['A','B']},{y:180,k:['S']}]:[{y:34,k:['A']},{y:96,k:['B']},{y:190,k:['S']}]}
+function phWaves(){const svg=$('phWaves');if(!svg)return;const W=phStageW,x1=W-10,pw=x1-PH_X0,T=1/phF,span=phSpan(),H=phOver?270:282;
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const val=(k,t)=>{const a=Math.sin(2*Math.PI*(t+phTau)/T),b=Math.sin(2*Math.PI*(t+phTau-phDt)/T);return k==='A'?a:k==='B'?b:a+b};
+ const path=(k,yc)=>{let d='';const n=Math.max(240,Math.round(pw/2));for(let i=0;i<=n;i++){const t=span*i/n;d+=(i?'L':'M')+(PH_X0+pw*i/n).toFixed(1)+' '+(yc-PH_AMP*val(k,t)).toFixed(1)}return d};
+ const col={A:PH_A,B:PH_B,S:PH_S},lab={A:'A',B:'B',S:'A+B'};
+ let g='<defs><filter id="phW1" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="phW2" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="'+W+'" height="'+H+'" fill="#050b10"/>';
+ const lanes=phLanes(),last=lanes[lanes.length-1],axisY=last.y+2*PH_AMP+20;
+ for(let i=0;i<=8;i++){const x=PH_X0+pw*i/8;g+='<path d="M'+x.toFixed(1)+' 6V'+(axisY-12)+'" stroke="'+(i%4===0?'#22404f':'#13262f')+'"/>'}
+ for(const L of lanes){const big=L.k[0]==='S',a=big?2*PH_AMP:PH_AMP;g+='<path d="M'+PH_X0+' '+L.y+'H'+x1+'" stroke="#2c4b5a"/><path d="M'+PH_X0+' '+(L.y-a)+'H'+x1+'M'+PH_X0+' '+(L.y+a)+'H'+x1+'" stroke="#13262f" stroke-dasharray="2 4"/>';
+  L.k.forEach((k,j)=>{g+='<text x="'+(PH_X0-8)+'" y="'+(L.y+4+(L.k.length>1?(j?10:-8):0))+'" text-anchor="end" fill="'+col[k]+'" font-size="11" font-weight="700">'+lab[k]+'</text>'})}
+ if(phOver)g+='<text x="'+x1+'" y="'+(lanes[0].y-PH_AMP-6)+'" text-anchor="end" fill="#9ab0c2" font-size="10">A y B superpuestas</text>';
+ // marca de Δt en la pista de B (desde un cruce por cero de subida de A hasta el de B)
+ const e=phEq(),p=phPhi(),dq=phR6(e/360*T),show=p>0;
+ if(show){const bl=lanes.find(L=>L.k.includes('B')),al=lanes.find(L=>L.k.includes('A'));const d=dq||T;let k=Math.ceil(phTau/T-1e-9),t0=k*T-phTau;if(t0+d>span){t0-=T}if(t0<0&&t0+T+d<=span)t0+=T;
+  if(t0>=0&&t0+d<=span){const xa=PH_X0+pw*t0/span,xb=PH_X0+pw*(t0+d)/span,yb=bl.y+PH_AMP+9;
+   g+='<path d="M'+xa.toFixed(1)+' '+(al.y-PH_AMP)+'V'+yb+'" stroke="'+PH_A+'" stroke-opacity=".55" stroke-dasharray="3 3"/><path d="M'+xb.toFixed(1)+' '+(bl.y-PH_AMP)+'V'+yb+'" stroke="'+PH_B+'" stroke-opacity=".7" stroke-dasharray="3 3"/>';
+   g+='<path d="M'+xa.toFixed(1)+' '+yb+'H'+xb.toFixed(1)+'M'+xa.toFixed(1)+' '+(yb-4)+'v8M'+xb.toFixed(1)+' '+(yb-4)+'v8" stroke="'+PH_B+'" stroke-width="1.5"/><text x="'+((xa+xb)/2).toFixed(1)+'" y="'+(yb+12)+'" text-anchor="middle" fill="'+PH_B+'" font-size="10" font-weight="700">'+(dq?(p>=360?'Δt − '+Math.floor(p/360)+'·T':'Δt'):'T')+'</text>'}}
+ for(const L of lanes)for(const k of L.k){const d=path(k,L.y);g+='<path d="'+d+'" fill="none" stroke="'+col[k]+'" stroke-opacity="'+(k==='S'?'.45':'.35')+'" stroke-width="12" stroke-linecap="round" filter="url(#phW2)"/><path d="'+d+'" fill="none" stroke="'+col[k]+'" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#phW1)"/><path d="'+d+'" fill="none" stroke="'+col[k]+'" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#f2ffff" stroke-opacity=".9" stroke-width="1" stroke-linecap="round"/>'}
+ // línea de referencia común: valores instantáneos de A, B y A+B
+ const xc=PH_X0+pw*phCur,tc=span*phCur;g+='<path d="M'+xc.toFixed(1)+' 4V'+(axisY-12)+'" stroke="#e9f6ff" stroke-opacity=".75" stroke-dasharray="5 4"/><rect class="ph-cur" x="'+(xc-9).toFixed(1)+'" y="0" width="18" height="'+(axisY-10)+'" fill="transparent"/>';
+ for(const L of lanes)for(const k of L.k){const v=val(k,tc),y=L.y-PH_AMP*v;const rr=k==='S'?1.15:1;g+='<circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(9*rr).toFixed(1)+'" fill="'+col[k]+'" fill-opacity="'+(k==='S'?'.42':'.34')+'" filter="url(#phW1)"/><circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(5*rr).toFixed(1)+'" fill="'+col[k]+'" stroke="#050b10" stroke-width="1"/><circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(2*rr).toFixed(1)+'" fill="#f2ffff" fill-opacity=".95"/>';if(phPaused)g+='<text x="'+(xc+9).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" fill="'+col[k]+'" stroke="#050b10" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-weight="700" font-size="10.5" font-family="JetBrains Mono,monospace">'+(v>=0?'+':'')+fmt(Math.abs(v)<5e-4?0:v,2)+'</text>'}
+ for(let i=0;i<=4;i++){const x=PH_X0+pw*i/4;g+='<text x="'+x.toFixed(1)+'" y="'+axisY+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#9ab0c2" font-size="10.5" font-family="JetBrains Mono,monospace">'+Number((span*i/4*1000).toPrecision(4)).toLocaleString('es-ES',{maximumSignificantDigits:4,useGrouping:false})+'</text>'}
+ g+='<text x="'+x1+'" y="'+(axisY+13)+'" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo (ms) · '+fmt(span/T,1)+' ciclos</text>';
+ svg.innerHTML=g}
+function phWaveDrag(svg){let on=false;const at=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*phStageW;phCur=Math.max(0,Math.min(1,(x-PH_X0)/(phStageW-10-PH_X0)));if(phPaused)phWaves()};
+ svg.addEventListener('pointerdown',ev=>{on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}at(ev)});svg.addEventListener('pointermove',ev=>{if(on)at(ev)});
+ const end=()=>{on=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
+function phFrame(ts){if(!$('phWaves')){phRaf=0;return}
+ const dt=phLast?Math.min(.08,Math.max(0,(ts-phLast)/1000)):0;phLast=ts;
+ const w=Math.max(260,Math.round($('phWaves').clientWidth||640));if(w!==phStageW)phStageW=w;
+ if(!phPaused){const T=1/phF;phTau=(phTau+dt*phSpan()/4)%T} // cámara lenta adaptativa
+ phWaves();phRaf=requestAnimationFrame(phFrame)}
+function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
+ $('ud2Content').innerHTML=`<section class="lab on" id="lab-phase"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Fase y suma</h2><p>Dos señales iguales, A y B. B llega con un retardo. Gira B en el círculo y mira y escucha cómo cambia la suma.</p></div>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Desfase y retardo</h4><p class="f">φ = 360 · f · Δt  ·  Δt = φ / 360 · T</p><p>Δt en segundos en las fórmulas. En el generador se introduce en ms: 1 ms = 0,001 s. Un periodo entero de retardo son 360°.</p></div><div class="box2"><h4>Suma de dos señales iguales</h4><p class="f">0°: +6 dB · 90°: +3 dB · 180°: cancelación</p><p>Comparado con una sola señal. 270° da lo mismo que 90° y 360° lo mismo que 0°.</p></div></div></details>
+<div class="panel guided-practice" id="phGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="phGuideScore">0 / 8</span></div><p class="gp-note"></p><div class="gp-list" id="phGuideList"></div><p class="gp-feedback" id="phGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="phGuideReset">Reiniciar retos</button></div></div>
+<div class="panel"><h3>Banco de simulación · Dos señales</h3><div class="el-bank">
+<div class="el-pane ph-gen"><h4>01 · Generador</h4>
+<div class="ph-ctl"><span class="ph-lbl">Escuchar</span><div class="seg ph-out" id="phOut" role="group" aria-label="Escuchar"><button data-o="A" class="oa" aria-pressed="false">A</button><button data-o="B" class="ob" aria-pressed="false">B</button><button data-o="S" class="os" aria-pressed="false">A+B</button></div></div>
+<div class="ph-ctl"><label class="ph-lbl" for="phFs">Frecuencia (Hz) · 20 a 2.000</label><div class="ph-pair"><input id="phFs" type="range" min="0" max="1000" step="0.1"><input class="el-input" id="phFn" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div class="ph-ctl"><label class="ph-lbl ob" for="phPs">Desfase φ (°)</label><div class="ph-pair"><input id="phPs" type="range" min="0" max="360" step="1"><input class="el-input" id="phPn" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div class="ph-ctl"><label class="ph-lbl ob" for="phDn">Retardo de B · Δt (ms)</label><input class="el-input" id="phDn" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ph-ctl"><span class="ph-lbl">Atajos de desfase</span><div class="ph-presets">${[0,90,180,270,360].map(d=>'<button class="btn ghost" data-p="'+d+'">'+d+'°</button>').join('')}</div></div>
+<div class="ph-ctl"><span class="ph-lbl">Al cambiar la frecuencia se mantiene</span><div class="seg" id="phMode" role="group"><button data-m="phase" aria-pressed="true">el desfase</button><button data-m="delay" aria-pressed="false">el retardo</button></div></div>
+<div class="ph-ctl ph-vol" id="phVolBox"><label class="ph-lbl" for="phVol">Volumen <b id="phVolV">${Math.round(phVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="phMute" type="button" aria-pressed="false" aria-label="Silenciar" title="Silenciar"></button><input id="phVol" type="range" min="0" max="100" step="1" value="${Math.round(phVol*100)}"></div></div>
+</div>
+<div class="el-pane ph-stage"><div class="ph-head"><h4>02 · Fase y suma</h4><div class="wv-facts ph-facts" id="phFacts"></div></div>
+<div class="ph-body"><div class="ph-dial"><svg id="phCircle" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="Círculo de fase: arrastra B" aria-valuemin="0" aria-valuemax="360"></svg><p class="el-note">Arrastra <b class="ob">B</b>. A es la referencia. El retraso gira en el sentido de las agujas del reloj.</p></div>
+<div class="ph-wavebox"><svg id="phWaves" viewBox="0 0 640 282" role="img" aria-label="Ondas A, B y su suma con la misma escala"></svg>
+<div class="ph-tools"><button class="btn ghost" id="phPause">⏸  Pausar</button><label class="ph-chk"><input type="checkbox" id="phOver"> Superponer A y B</label><label class="ph-chk"><input type="checkbox" id="phVec"> Ver la suma en el círculo</label><span class="el-note" id="phLvNote"></span></div>
+<p class="el-note ph-foot">Misma escala para las tres: la pista A+B es el doble de alta. Arrastra la línea blanca para comparar valores. Escala temporal adaptativa · cámara lenta ilustrativa · audio a frecuencia real.</p></div></div></div></div></div>
+<h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
+<div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div></div>
+<p class="safety">Escucha segura: empieza con el volumen físico bajo. A 180° la suma se cancela: no subas el volumen para «encontrarla».</p></section>`;
+ $('phOut').querySelectorAll('button').forEach(b=>b.onclick=()=>phAudio(phOut===b.dataset.o?null:b.dataset.o));
+ $('phFs').oninput=()=>phSetF(phLg(+$('phFs').value),'f');
+ $('phFn').oninput=()=>{const v=parse($('phFn').value);if(isFinite(v)&&v>=20&&v<=PH_FMAX)phSetF(v,'f')};$('phFn').onchange=()=>{$('phFn').value=fmt(phF,1)};
+ $('phPs').oninput=()=>phSetPhi(+$('phPs').value,'phi');
+ $('phPn').oninput=()=>{const v=parse($('phPn').value);if(isFinite(v)&&v>=0)phSetPhi(v,'phi')};$('phPn').onchange=()=>{$('phPn').value=fmt(phPhi(),2)};
+ $('phDn').oninput=()=>{const v=parse($('phDn').value);if(isFinite(v)&&v>=0&&v<=PH_MAXDT*1000)phSetDt(v/1000,'delay')};$('phDn').onchange=()=>{$('phDn').value=fmt(phR6(phDt*1000),6)};
+ document.querySelectorAll('.ph-presets button').forEach(b=>b.onclick=()=>phSetPhi(+b.dataset.p,'preset'));
+ $('phMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{phMode=b.dataset.m;$('phMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));phSrc='mode';phApply()});
+ $('phVol').oninput=()=>{phVol=+$('phVol').value/100;if(phMute)phMuteSet(false);else{$('phVolV').textContent=Math.round(phVol*100)+' %';if(phMaster&&phCtx)phMaster.gain.setTargetAtTime(phGainOut(),phCtx.currentTime,.03)}};
+ $('phMute').onclick=()=>phMuteSet(!phMute);phMuteSet(phMute);
+ $('phPause').onclick=()=>{phPaused=!phPaused;$('phPause').textContent=phPaused?'▶  Seguir':'⏸  Pausar';phWaves()};
+ $('phOver').onchange=()=>{phOver=$('phOver').checked;phWaves()};$('phVec').onchange=()=>{phVec=$('phVec').checked;phCircle()};
+ phCircleDrag($('phCircle'));phWaveDrag($('phWaves'));
+ const nf=t=>Math.abs(phF/t-1)<.005,nd=t=>Math.abs(phDt-t)<=t*.01;
+ phG=gpMake('ph',[
+  {label:'Pon A y B en fase usando el círculo.',hint:'Arrastra el punto B del círculo hasta que coincida con A, arriba.',ok:s=>s.src==='circle'&&phAng(s.eq,0)&&s.phi<1.5,result:'En fase, cresta con cresta: la suma es el doble de alta. +6 dB respecto a una sola.'},
+  {label:'Consigue una suma de +3 dB.',hint:'Gira B. Mira la casilla «Suma frente a una señal».',ok:s=>phAng(s.eq,90)||phAng(s.eq,270),result:'Un cuarto de vuelta (90°): la suma crece, pero menos que en fase. +3 dB.'},
+  {label:'Consigue que la suma se cancele.',hint:'Busca dónde la cresta de B cae sobre el valle de A. Escucha A+B.',ok:s=>phAng(s.eq,180,.5),result:'180°: cresta contra valle. A y B se anulan y la pista verde queda plana.'},
+  {label:'Encuentra otra posición del círculo que también dé +3 dB.',hint:'Ya conoces una. Hay otra al otro lado del círculo.',ok:s=>phAng(s.eq,phP3===90?270:90)||(!phP3&&phAng(s.eq,270)),result:'90° y 270° dan lo mismo: +3 dB. Están a un cuarto de vuelta de A, una por cada lado.'},
+  {label:'Da una vuelta completa: lleva B hasta 360°.',hint:'Sigue girando B en el sentido de las agujas del reloj hasta volver arriba.',ok:s=>Math.abs(s.phi-360)<=1.5,result:'360°: B va un periodo entero por detrás. En el círculo está donde 0° y la suma vuelve a +6 dB, pero el retardo es T, no 0.'},
+  {label:'Pon 100 Hz y consigue 90° escribiendo el retardo.',hint:'Escribe la frecuencia y luego Δt en milisegundos. Calcula Δt = φ / 360 · T en segundos y multiplica por 1.000.',ok:s=>nf(100)&&s.src==='delay'&&Math.abs(s.phi-90)<=.5,result:'T = 0,01 s. Δt = 90 / 360 · 0,01 = 0,0025 s = 2,5 ms.'},
+  {label:'Con «se mantiene el retardo», sube a 200 Hz.',hint:'Deja Δt = 2,5 ms (0,0025 s), elige «el retardo» y pon 200 Hz. Escucha A+B.',ok:s=>s.mode==='delay'&&nf(200)&&nd(.0025),result:'Mismo retardo, el doble de frecuencia: φ = 360 · 200 · 0,0025 = 180°. Ahora se cancela.'},
+  {label:'Con «se mantiene el desfase» en 90°, cambia la frecuencia.',hint:'Pon 90°, elige «el desfase» y mueve la frecuencia. Mira Δt.',ok:s=>s.mode==='phase'&&Math.abs(s.phi-90)<=.5&&s.src==='f'&&!nf(100),result:'El desfase sigue en 90°, pero el retardo cambia: más frecuencia, menos Δt (Δt = φ / 360 · T).'}
+ ],()=>{});
+ const _chk=phG.check;phG.check=s=>{const r=_chk(s);if(!phP3&&(phAng(s.eq,90)||phAng(s.eq,270))&&r)phP3=phAng(s.eq,90)?90:270;return r};
+ const x=exLab('u2',[{name:'Grados a tiempo',hint:'Δt = φ / 360 · T'},{name:'Tiempo a grados',hint:'φ = 360 · f · Δt'},{name:'Suma de ondas',hint:'0°, 90° y 180°'}],i=>makeEx('phase',i));x.set(0);x.draw();
+ phStageW=Math.max(260,Math.round($('phWaves').clientWidth||640));phApply();phLast=0;if(!phRaf)phRaf=requestAnimationFrame(phFrame)}
+
 // Abiertos a los alumnos (web principal). En la vista previa /beta/ y en local se ve todo lo preparado.
-const UD2_OPEN=['wave'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-function render(){wvStop();const k=location.hash.slice(1)||'wave';if(k==='wave'){renderWave();return}const d=D.find(x=>x[0]===k)||D[0], [id,part,title,desc,forms,levels,ready0]=d,ready=ready0&&(UD2_PREVIEW||UD2_OPEN.includes(id));document.title='SoundLab · UD2 · '+title;if(0)$('ud2Nav').innerHTML=D.map(x=>'<a class="'+(x[0]===id?'active ':'')+(!x[6]?'pending':'')+'" href="#'+x[0]+'">'+esc(x[2])+(!x[6]?' · En preparación':'')+'</a>').join('');
+const UD2_OPEN=['wave','phase'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function render(){wvStop();phStop();const k=location.hash.slice(1)||'wave';if(k==='wave'){renderWave();return}if(k==='phase'&&(UD2_PREVIEW||UD2_OPEN.includes('phase'))){renderPhase();return}const d=D.find(x=>x[0]===k)||D[0], [id,part,title,desc,forms,levels,ready0]=d,ready=ready0&&(UD2_PREVIEW||UD2_OPEN.includes(id));document.title='SoundLab · UD2 · '+title;if(0)$('ud2Nav').innerHTML=D.map(x=>'<a class="'+(x[0]===id?'active ':'')+(!x[6]?'pending':'')+'" href="#'+x[0]+'">'+esc(x[2])+(!x[6]?' · En preparación':'')+'</a>').join('');
 const pending='<p class="ud2-state">Plantilla preparada. Contenido pendiente de desarrollar cuando se imparta en clase.</p>';
 const labUrl='../../aula/#electro/'+id;
 $('ud2Content').innerHTML='<section class="lab on'+(!ready?' ud2-pending':'')+'"><div class="labhead"><span class="kicker">PARTE '+part+' · UD2</span><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">'+(ready?forms.map(a=>'<div class="box2"><h4>'+esc(a[0])+'</h4><p class="f">'+esc(a[1])+'</p><p>'+esc(a[2])+'</p></div>').join(''):pending)+'</div></details><div class="panel guided-practice"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3></div><p class="gp-note">'+(ready?'Los retos guiados de este laboratorio están en preparación.':'Se incorporarán retos al avanzar en clase.')+'</p></div><div class="panel"><h3>Banco de simulación · '+esc(title)+'</h3><div class="ud2-bench"><div class="ud2-pane"><h4>01 · Configuración</h4><p>'+ (ready?'Controles del experimento original, disponibles al abrirlo.':'Controles pendientes.')+'</p>'+(ready?'<a href="'+labUrl+'" target="_blank" rel="noopener">Abrir en pantalla completa</a>':'')+'</div><div class="ud2-pane"><h4>02 · Representación</h4><svg class="scene2" viewBox="0 0 300 130" aria-hidden="true"><path d="M15 65H285" stroke="#344b5c"/><path d="M15 65 '+Array.from({length:135},(_,i)=>'L'+(15+i*2)+' '+(65-30*Math.sin(i/135*4*Math.PI))).join(' ')+'" fill="none" stroke="#36e2e8" stroke-width="2"/></svg><p>Vista de referencia de la plantilla; no es una medición.</p></div><div class="ud2-pane"><h4>03 · Medida y resultados</h4><p>'+ (ready?'Las medidas y gráficas reales se conservan dentro del simulador original.':'Gráficas y lecturas pendientes.')+'</p></div></div>'+(ready?'<iframe class="ud2-embed" id="simFrame" title="Simulador" src="'+labUrl+'"></iframe><p class="el-note">Simulador original, sin alterar su motor de audio. Los niveles digitales no representan dB SPL calibrados.</p>':pending)+'</div><h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3><div class="panel">'+(ready?'<div class="levels" id="u2Lv" role="list"></div>':pending)+'</div><div class="panel">'+(ready?'<div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div>':pending)+'</div><p class="safety">Escucha segura: empieza con el volumen físico bajo.</p></section>';
