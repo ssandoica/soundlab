@@ -555,7 +555,25 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 @media(max-width:700px){.guided-practice .gp-list{grid-template-columns:1fr}}
 
 /* UD2 · frecuencia, periodo y longitud de onda */
-#lab-wave .el-bank{grid-template-columns:minmax(0,.70fr) repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+#lab-wave .el-bank{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#lab-wave .wv-generator{grid-column:1/-1;display:grid;grid-template-columns:minmax(115px,.72fr) minmax(180px,1.35fr) minmax(180px,1.15fr) minmax(110px,.72fr);align-items:center;gap:8px 14px;padding:10px 12px}
+#lab-wave .wv-generator h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-wave .wv-generator .wv-num{grid-template-columns:1fr 90px}
+#lab-wave .wv-generator .wv-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lab-wave .wv-generator .wv-presets button{min-width:0}
+#lab-wave .wv-generator .wv-freq{display:flex;flex-direction:column;gap:3px;min-width:0}
+#lab-wave .wv-generator .wv-freq input[type=range],#lab-wave .wv-generator .sl input[type=range]{width:100%;margin:0}
+#lab-wave .wv-generator .wv-safe{grid-column:1/-1;margin:0;font-size:10px;color:var(--muted)}
+#lab-wave .wv-visual{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+#lab-wave .wv-visual h4{font-size:14px}
+#lab-wave .wv-visual .wv-scope{width:100%;height:auto}
+#lab-wave #wvScopeT{aspect-ratio:360/155}
+#lab-wave #wvScopeX{aspect-ratio:360/230}
+#lab-wave #wvAirScope{aspect-ratio:360/86}
+#lab-wave .wv-time-note{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#lab-wave .wv-time-note b{font:600 12px var(--mono);color:var(--accent)}
+@media(max-width:850px){#lab-wave .wv-generator{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}}
+@media(max-width:520px){#lab-wave .wv-generator{grid-template-columns:1fr}}
 #lab-wave .el-bank>.el-pane{min-width:0;padding:12px;gap:7px}
 #lab-wave .el-bank>.el-pane:first-child{justify-content:flex-start}
 #lab-wave .wv-play{font-size:14px;padding:7px 8px;min-height:36px;margin:2px 0}
@@ -659,9 +677,9 @@ if(k==='comb'){if(i===0)return e('Dos caminos difieren '+fmt(d)+' m. Calcula el 
 const sep=340/(4*f),delay=250/f;if(i===0)return e('Ajusta un end-fire a '+f+' Hz. Calcula la separación (c = 340 m/s).',[['d','m',sep]],'d = 340/(4 · '+f+') = '+fmt(sep,4)+' m','Usa un cuarto de longitud de onda.');if(i===1)return e('Dos subs tienen una separación de '+fmt(d)+' m. Calcula el retardo delantero.',[['Δt','ms',ms]],'Δt = '+fmt(d)+'/340 = '+fmt(ms)+' ms','El retardo compensa el camino.');return e('Diseña un end-fire a '+f+' Hz con c = 340 m/s. Calcula separación, retardo y desfase trasero.',[['d','m',sep],['Δt','ms',delay],['φ atrás','°',180]],'λ = '+fmt(lam)+' m; d = '+fmt(sep,4)+' m; Δt = '+fmt(delay,4)+' ms; atrás se suman dos retardos: 180°.','Primero calcula λ/4.')}
 
 /* ================= Frecuencia, periodo y longitud de onda ================= */
-const C_AIR=340;let wvZT=20,wvF=100,wvVol=.15,wvCtx=null,wvOsc=null,wvGain=null,wvRaf=0,wvT0=0,wvG=null,wvAirCols=[],wvAirPhase=0,wvAirWidth=200;
+const C_AIR=340;let wvZT=20,wvF=100,wvVol=.15,wvCtx=null,wvOsc=null,wvGain=null,wvRaf=0,wvT0=0,wvLast=0,wvPhase=0,wvG=null,wvAirCols=[],wvAirPhase=0,wvAirWidth=200;
 const wvLg=v=>20*Math.pow(1000,v/1000),wvSl=f=>(1000*Math.log10(f/20)/3).toFixed(1);
-function wvStop(){if(wvRaf)cancelAnimationFrame(wvRaf);wvRaf=0;wvAirCols=[];wvSound(false)}
+function wvStop(){if(wvRaf)cancelAnimationFrame(wvRaf);wvRaf=0;wvLast=0;wvAirCols=[];wvSound(false)}
 function wvSound(on){if(on){try{wvCtx=wvCtx||new (window.AudioContext||window.webkitAudioContext)();wvCtx.resume&&wvCtx.resume();if(!wvOsc){wvOsc=wvCtx.createOscillator();wvGain=wvCtx.createGain();wvOsc.type='sine';wvOsc.frequency.value=wvF;wvGain.gain.value=0;wvOsc.connect(wvGain).connect(wvCtx.destination);wvOsc.start();wvGain.gain.setTargetAtTime(wvVol*.35,wvCtx.currentTime,.03)}}catch(e){}}
  else if(wvOsc){const o=wvOsc,g=wvGain;wvOsc=null;wvGain=null;try{g.gain.setTargetAtTime(0,wvCtx.currentTime,.02);setTimeout(()=>{try{o.stop();o.disconnect()}catch(e){}},120)}catch(e){}}
  const b=$('wvPlay');if(b){b.dataset.on=wvOsc?'1':'0';b.textContent=wvOsc?'■  Parar el sonido':'▶  Escuchar'};wvFacts()}
@@ -672,19 +690,32 @@ function wvPath(x0,x1,yc,amp,cycles,shift){let d='';const n=Math.min(1600,Math.m
 const WV_GLOW='<defs><filter id="nHalo" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="7"/></filter><filter id="nGlow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter><radialGradient id="nBg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0a1f29"/><stop offset="1" stop-color="#040a0f"/></radialGradient></defs>';
 // trazo neón: halo exterior suave + resplandor + tubo cian + núcleo casi blanco
 function wvNeon(d,dim){const o=dim?.28:1;return '<g opacity="'+o+'"><path d="'+d+'" fill="none" stroke="#21d4e6" stroke-opacity=".35" stroke-width="12" stroke-linecap="round" filter="url(#nHalo)"/><path d="'+d+'" fill="none" stroke="#3ff0ff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#nGlow)"/><path d="'+d+'" fill="none" stroke="#36e2e8" stroke-width="2.8" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#e9ffff" stroke-width="1" stroke-linecap="round" stroke-opacity=".9"/></g>'}
-function wvScope(svgId,span,unit,per,label,shift,extra){const W=360,H=230,x0=34,x1=W-12,yc=104,amp=58;const cyc=span/per;let g=WV_GLOW+'<rect width="360" height="230" fill="url(#nBg)"/>';
- for(let i=0;i<=5;i++){const x=x0+i*(x1-x0)/5;g+='<path d="M'+x+' 22V186" stroke="#12273a"/><text x="'+x+'" y="202" text-anchor="middle" fill="#7f97ad" font-size="11" font-family="JetBrains Mono,monospace">'+fmt(span*i/5,2)+'</text>'}
- g+='<path d="M'+x0+' '+yc+'H'+x1+'" stroke="#1d3a4f"/><text x="'+x1+'" y="222" text-anchor="end" fill="#7f97ad" font-size="11">'+unit+'</text>';
+// Ventana temporal real, adaptada para mostrar entre uno y seis ciclos.
+function wvTimeSpan(f,requested){const p=1000/f;return Math.max(p,Math.min(6*p,requested))}
+function wvVisualRate(f){return .35+.95*Math.log10(Math.max(20,Math.min(20000,f))/20)/3}
+function wvScope(svgId,span,per,shift){
+ const x0=29,x1=348,yc=65,amp=42,cyc=span/per;
+ let g=WV_GLOW+'<rect width="360" height="155" fill="url(#nBg)"/>';
+ for(let i=0;i<=5;i++){const x=x0+i*(x1-x0)/5;g+='<path d="M'+x+' 10V121" stroke="#173040"/><text x="'+x+'" y="136" text-anchor="'+(i===0?'start':i===5?'end':'middle')+'" fill="#9ab0c2" font-size="10" font-family="JetBrains Mono,monospace">'+Number((span*i/5).toPrecision(4)).toLocaleString('es-ES',{maximumSignificantDigits:4,useGrouping:false})+'</text>'}
+ for(const y of [23,44,65,86,107])g+='<path d="M'+x0+' '+y+'H'+x1+'" stroke="'+(y===65?'#365463':'#173040')+'"/>';
  g+=wvNeon(wvPath(x0,x1,yc,amp,cyc,shift));
- if(cyc<=40&&cyc>=1){const xa=x0+((((shift/TP)%1)+1)%1+.25)*(x1-x0)/cyc,xb=xa+(x1-x0)/cyc;if(xb<=x1){g+='<path d="M'+xa+' 34V44M'+xa+' 39H'+xb+'M'+xb+' 34V44" stroke="#ffb36b" stroke-width="2"/><text x="'+((xa+xb)/2)+'" y="30" text-anchor="middle" fill="#ffb36b" font-size="12.5" font-weight="800">'+label+'</text>'}}
- $(svgId).innerHTML=g+(extra||'')}
-function wvFrame(ts){if(!$('wvScopeT')){wvRaf=0;return}if(!wvT0)wvT0=ts;const per=1/wvF,perMs=per*1000,lam=C_AIR/wvF;const spanT=wvZT,secs=(ts-wvT0)/1000;
- // cámara lenta: la ventana entera tarda 4 s en pasar; la onda avanza a la misma velocidad para todas las frecuencias
- const shiftT=TP*((spanT/4)*secs)/perMs;
- wvScope('wvScopeT',spanT,'tiempo (ms)',perMs,'T = '+fmt(perMs,2)+' ms',shiftT);
- wvAirPhase=TP*secs/2.5;wvAirMove(wvAirPhase);
- const cT=spanT/perMs;$('wvNoteT').textContent=cT>40?'Hay demasiados ciclos para verlos bien: elige una ventana más pequeña.':cT<1?'No cabe ni un ciclo: elige una ventana más grande.':'Así cambia la señal con el tiempo. Lo que tarda en repetirse es el periodo, T.';
- wvRaf=requestAnimationFrame(wvFrame)}
+ g+='<text x="348" y="150" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo (ms)</text>';
+ $(svgId).innerHTML=g;
+}
+function wvFrame(ts){
+ if(!$('wvScopeT')){wvRaf=0;return}
+ if(!wvT0)wvT0=ts;
+ const dt=wvLast?Math.min(.08,Math.max(0,(ts-wvLast)/1000)):0;wvLast=ts;
+ const perMs=1000/wvF,spanT=wvTimeSpan(wvF,wvZT),rate=wvVisualRate(wvF);
+ // Avance de fase continuo; la velocidad visual es ilustrativa, no la frecuencia de audio.
+ wvPhase=(wvPhase+TP*rate*dt)%TP;
+ wvScope('wvScopeT',spanT,perMs,wvPhase);
+ wvAirPhase=wvPhase;wvAirMove(wvAirPhase);
+ const note=$('wvNoteT'),read=$('wvTimeRead');
+ if(note)note.textContent=Math.abs(spanT-wvZT)>1e-8?'Zoom adaptativo para mantener los ciclos visibles.':'La señal se repite cada periodo T.';
+ if(read)read.textContent='T = '+Number(perMs.toPrecision(5)).toLocaleString('es-ES',{maximumSignificantDigits:5,useGrouping:false})+' ms';
+ wvRaf=requestAnimationFrame(wvFrame)
+}
 // Escala adaptativa parcial: la longitud real cambia 1000:1, el ancho visual ~3:1.
 function wvSpatialWidth(f){return 310-205*Math.log10(Math.max(20,Math.min(20000,f))/20)/3}
 function wvAirDisplacement(x,width,phase){
@@ -741,14 +772,14 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Periodo y frecuencia</h4><p class="f">T = 1 / f  ·  f = 1 / T</p><p>T en segundos (s) y f en hercios (Hz). Si te dan el periodo en ms, pásalo antes a segundos: 1 ms = 0,001 s.</p></div><div class="box2"><h4>Longitud de onda</h4><p class="f">λ = c / f</p><p>c = 340 m/s, la velocidad del sonido en el aire. λ sale en metros.</p></div></div></details>
 <div class="panel guided-practice" id="wvGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="wvGuideScore">0 / 6</span></div><p class="gp-note">Selecciona un reto, escucha y mueve los controles del banco de simulación hasta completarlo. Empieza con el volumen bajo.</p><div class="gp-list" id="wvGuideList"></div><p class="gp-feedback" id="wvGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="wvGuideReset">Reiniciar retos</button></div></div>
 <div class="panel"><h3>Banco de simulación · Tono puro</h3><div class="el-bank">
-<div class="el-pane"><h4>01 · Generador</h4><button class="btn primary wv-play" id="wvPlay" data-on="0">▶  Escuchar</button>
-<div class="sl"><label for="wvFs">Frecuencia</label><input id="wvFs" type="range" min="0" max="1000" step="0.1" value="${wvSl(wvF)}"></div>
-<label class="wv-num" for="wvFn"><span>Frecuencia (Hz)</span><input class="el-input" id="wvFn" type="text" inputmode="decimal" autocomplete="off" value="${fmt(wvF,1)}"></label>
-<p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div>
+<div class="el-pane wv-generator"><h4>01 · Generador de tono</h4><button class="btn primary wv-play" id="wvPlay" data-on="0">▶  Escuchar</button>
+<div class="wv-freq"><div class="sl"><label for="wvFs">Frecuencia</label><input id="wvFs" type="range" min="0" max="1000" step="0.1" value="${wvSl(wvF)}"></div>
+<label class="wv-num" for="wvFn"><span>Frecuencia (Hz)</span><input class="el-input" id="wvFn" type="text" inputmode="decimal" autocomplete="off" value="${fmt(wvF,1)}"></label></div>
+<div class="wv-freq"><p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div></div>
 <div class="sl"><label for="wvVol">Volumen <b id="wvVolV">${Math.round(wvVol*100)} %</b></label><input id="wvVol" type="range" min="0" max="100" step="1" value="${Math.round(wvVol*100)}"></div>
-<p class="el-note">Escucha segura: empieza con el volumen del ordenador bajo y súbelo poco a poco.</p></div>
-<div class="el-pane"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 230" role="img" aria-label="Onda en el tiempo con el periodo marcado"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[100,20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><p class="el-note" id="wvNoteT">Lo que tarda en repetirse la onda es el periodo, T.</p><svg class="wv-scope" id="wvAirScope" viewBox="0 0 360 86" role="img" aria-label="Animación espacial de partículas de aire que oscilan longitudinalmente"></svg><p class="wv-air-legend">Puntos juntos: compresión · separados: dilatación. Animación de la propagación en el aire.</p></div>
-<div class="el-pane"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Longitud de onda estática con escala adaptativa"></svg><div class="wv-scale"><span>Escala adaptativa</span><b id="wvScaleRead"></b></div><p class="el-note" id="wvNoteX">La onda se estrecha al subir la frecuencia. La regla muestra la distancia real; el zoom se adapta para que λ siempre sea visible.</p></div>
+<p class="wv-safe">Escucha segura: empieza con el volumen del ordenador bajo.</p></div>
+<div class="el-pane wv-visual"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 155" role="img" aria-label="Onda temporal animada a velocidad ilustrativa"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo preferida (zoom adaptativo)">${[100,20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><div class="wv-time-note"><p class="el-note" id="wvNoteT">La señal se repite cada periodo T.</p><b id="wvTimeRead"></b></div><p class="el-note">Animación ralentizada y velocidad visual adaptada; audio y medidas reales.</p><svg class="wv-scope" id="wvAirScope" viewBox="0 0 360 86" role="img" aria-label="Animación espacial de partículas de aire que oscilan longitudinalmente"></svg><p class="wv-air-legend">Puntos juntos: compresión · separados: dilatación. Animación de la propagación en el aire.</p></div>
+<div class="el-pane wv-visual"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Longitud de onda estática con escala adaptativa"></svg><div class="wv-scale"><span>Escala adaptativa</span><b id="wvScaleRead"></b></div><p class="el-note" id="wvNoteX">La onda se estrecha al subir la frecuencia. La regla muestra la distancia real; el zoom se adapta para que λ siempre sea visible.</p></div>
 </div><div class="wv-facts" id="wvFacts"></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
