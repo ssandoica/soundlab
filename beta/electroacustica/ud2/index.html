@@ -925,7 +925,7 @@ function phAudio(mode){
  else if(phOsc){const o=phOsc,m=phMaster;phOsc=null;phMaster=null;phGA=phGB=phDel=null;try{m.gain.setTargetAtTime(0,phCtx.currentTime,.02);setTimeout(()=>{try{o.stop();o.disconnect()}catch(e){}},150)}catch(e){}}
  phOut=mode;const g=$('phOut');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===phOut)));
 }
-function phSetF(f,src){f=Math.max(20,Math.min(PH_FMAX,f));if(phMode==='phase'){const p=phPhi();phF=f;phDt=Math.min(PH_MAXDT,p/(360*f))}else phF=f;phSrc=src||'f';phApply()}
+function phSetF(f,src){f=Math.max(20,Math.min(PH_FMAX,f));phTau*=phF/f;if(phMode==='phase'){const p=phPhi();phF=f;phDt=Math.min(PH_MAXDT,p/(360*f))}else phF=f;phSrc=src||'f';phApply()}
 function phSetPhi(p,src){phDt=Math.min(PH_MAXDT,Math.max(0,p)/(360*phF));phSrc=src;phApply()}
 function phSetDt(dt,src){phDt=Math.max(0,Math.min(PH_MAXDT,dt));phSrc=src;phApply()}
 function phApply(){
@@ -977,8 +977,10 @@ function phCircleDrag(svg){let on=false,prev=0,tot=0;
  svg.addEventListener('keydown',ev=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[ev.key];if(!k)return;ev.preventDefault();phSetPhi(Math.max(0,Math.round(phPhi())+k*(ev.shiftKey?15:1)),'circle')})}
 // ---------- ondas: misma escala de tiempo y amplitud; la pista A+B es el doble de alta ----------
 const PH_X0=40,PH_AMP=22;
+// Escala temporal adaptativa continua, sin saltos: más ciclos a mayor frecuencia.
+const phSpan=()=>2*Math.pow(phF/20,.35)/phF;
 function phLanes(){return phOver?[{y:58,k:['A','B']},{y:180,k:['S']}]:[{y:34,k:['A']},{y:96,k:['B']},{y:190,k:['S']}]}
-function phWaves(){const svg=$('phWaves');if(!svg)return;const W=phStageW,x1=W-10,pw=x1-PH_X0,T=1/phF,span=2*T,H=phOver?270:282;
+function phWaves(){const svg=$('phWaves');if(!svg)return;const W=phStageW,x1=W-10,pw=x1-PH_X0,T=1/phF,span=phSpan(),H=phOver?270:282;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
  const val=(k,t)=>{const a=Math.sin(2*Math.PI*(t+phTau)/T),b=Math.sin(2*Math.PI*(t+phTau-phDt)/T);return k==='A'?a:k==='B'?b:a+b};
  const path=(k,yc)=>{let d='';const n=Math.max(240,Math.round(pw/2));for(let i=0;i<=n;i++){const t=span*i/n;d+=(i?'L':'M')+(PH_X0+pw*i/n).toFixed(1)+' '+(yc-PH_AMP*val(k,t)).toFixed(1)}return d};
@@ -1000,7 +1002,7 @@ function phWaves(){const svg=$('phWaves');if(!svg)return;const W=phStageW,x1=W-1
  const xc=PH_X0+pw*phCur,tc=span*phCur;g+='<path d="M'+xc.toFixed(1)+' 4V'+(axisY-12)+'" stroke="#e9f6ff" stroke-opacity=".75" stroke-dasharray="5 4"/><rect class="ph-cur" x="'+(xc-9).toFixed(1)+'" y="0" width="18" height="'+(axisY-10)+'" fill="transparent"/>';
  for(const L of lanes)for(const k of L.k){const v=val(k,tc),y=L.y-PH_AMP*v;const rr=k==='S'?1.15:1;g+='<circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(9*rr).toFixed(1)+'" fill="'+col[k]+'" fill-opacity="'+(k==='S'?'.42':'.34')+'" filter="url(#phW1)"/><circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(5*rr).toFixed(1)+'" fill="'+col[k]+'" stroke="#050b10" stroke-width="1"/><circle cx="'+xc.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(2*rr).toFixed(1)+'" fill="#f2ffff" fill-opacity=".95"/>';if(phPaused)g+='<text x="'+(xc+9).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" fill="'+col[k]+'" stroke="#050b10" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" font-weight="700" font-size="10.5" font-family="JetBrains Mono,monospace">'+(v>=0?'+':'')+fmt(Math.abs(v)<5e-4?0:v,2)+'</text>'}
  for(let i=0;i<=4;i++){const x=PH_X0+pw*i/4;g+='<text x="'+x.toFixed(1)+'" y="'+axisY+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#9ab0c2" font-size="10.5" font-family="JetBrains Mono,monospace">'+Number((span*i/4*1000).toPrecision(4)).toLocaleString('es-ES',{maximumSignificantDigits:4,useGrouping:false})+'</text>'}
- g+='<text x="'+x1+'" y="'+(axisY+13)+'" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo (ms) · 2 periodos</text>';
+ g+='<text x="'+x1+'" y="'+(axisY+13)+'" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo (ms) · '+fmt(span/T,1)+' ciclos</text>';
  svg.innerHTML=g}
 function phWaveDrag(svg){let on=false;const at=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*phStageW;phCur=Math.max(0,Math.min(1,(x-PH_X0)/(phStageW-10-PH_X0)));if(phPaused)phWaves()};
  svg.addEventListener('pointerdown',ev=>{on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}at(ev)});svg.addEventListener('pointermove',ev=>{if(on)at(ev)});
@@ -1008,7 +1010,7 @@ function phWaveDrag(svg){let on=false;const at=ev=>{const r=svg.getBoundingClien
 function phFrame(ts){if(!$('phWaves')){phRaf=0;return}
  const dt=phLast?Math.min(.08,Math.max(0,(ts-phLast)/1000)):0;phLast=ts;
  const w=Math.max(260,Math.round($('phWaves').clientWidth||640));if(w!==phStageW)phStageW=w;
- if(!phPaused){const T=1/phF;phTau=(phTau+dt*.5*T)%T} // cámara lenta: medio periodo por segundo
+ if(!phPaused){const T=1/phF;phTau=(phTau+dt*phSpan()/4)%T} // cámara lenta adaptativa
  phWaves();phRaf=requestAnimationFrame(phFrame)}
 function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
  $('ud2Content').innerHTML=`<section class="lab on" id="lab-phase"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Fase y suma</h2><p>Dos señales iguales, A y B. B llega con un retardo. Gira B en el círculo y mira y escucha cómo cambia la suma.</p></div>
@@ -1028,7 +1030,7 @@ function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
 <div class="ph-body"><div class="ph-dial"><svg id="phCircle" viewBox="0 0 300 300" tabindex="0" role="slider" aria-label="Círculo de fase: arrastra B" aria-valuemin="0" aria-valuemax="360"></svg><p class="el-note">Arrastra <b class="ob">B</b>. A es la referencia. El retraso gira en el sentido de las agujas del reloj.</p></div>
 <div class="ph-wavebox"><svg id="phWaves" viewBox="0 0 640 282" role="img" aria-label="Ondas A, B y su suma con la misma escala"></svg>
 <div class="ph-tools"><button class="btn ghost" id="phPause">⏸  Pausar</button><label class="ph-chk"><input type="checkbox" id="phOver"> Superponer A y B</label><label class="ph-chk"><input type="checkbox" id="phVec"> Ver la suma en el círculo</label><span class="el-note" id="phLvNote"></span></div>
-<p class="el-note ph-foot">Misma escala para las tres: la pista A+B es el doble de alta. Arrastra la línea blanca para comparar valores. Cámara lenta ilustrativa · audio y medidas reales.</p></div></div></div></div></div>
+<p class="el-note ph-foot">Misma escala para las tres: la pista A+B es el doble de alta. Arrastra la línea blanca para comparar valores. Escala temporal adaptativa · cámara lenta ilustrativa · audio a frecuencia real.</p></div></div></div></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div></div>
