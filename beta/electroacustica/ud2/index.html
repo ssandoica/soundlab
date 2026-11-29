@@ -739,6 +739,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-comb .cb-m i em{font-style:normal;opacity:.75}
 #lab-comb .cb-m b{font:700 13px var(--mono);color:var(--accent);white-space:nowrap}
 #lab-comb .cb-m b small{font-weight:500;font-size:10px;color:var(--muted)}
+#lab-comb .cb-m.warn b{color:#ffd28a}#lab-comb .cb-m.warn{border:1px solid #8a6a2a;border-radius:6px;padding:0 6px}
 #lab-comb .cb-m.ob b{color:#ffa44a}#lab-comb .cb-m.os b{color:#5dff9a}#lab-comb .cb-m.sim b{color:#9ab0c2}
 #lab-comb #cbResp{width:100%;height:auto;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 #lab-comb .cb-lupa{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center}
@@ -1132,13 +1133,17 @@ function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
 
 /* ================= Filtro peine ================= */
 // Una fuente (tono o ruido) y su copia retrasada Δt. Respuesta ideal: |A+B| / |A| = |2·cos(π·f·Δt)| → φ = 360·f·Δt.
-let cbDt=.001,cbF=1000,cbSrc='tone',cbOut=null,cbVol=.12,cbMute=false,cbPaused=false,cbMarks=true,cbZoom=false,cbZ=[20,20000],cbTau=0,cbRaf=0,cbLast=0,cbW=900,cbLW=600,cbFrom='',cbG=null,cbHear={z:0,d:0,vol:null};
+let cbDt=.001,cbF=1000,cbSrc='tone',cbOut=null,cbVol=.12,cbMute=false,cbPaused=false,cbMarks=true,cbZoom=false,cbZ=[20,20000],cbTau=0,cbRaf=0,cbLast=0,cbW=900,cbLW=600,cbFrom='',cbG=null,cbHear=null,cbWDirty=true;
+const cbHearReset=()=>{cbHear={z:0,zok:false,d:0,vol:null,done:false}};cbHearReset();
 let cbCtx=null,cbNode=null,cbGS=null,cbGA=null,cbGB=null,cbDel=null,cbMaster=null,cbBufs={};
 const CB_MAXDT=.02,CB_SNAP=180;
 const cbR9=n=>Math.round(n*1e9)/1e9;
 const cbPhi=()=>Math.round(360*cbF*cbDt*1e6)/1e6;
 const cbEq=()=>{let p=cbPhi()%360;if(p<0)p+=360;if(p>359.999999)p=0;return Math.round(p*1e6)/1e6};
-const cbLvl=f=>{const c=Math.abs(2*Math.cos(Math.PI*f*cbDt));return c<1e-6?-Infinity:20*Math.log10(c)};
+// Criterio único para gráfica, medidas, lupa y retos: cancelación = f·Δt semientero exacto; pico = entero exacto.
+const cbU=f=>f*cbDt,cbIsNotch=f=>cbDt>0&&Math.abs(cbU(f)-Math.floor(cbU(f))-.5)<1e-7,cbIsPeak=f=>cbDt===0||Math.abs(cbU(f)-Math.round(cbU(f)))<1e-7;
+const cbLvl=f=>{if(cbIsNotch(f))return -Infinity;return 20*Math.log10(Math.max(1e-12,Math.abs(2*Math.cos(Math.PI*f*cbDt))))};
+const cbLvTxt=f=>{const L=cbLvl(f);if(L===-Infinity)return'cancelación total';if(cbIsPeak(f))return'+6,02 dB ≈ +6 dB';const v=(L>=0?'+':'')+fmt(L,2)+' dB';return L<-20?v+' (cerca de una cancelación)':v};
 const cbHz=f=>(f>=1000?fW(Math.round(f*100)/100):fmt(f,f<100?2:1))+' Hz';
 const cbMs=s=>fmt(cbR9(s*1000),4);
 const cbSec=s=>cbR9(s).toLocaleString('es-ES',{maximumFractionDigits:9,useGrouping:false});
@@ -1156,18 +1161,19 @@ function cbNoise(kind){if(cbBufs[kind])return cbBufs[kind];const c=cbCtx,n=c.sam
  const fade=Math.round(c.sampleRate*.01);for(let i=0;i<fade;i++){const g=i/fade;x[i]*=g;x[n-1-i]*=g} // sin chasquido al dar la vuelta al bucle
  return cbBufs[kind]=buf}
 const cbGainOut=()=>cbMute?0:cbVol*.7;
-function cbMakeSrc(){const c=cbCtx;let s;if(cbSrc==='tone'){s=c.createOscillator();s.type='sine';s.frequency.value=cbF}else{s=c.createBufferSource();s.buffer=cbNoise(cbSrc==='pink'?'pink':'white');s.loop=true}
- s.connect(cbGS);s.start();return s}
+function cbMakeSrc(fade){const c=cbCtx,t=c.currentTime,lv=cbSrc==='tone'?.5:1;let s;if(cbSrc==='tone'){s=c.createOscillator();s.type='sine';s.frequency.value=cbF}else{s=c.createBufferSource();s.buffer=cbNoise(cbSrc==='pink'?'pink':'white');s.loop=true}
+ const g=c.createGain();g.gain.value=fade?0:lv;if(fade)g.gain.setTargetAtTime(lv,t,.02);s.connect(g);g.connect(cbGS);s.start();return{s,g}}
+function cbKill(n,t){if(!n)return;try{n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.01);n.s.stop(t+.1);n.s.onended=()=>{try{n.s.disconnect();n.g.disconnect()}catch(e){}}}catch(e){}}
 function cbAudio(mode){
  if(mode){try{cbCtx=cbCtx||new (window.AudioContext||window.webkitAudioContext)();if(cbCtx.state!=='running'&&cbCtx.resume)cbCtx.resume();
-  if(!cbMaster){const c=cbCtx;cbGS=c.createGain();cbGS.gain.value=cbSrc==='tone'?.5:1;cbDel=c.createDelay(.1);cbDel.delayTime.value=cbAudioDt();
+  if(!cbMaster){const c=cbCtx;cbGS=c.createGain();cbGS.gain.value=1;cbDel=c.createDelay(.1);cbDel.delayTime.value=cbAudioDt();
    cbGA=c.createGain();cbGB=c.createGain();cbGA.gain.value=0;cbGB.gain.value=0;cbMaster=c.createGain();cbMaster.gain.value=cbGainOut();
    cbGS.connect(cbGA);cbGS.connect(cbDel);cbDel.connect(cbGB);cbGA.connect(cbMaster);cbGB.connect(cbMaster);cbMaster.connect(c.destination);cbNode=cbMakeSrc()}
   const t=cbCtx.currentTime;cbGA.gain.setTargetAtTime(mode!=='B'?.5:0,t,.02);cbGB.gain.setTargetAtTime(mode!=='A'?.5:0,t,.02)}catch(e){mode=null}}
- else if(cbMaster){const n=cbNode,m=cbMaster;cbNode=null;cbMaster=null;cbGA=cbGB=cbDel=cbGS=null;try{m.gain.setTargetAtTime(0,cbCtx.currentTime,.02);setTimeout(()=>{try{n.stop();n.disconnect();m.disconnect()}catch(e){}},150)}catch(e){}}
+ else if(cbMaster){const n=cbNode,m=cbMaster,t=cbCtx.currentTime;cbNode=null;cbMaster=null;cbGA=cbGB=cbDel=cbGS=null;try{m.gain.setTargetAtTime(0,t,.02);n.s.stop(t+.15);n.s.onended=()=>{try{n.s.disconnect();n.g.disconnect();m.disconnect()}catch(e){}}}catch(e){}}
  cbOut=mode;const g=$('cbOut');if(g)g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===cbOut)));cbMeas()}
 function cbSetSrc(s){cbSrc=s;document.querySelectorAll('#cbSrc button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===s)));
- if(cbMaster&&cbCtx){const old=cbNode,t=cbCtx.currentTime;cbGS.gain.setTargetAtTime(0,t,.01);setTimeout(()=>{try{old.stop();old.disconnect()}catch(e){}if(!cbMaster)return;cbDel.delayTime.setValueAtTime(cbAudioDt(),cbCtx.currentTime);cbNode=cbMakeSrc();cbGS.gain.setTargetAtTime(cbSrc==='tone'?.5:1,cbCtx.currentTime,.02)},60)}
+ if(cbMaster&&cbCtx){const t=cbCtx.currentTime;cbKill(cbNode,t);cbDel.delayTime.setTargetAtTime(cbAudioDt(),t,.01);cbNode=cbMakeSrc(true)}
  cbLupaNote();cbMeas();cbTrack()}
 function cbMuteSet(m){cbMute=m;if(cbMaster&&cbCtx)cbMaster.gain.setTargetAtTime(cbGainOut(),cbCtx.currentTime,.03);const b=$('cbMute');if(b){b.setAttribute('aria-pressed',String(m));b.setAttribute('aria-label',m?'Activar el sonido':'Silenciar');b.title=m?'Activar el sonido':'Silenciar';b.innerHTML=m?PH_ICO_OFF:PH_ICO_ON}const w=$('cbVolBox');if(w)w.classList.toggle('muted',m);const v=$('cbVolV');if(v)v.textContent=m?'silenciado':Math.round(cbVol*100)+' %'}
 // ---------- estado ----------
@@ -1175,19 +1181,19 @@ function cbSetDt(dt,from){cbDt=Math.max(0,Math.min(CB_MAXDT,cbR9(dt)));cbFrom=fr
 function cbSetF(f,from){cbF=Math.max(20,Math.min(20000,f));cbFrom=from;if(cbZoom&&(cbF<cbZ[0]||cbF>cbZ[1]))cbZoomAt();cbApply()}
 function cbZoomAt(){let lo=cbF/Math.sqrt(10),hi=cbF*Math.sqrt(10);if(lo<20){hi*=20/lo;lo=20}if(hi>20000){lo*=20000/hi;hi=20000}cbZ=[lo,hi]}
 function cbApply(){
- if(cbMaster&&cbCtx){const t=cbCtx.currentTime;cbDel.delayTime.setTargetAtTime(cbAudioDt(),t,.015);if(cbSrc==='tone'&&cbNode&&cbNode.frequency)cbNode.frequency.setTargetAtTime(cbF,t,.015)}
+ if(cbMaster&&cbCtx){const t=cbCtx.currentTime;cbDel.delayTime.setTargetAtTime(cbAudioDt(),t,.015);if(cbSrc==='tone'&&cbNode&&cbNode.s.frequency)cbNode.s.frequency.setTargetAtTime(cbF,t,.015)}
  const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};
  set('cbDs',cbR9(cbDt*1000));set('cbDn',cbMs(cbDt));set('cbLn',fmt(cbR9(cbDt*340),4));set('cbFn',fmt(cbF,cbF<100?2:1));
  const s=$('cbDsec');if(s)s.textContent='= '+cbSec(cbDt)+' s';
- cbMeas();cbResp();cbDial();cbWaves();cbTrack()}
+ cbMeas();cbResp();cbDial();cbWaves();cbWDirty=false;cbLupaNote();cbTrack()}
 function cbTrack(){if(cbG)cbG.check({dt:cbDt,f:cbF,phi:cbPhi(),from:cbFrom,dd:cbR9(cbDt*340)})}
 function cbMeas(){const el=$('cbMeas');if(!el)return;const p=cbPhi(),e=cbEq(),L=cbLvl(cbF),turns=Math.floor(p/360+1e-9);
- const lv=cbDt===0?'+6,02 dB ≈ +6 dB':L===-Infinity?'cancelación':(L>=0?'+':'')+fmt(L,2)+' dB'+(phAng(e,0,.01)?' ≈ +6 dB':phAng(e,90,.01)||phAng(e,270,.01)?' ≈ +3 dB':'');
+ const lv=cbLvTxt(cbF)+(cbDt>0&&(phAng(e,90,1e-4)||phAng(e,270,1e-4))?' ≈ +3 dB':'');
  const it=(l,v,c='')=>'<span class="cb-m '+c+'"><i>'+l+'</i><b>'+v+'</b></span>';
  let h=it('Recorrido Δd',fmt(cbR9(cbDt*340),4)+' m','ob')+it('Retardo Δt',cbMs(cbDt)+' ms <small>= '+cbSec(cbDt)+' s</small>','ob')+it('Frecuencia f',cbHz(cbF))+it('Desfase φ',cbDt===0?'0°':fmt(p,2)+'°'+(p>=360?' <small>= '+turns+' v + '+fmt(e,2)+'°</small>':''),'ob')+it('A+B en f',lv,'os');
  if(cbDt>0)h+=it('1.ª cancelación',1/(2*cbDt)>20000?'más de 20 kHz':cbHz(1/(2*cbDt)))+(1/cbDt>20000?'':it('Separación <em>(simulador)</em>',cbHz(1/cbDt),'sim'));
  else h+=it('Cancelaciones','ninguna');
- if(cbCtx&&cbDt>0&&Math.abs(cbAudioDt()-cbDt)>1e-12)h+=it('Retardo del audio (ruido)',cbMs(cbAudioDt())+' ms <small>redondeado a muestras</small>','sim');
+ if(cbCtx&&cbDt>0&&Math.abs(cbAudioDt()-cbDt)>1e-12){const rel=Math.abs(cbAudioDt()-cbDt)/cbDt;h+=it('Retardo del audio (ruido)',cbMs(cbAudioDt())+' ms <small>objetivo del DelayNode, redondeado a muestras'+(rel>.01?' · difiere un '+fmt(rel*100,rel>10?0:1)+' %':'')+'</small>',rel>.01?'warn':'sim')}
  el.innerHTML=h}
 // ---------- respuesta en frecuencia (estilo analizador) ----------
 const CB_X0=46,CB_T=14,CB_DBT=9,CB_DBB=-30;
@@ -1212,22 +1218,23 @@ function cbResp(){const svg=$('cbResp');if(!svg)return;const G=cbGeo(),{W,H,x1,y
  if(env)g+='<path d="'+env+'" fill="'+PH_S+'" fill-opacity=".22" stroke="none"/>';
  const neon=d=>'<path d="'+d+'" fill="none" stroke="'+PH_S+'" stroke-opacity=".45" stroke-width="12" stroke-linejoin="round" filter="url(#cbG2)"/><path d="'+d+'" fill="none" stroke="'+PH_S+'" stroke-opacity=".75" stroke-width="5" stroke-linejoin="round" filter="url(#cbG1)"/><path d="'+d+'" fill="none" stroke="'+PH_S+'" stroke-width="2.4" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#f2ffff" stroke-opacity=".85" stroke-width=".9" stroke-linejoin="round"/>';
  g+=neon(top+notch);
- {const dn=$('cbDense');if(dn){let px=99;if(cbDt>0){const fx=G.F(x1-1);px=G.X(fx)-G.X(Math.max(lo,fx-1/cbDt))}dn.textContent=px<5?(cbZoom?'Aun con zoom, los dientes de agudos son más estrechos que un píxel.':'Dientes muy juntos en agudos: usa el zoom ×10.'):''}}
+ {const dn=$('cbDense');if(dn){let px=99;if(cbDt>0){const fx=G.F(x1-1);px=G.X(fx)-G.X(Math.max(lo,fx-1/cbDt))}dn.textContent=px<5?(cbZoom?'Aun con zoom, en agudos los dientes miden menos de 5 px.':'Dientes muy juntos en agudos (menos de 5 px): usa el zoom ×10.'):''}}
  // cancelaciones: siempre bajan al suelo con flecha; etiqueta solo en las primeras y en la del cursor
- if(cbDt>0){const k0=Math.max(0,Math.ceil(lo*cbDt-.5)),gap=X(Math.min(hi,(k0+1.5)/cbDt))-X((k0+.5)/cbDt),fsel=Math.round(cbF*cbDt-.5),selN=Math.abs(cbF*cbDt-(fsel+.5))<1e-6;
+ if(cbDt>0){const k0=Math.max(0,Math.ceil(lo*cbDt-.5)),gap=X(Math.min(hi,(k0+1.5)/cbDt))-X((k0+.5)/cbDt),fsel=Math.floor(cbF*cbDt),selN=cbIsNotch(cbF);
   const lab=[];if(cbMarks){for(let k=0;k<(nar?1:3);k++){if(k>0&&gap<38)break;const f=(k+.5)/cbDt;if(f>=lo&&f<=hi)lab.push(k)}}if(selN&&!lab.includes(fsel))lab.push(fsel);if(selN){const xs=X((fsel+.5)/cbDt);for(let j=lab.length-1;j>=0;j--)if(lab[j]!==fsel&&Math.abs(X((lab[j]+.5)/cbDt)-xs)<64)lab.splice(j,1)} // la del cursor manda; sin solapes
-  if(cbMarks&&gap>=14)for(let k=k0;;k++){const f=(k+.5)/cbDt;if(f>hi)break;const x=X(f);g+='<path d="M'+x.toFixed(1)+' '+(y1-1)+'l-3.5 -6h7z" fill="'+PH_S+'" fill-opacity=".55"/>';if(k-k0>400)break}
-  for(const k of lab){const f=(k+.5)/cbDt,x=X(f),sel=selN&&k===fsel;g+='<path d="M'+x.toFixed(1)+' '+(y1-34)+'V'+(y1-9)+'" stroke="'+(sel?'#ffffff':PH_S)+'" stroke-width="'+(sel?1.6:1.1)+'"/><path d="M'+x.toFixed(1)+' '+(y1-1)+'l-5 -8h10z" fill="'+(sel?'#ffffff':PH_S)+'"/><text x="'+(x+5).toFixed(1)+'" y="'+(y1-26)+'" fill="'+(sel?'#ffffff':PH_S)+'" stroke="#050b10" stroke-width="3" paint-order="stroke" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">'+cbHz(f)+'</text>'}
+  if(cbMarks)for(let k=k0;;k++){const f=(k+.5)/cbDt;if(f>hi)break;const x=X(f);if(X(f+1/cbDt)-x<14)break; // separación local: en log se estrecha hacia agudos
+ g+='<path d="M'+x.toFixed(1)+' '+(y1-1)+'l-3.5 -6h7z" fill="'+PH_S+'" fill-opacity=".55"/>';if(k-k0>400)break}
+  for(const k of lab){const f=(k+.5)/cbDt,x=X(f),sel=selN&&k===fsel;g+='<path d="M'+x.toFixed(1)+' '+(y1-34)+'V'+(y1-9)+'" stroke="'+(sel?'#ffffff':PH_S)+'" stroke-width="'+(sel?1.6:1.1)+'"/><path d="M'+x.toFixed(1)+' '+(y1-1)+'l-5 -8h10z" fill="'+(sel?'#ffffff':PH_S)+'"/><text x="'+(x+(x>x1-70?-5:5)).toFixed(1)+'" y="'+(y1-26)+'" text-anchor="'+(x>x1-70?'end':'start')+'" fill="'+(sel?'#ffffff':PH_S)+'" stroke="#050b10" stroke-width="3" paint-order="stroke" font-size="10" font-weight="700" font-family="JetBrains Mono,monospace">'+cbHz(f)+'</text>'}
   if(cbMarks)g+='<text x="'+CB_X0+'" y="'+(H-4)+'" fill="#8fa6b4" font-size="10">'+(nar?'▼ cancelación: no queda señal':'▼ cancelación: llega al suelo de la escala, pero su valor no es −30 dB: no queda señal')+'</text>'}
- else g+='<text x="'+((CB_X0+x1)/2).toFixed(1)+'" y="'+(Y(6)+24).toFixed(1)+'" text-anchor="middle" fill="'+PH_S+'" font-size="12" font-weight="700" stroke="#050b10" stroke-width="3" paint-order="stroke">Sin retardo: A y B siempre en fase · +6 dB en todas las frecuencias · sin cancelaciones</text>';
+ else {const lines=nar?['Sin retardo: A y B en fase','+6 dB en todas las frecuencias','sin cancelaciones']:['Sin retardo: A y B siempre en fase · +6 dB en todas las frecuencias · sin cancelaciones'];lines.forEach((t,j)=>{g+='<text x="'+((CB_X0+x1)/2).toFixed(1)+'" y="'+(Y(6)+24+j*16).toFixed(1)+'" text-anchor="middle" fill="'+PH_S+'" font-size="12" font-weight="700" stroke="#050b10" stroke-width="3" paint-order="stroke">'+t+'</text>'})}
  // cursor de análisis
- if(cbF>=lo*.999&&cbF<=hi*1.001){const x=X(cbF),L=cbDt>0?cbLvl(cbF):20*Math.log10(2),y=L===-Infinity?y1:Y(L),txt=cbHz(cbF)+' · '+(L===-Infinity?'cancelación':(L>=0?'+':'')+fmt(L,2)+' dB'),tw=txt.length*6.3+8,right=x+8+tw>x1;
+ if(cbF>=lo*.999&&cbF<=hi*1.001){const x=X(cbF),L=cbDt>0?cbLvl(cbF):20*Math.log10(2),y=L===-Infinity?y1:Y(L),txt=cbHz(cbF)+' · '+cbLvTxt(cbF).replace(' (cerca de una cancelación)',' · cerca'),tw=txt.length*6.3+8,right=x+8+tw>x1;
   g+='<path d="M'+x.toFixed(1)+' '+CB_T+'V'+y1+'" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="5 3"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="10" fill="#ffffff" fill-opacity=".25" filter="url(#cbG1)"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5" fill="#ffffff" stroke="#050b10"/>';
   const bx0=Math.max(CB_X0,right?x-8-tw:x+8);g+='<rect x="'+bx0.toFixed(1)+'" y="'+(CB_T+2)+'" width="'+tw.toFixed(1)+'" height="17" rx="5" fill="#0b1821" stroke="#ffffff" stroke-opacity=".6"/><text x="'+(bx0+4).toFixed(1)+'" y="'+(CB_T+14)+'" text-anchor="start" fill="#ffffff" font-size="11" font-weight="700" font-family="JetBrains Mono,monospace">'+txt+'</text>';
   g+='<rect class="cb-hit" x="'+(x-10).toFixed(1)+'" y="'+CB_T+'" width="20" height="'+(y1-CB_T)+'" fill="transparent"/>'}
  svg.innerHTML=g}
 function cbRespDrag(svg){let on=false;const at=ev=>{const r=svg.getBoundingClientRect(),G=cbGeo(),x=Math.max(CB_X0,Math.min(G.x1,(ev.clientX-r.left)/r.width*G.W));let f=G.F(x);
-  if(cbDt>0){const near=k=>{const fk=k/cbDt;return Math.abs(G.X(fk)-x)<=6?fk:null};const u=f*cbDt*2;for(const k of [Math.floor(u),Math.ceil(u)]){const fk=near(k/2);if(fk&&fk>=20){f=fk;break}}} // imán a picos y cancelaciones
+  if(cbDt>0){const u=f*cbDt*2,c=[Math.floor(u),Math.ceil(u)].map(k=>k/2/cbDt).filter(fk=>fk>=Math.max(20,G.lo)&&fk<=Math.min(20000,G.hi));if(c.length){const sp=Math.abs(G.X(Math.min(20000,f+.5/cbDt))-G.X(f)),rad=Math.min(6,sp/4);let best=null,bd=1e9;for(const fk of c){const d=Math.abs(G.X(fk)-x);if(d<bd){bd=d;best=fk}}if(bd<=rad)f=best}} // imán al pico o valle más cercano en píxeles
   cbF=Math.max(20,Math.min(20000,f));cbFrom='graph';cbApply()};
  svg.addEventListener('pointerdown',ev=>{ev.preventDefault();on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}at(ev)});svg.addEventListener('pointermove',ev=>{if(on)at(ev)});
  const end=()=>{if(on&&cbZoom)cbZoomAt();on=false;cbResp()};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
@@ -1244,7 +1251,7 @@ function cbDial(){const svg=$('cbCircle');if(!svg)return;const p=cbPhi(),e=cbEq(
  const [kx,ky]=XY(e,R);g+='<circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="21" fill="'+PH_B+'" fill-opacity=".22" filter="url(#cbHalo)"/><circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="14" fill="#1a1208" stroke="'+PH_B+'" stroke-width="3.5"/><text x="'+kx.toFixed(1)+'" y="'+(ky+5).toFixed(1)+'" text-anchor="middle" fill="'+PH_B+'" font-size="14" font-weight="700">B</text>';
  if(locked)g+='<rect x="40" y="128" width="220" height="44" rx="10" fill="#050b10" fill-opacity=".85" stroke="#38515b"/><text x="150" y="147" text-anchor="middle" fill="#e9f6ff" font-size="13" font-weight="700">Sin retardo</text><text x="150" y="164" text-anchor="middle" fill="#9ab0c2" font-size="11.5">B no se separa de A: no hay desfase</text>';
  svg.innerHTML=g;svg.classList.toggle('locked',locked);svg.setAttribute('aria-valuenow',String(Math.round(p)));
- const cap=$('cbTurns');if(cap)cap.innerHTML=locked?'Pon un retardo para poder girar B.':'φ = <b>'+fmt(p,2)+'°</b>'+(turns?' · <b class="ob">'+turns+' vuelta'+(turns>1?'s':'')+'</b> + '+fmt(e,2)+'°':'')+(phAng(e,180,.01)?' → <b class="os">cancelación</b>':phAng(e,0,.01)&&p>0?' → <b class="os">suma +6 dB</b>':'')}
+ const cap=$('cbTurns');if(cap)cap.innerHTML=locked?'Pon un retardo para poder girar B.':'φ = <b>'+fmt(p,2)+'°</b>'+(turns?' · <b class="ob">'+turns+' vuelta'+(turns>1?'s':'')+'</b> + '+fmt(e,2)+'°':'')+(cbIsNotch(cbF)?' → <b class="os">cancelación total</b>':p>0&&cbIsPeak(cbF)?' → <b class="os">suma +6 dB</b>':cbLvl(cbF)<-20?' → cerca de una cancelación':'')}
 function cbDialDrag(svg){let on=false,prev=0,tot=0;
  const ang=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*300-150,y=(ev.clientY-r.top)/r.height*300-150;let a=Math.atan2(x,-y)*180/Math.PI;return a<0?a+360:a};
  const snap=v=>{const s=Math.round(v/CB_SNAP)*CB_SNAP;return Math.abs(v-s)<=3?s:v}; // imán suave: solo ±3° alrededor de múltiplos de 180°
@@ -1261,16 +1268,19 @@ function cbWaves(){const svg=$('cbWaves');if(!svg)return;const W=cbLW,H=196,X0=4
  for(const L of lanes){const a=L.k==='S'?2*amp:amp;g+='<path d="M'+X0+' '+L.y+'H'+x1+'" stroke="#2c4b5a"/><path d="M'+X0+' '+(L.y-a)+'H'+x1+'M'+X0+' '+(L.y+a)+'H'+x1+'" stroke="#13262f" stroke-dasharray="2 4"/><text x="'+(X0-8)+'" y="'+(L.y+4)+'" text-anchor="end" fill="'+col[L.k]+'" font-size="11" font-weight="700">'+lab[L.k]+'</text>'}
  for(const L of lanes){let d='';const n=Math.max(200,Math.round(pw/2));for(let i=0;i<=n;i++){const t=span*i/n;d+=(i?'L':'M')+(X0+pw*i/n).toFixed(1)+' '+(L.y-amp*val(L.k,t)).toFixed(1)}const c=col[L.k];
   g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity="'+(L.k==='S'?'.45':'.35')+'" stroke-width="12" stroke-linecap="round" filter="url(#cbW2)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#cbW1)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#f2ffff" stroke-opacity=".9" stroke-width="1"/>'}
- g+='<text x="'+x1+'" y="'+axisY+'" text-anchor="end" fill="#9ab0c2" font-size="10">2 periodos de '+cbHz(cbF)+'</text>';
+ for(const [i,l] of [[0,'0'],[1,'T = '+fmt(1000/cbF,cbF>=1000?3:2)+' ms'],[2,'2T']]){const x=X0+pw*i/2;g+='<path d="M'+x.toFixed(1)+' 6V'+(axisY-10)+'" stroke="#1f3f4c" stroke-dasharray="2 3"/><text x="'+x.toFixed(1)+'" y="'+axisY+'" text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" fill="#9ab0c2" font-size="10" font-family="JetBrains Mono,monospace">'+l+'</text>'}
  svg.innerHTML=g}
 function cbLupaNote(){const n=$('cbLupaNote');if(n)n.textContent=cbSrc==='tone'?'Lupa en la frecuencia del cursor. Con «tono» suena exactamente esta frecuencia.':'Lupa en la frecuencia del cursor: es solo la componente de '+cbHz(cbF)+'. El ruido suena con todas las frecuencias a la vez y el peine las filtra todas.'}
 function cbFrame(ts){if(!$('cbWaves')){cbRaf=0;return}
  const dt=cbLast?Math.min(.08,Math.max(0,(ts-cbLast)/1000)):0;cbLast=ts;
- const w=Math.max(300,Math.round($('cbResp').clientWidth||900)),lw=Math.max(240,Math.round($('cbWaves').clientWidth||600));if(w!==cbW){cbW=w;cbResp()}if(lw!==cbLW)cbLW=lw;
+ const w=Math.max(300,Math.round($('cbResp').clientWidth||900)),lw=Math.max(240,Math.round($('cbWaves').clientWidth||600));if(w!==cbW){cbW=w;cbResp()}if(lw!==cbLW){cbLW=lw;cbWDirty=true}
  if(!cbPaused){const T=1/cbF;cbTau=(cbTau+dt*.5*T)%T}
  // reto de escucha: A+B con ruido rosa, sin silenciar y sin tocar el volumen, primero sin retardo y luego con retardo
- if(cbOut==='S'&&cbSrc==='pink'&&!cbMute&&cbCtx&&cbCtx.state==='running'){if(cbHear.vol!==null&&cbHear.vol!==cbVol)cbHear={z:0,d:0,vol:null};if(cbHear.vol===null)cbHear.vol=cbVol;if(cbDt===0)cbHear.z+=dt;else if(cbHear.z>=1.5)cbHear.d+=dt;if(cbHear.d>=1.5&&!cbHear.done){cbHear.done=true;cbTrack()}}
- cbWaves();cbRaf=requestAnimationFrame(cbFrame)}
+ // dos tramos continuos y válidos: 1,5 s con 0 ms y luego 1,5 s con retardo; mismo volumen (> 0), sin silencio, A+B y ruido rosa
+ {const H=cbHear,ok=cbOut==='S'&&cbSrc==='pink'&&!cbMute&&cbVol>0&&cbCtx&&cbCtx.state==='running';
+  if(ok){if(H.vol===null)H.vol=cbVol;if(H.vol!==cbVol){cbHearReset();cbHear.vol=cbVol}else if(cbDt===0){if(!H.zok){H.z+=dt;if(H.z>=1.5)H.zok=true}H.d=0}else if(H.zok&&!H.done){H.d+=dt;if(H.d>=1.5){H.done=true;cbTrack()}}else if(!H.zok)H.z=0}
+  else{if(!H.zok)H.z=0;H.d=0}}
+ if(!cbPaused||cbWDirty){cbWaves();cbWDirty=false}cbRaf=requestAnimationFrame(cbFrame)}
 function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
  $('ud2Content').innerHTML=`<section class="lab on" id="lab-comb"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Filtro peine</h2><p>Una señal se suma con su copia retrasada. Con el mismo retardo, cada frecuencia tiene un desfase distinto: unas se suman y otras se cancelan.</p></div>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Recorrido y retardo</h4><p class="f">Δt = Δd / c</p><p>c = 340 m/s. Δt en segundos: 2,5 ms = 0,0025 s.</p></div><div class="box2"><h4>Desfase y primera cancelación</h4><p class="f">φ = 360 · f · Δt  ·  f = 1 / (2 · Δt)</p><p>Hay cancelación cuando φ = 180° (o 180° más vueltas enteras). Con φ = 360° vuelven a sumar.</p></div></div></details>
@@ -1308,18 +1318,22 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
  $('cbMarks').onchange=()=>{cbMarks=$('cbMarks').checked;cbResp()};
  $('cbPause').onclick=()=>{cbPaused=!cbPaused;$('cbPause').textContent=cbPaused?'▶  Seguir':'⏸  Pausar'};
  cbRespDrag($('cbResp'));cbDialDrag($('cbCircle'));
- const nd=t=>Math.abs(cbDt-t)<=t*.005,nf=t=>Math.abs(cbF/t-1)<.005;
- cbHear={z:0,d:0,vol:null};
+ $('cbSrc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===cbSrc)));
+ $('cbZoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.z==='1')===cbZoom)));
+ $('cbMarks').checked=cbMarks;$('cbPause').textContent=cbPaused?'▶  Seguir':'⏸  Pausar';cbWDirty=true;
+ const nd=t=>cbR9(cbDt)===t,notch=k=>cbIsNotch(cbF)&&Math.floor(cbF*cbDt)===k,peak=k=>cbDt>0&&cbIsPeak(cbF)&&Math.round(cbF*cbDt)===k;
+ cbHearReset();
  cbG=gpMake('cb',[
-  {label:'Pon Δt = 2,5 ms y lleva el cursor a la primera cancelación.',hint:'Escribe 2,5 en el retardo y arrastra el cursor hasta el primer valle.',ok:s=>nd(.0025)&&nf(200),result:'200 Hz: φ = 360 · 200 · 0,0025 = 180°, cresta contra valle. Es f = 1 / (2 · 0,0025) = 200 Hz.'},
-  {label:'Con 2,5 ms, busca la siguiente cancelación.',hint:'Sigue hacia la derecha hasta el siguiente valle.',ok:s=>nd(.0025)&&nf(600),result:'600 Hz: φ = 540° = 1 vuelta + 180°. Otra vez cresta contra valle.'},
-  {label:'Con 2,5 ms, localiza el pico de suma que hay entre las dos.',hint:'Entre los dos valles hay un máximo.',ok:s=>nd(.0025)&&nf(400),result:'400 Hz: φ = 360°. B va un periodo entero por detrás y vuelve a sumar: +6 dB.'},
+  {label:'Pon Δt = 2,5 ms y lleva el cursor a la primera cancelación.',hint:'Escribe 2,5 en el retardo y arrastra el cursor hasta el primer valle.',ok:s=>nd(.0025)&&notch(0),result:'200 Hz: φ = 360 · 200 · 0,0025 = 180°, cresta contra valle. Es f = 1 / (2 · 0,0025) = 200 Hz.'},
+  {label:'Con 2,5 ms, busca la siguiente cancelación.',hint:'Sigue hacia la derecha hasta el siguiente valle.',ok:s=>nd(.0025)&&notch(1),result:'600 Hz: φ = 540° = 1 vuelta + 180°. Otra vez cresta contra valle.'},
+  {label:'Con 2,5 ms, localiza el pico de suma que hay entre las dos.',hint:'Entre los dos valles hay un máximo.',ok:s=>nd(.0025)&&peak(1),result:'400 Hz: φ = 360°. B va un periodo entero por detrás y vuelve a sumar: +6 dB.'},
   {label:'Duplica el retardo hasta 5 ms y mira las cancelaciones.',hint:'Pon 5 ms y fíjate en dónde caen ahora los valles.',ok:s=>nd(.005),result:'Con 5 ms: 100, 300, 500 Hz… Más retardo: la primera cancelación baja y los dientes se juntan.'},
   {label:'Escribe una diferencia de recorrido de 0,68 m.',hint:'Usa la casilla Δd. Mira qué retardo sale.',ok:s=>s.from==='dist'&&Math.abs(s.dd-.68)<.001,result:'Δt = 0,68 / 340 = 0,002 s = 2 ms. La primera cancelación cae en 1 / (2 · 0,002) = 250 Hz.'},
-  {label:'Con 2,5 ms, gira B en el círculo hasta 540°.',hint:'Pon 2,5 ms y gira B en el sentido de las agujas del reloj: vuelta y media.',ok:s=>nd(.0025)&&s.from==='circle'&&Math.abs(s.phi-540)<1,result:'540° = 1 vuelta + 180°: el cursor cae en 600 Hz, otra cancelación. Con el mismo retardo, cada vuelta más es otro diente del peine.'},
-  {label:'Escucha A+B con ruido rosa: primero sin retardo y luego con retardo.',hint:'Elige ruido rosa y A+B. Deja el volumen igual y sin silenciar: 0 ms un momento y después un retardo.',ok:s=>!!cbHear.done,result:'Con retardo el ruido cambia de timbre: el peine quita muchas frecuencias a la vez. Sin retardo solo sube de nivel.'},
+  {label:'Con 2,5 ms, gira B en el círculo hasta 540°.',hint:'Pon 2,5 ms y gira B en el sentido de las agujas del reloj: vuelta y media.',ok:s=>nd(.0025)&&s.from==='circle'&&notch(1),result:'540° = 1 vuelta + 180°: el cursor cae en 600 Hz, otra cancelación. Con el mismo retardo, cada vuelta más es otro diente del peine.'},
+  {listen:true,label:'Escucha A+B con ruido rosa: primero sin retardo y luego con retardo.',hint:'Elige ruido rosa y A+B. Deja el volumen igual y sin silenciar: 0 ms un momento y después un retardo.',ok:s=>!!cbHear.done,result:'Con retardo el ruido cambia de timbre: el peine quita muchas frecuencias a la vez. Sin retardo solo sube de nivel.'},
   {label:'Pon el retardo a cero.',hint:'Usa el atajo 0 o escribe 0.',ok:s=>s.dt===0,result:'Sin retardo no hay desfase: A y B siempre en fase. No hay peine y la respuesta es plana a +6 dB, no a 0 dB.'}
- ],()=>{});
+ ],t=>{if(t.listen)cbHearReset()});
+ {const rs=$('cbGuideReset'),f0=rs.onclick;rs.onclick=()=>{f0();cbHearReset()}}
  const x=exLab('u2',[{name:'Distancia y retardo',hint:'Δt = Δd / c'},{name:'Retardo y fase',hint:'φ = 360 · f · Δt'},{name:'Frecuencia de cancelación',hint:'f = 1 / (2 · Δt)'}],i=>makeEx('comb',i));x.set(0);x.draw();
  cbW=Math.max(300,Math.round($('cbResp').clientWidth||900));cbLW=Math.max(240,Math.round($('cbWaves').clientWidth||600));cbLupaNote();cbApply();cbLast=0;if(!cbRaf)cbRaf=requestAnimationFrame(cbFrame)}
 
