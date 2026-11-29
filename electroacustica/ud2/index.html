@@ -1338,7 +1338,7 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
  cbW=Math.max(300,Math.round($('cbResp').clientWidth||900));cbLW=Math.max(240,Math.round($('cbWaves').clientWidth||600));cbLupaNote();cbApply();cbLast=0;if(!cbRaf)cbRaf=requestAnimationFrame(cbFrame)}
 
 // Abiertos a los alumnos (web principal). En la vista previa /beta/ y en local se ve todo lo preparado.
-const UD2_OPEN=['wave','phase'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const UD2_OPEN=['wave','phase','comb'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function render(){wvStop();phStop();cbStop();const k=location.hash.slice(1)||'wave';if(k==='wave'){renderWave();return}if(k==='phase'&&(UD2_PREVIEW||UD2_OPEN.includes('phase'))){renderPhase();return}if(k==='comb'&&(UD2_PREVIEW||UD2_OPEN.includes('comb'))){renderComb();return}const d=D.find(x=>x[0]===k)||D[0], [id,part,title,desc,forms,levels,ready0]=d,ready=ready0&&(UD2_PREVIEW||UD2_OPEN.includes(id));document.title='SoundLab · UD2 · '+title;if(0)$('ud2Nav').innerHTML=D.map(x=>'<a class="'+(x[0]===id?'active ':'')+(!x[6]?'pending':'')+'" href="#'+x[0]+'">'+esc(x[2])+(!x[6]?' · En preparación':'')+'</a>').join('');
 const pending='<p class="ud2-state">Plantilla preparada. Contenido pendiente de desarrollar cuando se imparta en clase.</p>';
 const labUrl='../../aula/#electro/'+id;
