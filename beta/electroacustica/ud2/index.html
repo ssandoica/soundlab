@@ -709,8 +709,10 @@ const WV_GLOW='<defs><filter id="nHalo" x="-10%" y="-80%" width="120%" height="2
 function wvNeon(d,dim){const o=dim?.28:1;return '<g opacity="'+o+'"><path d="'+d+'" fill="none" stroke="#21d4e6" stroke-opacity=".35" stroke-width="12" stroke-linecap="round" filter="url(#nHalo)"/><path d="'+d+'" fill="none" stroke="#3ff0ff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#nGlow)"/><path d="'+d+'" fill="none" stroke="#36e2e8" stroke-width="2.8" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#e9ffff" stroke-width="1" stroke-linecap="round" stroke-opacity=".9"/></g>'}
 // Zoom parcial continuo: más ciclos a toda frecuencia, sin saturarse a 300 Hz.
 function wvFrequencyProgress(f){return Math.log10(Math.max(20,Math.min(20000,f))/20)/3}
-function wvTimeSpan(f,requested){const p=1000/f,t=wvFrequencyProgress(f),factor=({1:.72,5:.86,20:1,100:1.16})[requested]||1;return p*(1+8.8*Math.pow(t,1.3)*factor)}
-function wvVisualRate(f){return .35+3.15*wvFrequencyProgress(f)}
+// ventana de tiempo FIJA (no depende de la frecuencia): al subir f caben más ciclos, en proporción
+function wvTimeSpan(f,requested){return requested||20}
+// cámara lenta: la ventana entera tarda 4 s en pasar, así que los ciclos por segundo también son proporcionales a f
+function wvVisualRate(f){return f*wvZT/4000}
 function wvScope(svgId,span,per,shift){
  const x0=WV_X0,x1=wvStageRight(),yc=70,amp=48,cyc=span/per;
  let g=WV_GLOW+'<rect width="'+wvStageW+'" height="164" fill="url(#nBg)"/>';
@@ -731,8 +733,8 @@ function wvFrame(ts){
  wvScope('wvScopeT',spanT,perMs,wvPhase);
  wvAirWidth=wvStagePlot()/(spanT/perMs);wvAirPhase=wvPhase;wvAirMove(wvAirPhase);
  const note=$('wvNoteT'),read=$('wvTimeRead');
- if(note)note.textContent='Más frecuencia: más ciclos y oscilación más rápida.';
- if(read)read.textContent='Ventana: '+Number(spanT.toPrecision(5)).toLocaleString('es-ES',{maximumSignificantDigits:5,useGrouping:false})+' ms';
+ const cyc=spanT/perMs;if(note)note.textContent=cyc>60?'Hay demasiados ciclos para verlos: elige una ventana más cerca.':cyc<1?'No cabe ni un ciclo: elige una ventana más amplia.':'Doble de frecuencia: doble de ciclos en la ventana y el doble de rápido.';
+ if(read)read.textContent='Ventana: '+fmt(spanT,1)+' ms · '+(cyc>=10?fW(cyc):fmt(cyc,1))+' ciclos';
  wvRaf=requestAnimationFrame(wvFrame)
 }
 // Escala adaptativa parcial: la longitud real cambia 1000:1, el ancho visual ~3:1.
@@ -796,7 +798,7 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
 <div class="wv-freq"><p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div></div>
 <div class="sl"><label for="wvVol">Volumen <b id="wvVolV">${Math.round(wvVol*100)} %</b></label><input id="wvVol" type="range" min="0" max="100" step="1" value="${Math.round(wvVol*100)}"></div>
 <p class="wv-safe">Escucha segura: empieza con el volumen del ordenador bajo.</p></div>
-<div class="el-pane wv-visual wv-stage"><div class="wv-stage-head"><div class="wv-stage-info"><h4>02 · Onda de presión y partículas del aire</h4><div class="wv-facts" id="wvFacts"></div><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Zoom visual adaptativo">${[[1,"Cerca +"],[5,"Cerca"],[20,"Normal"],[100,"Amplio"]].map(([z,label])=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+label+'</button>').join('')}</div><div class="wv-time-note"><p class="el-note" id="wvNoteT">La señal se repite cada periodo T.</p><b id="wvTimeRead"></b></div></div><aside class="wv-lambda" aria-label="Longitud de onda"><div class="wv-lambda-head"><span>Longitud de onda · λ</span><b id="wvLambdaRead"></b></div><svg id="wvScopeX" viewBox="0 0 220 74" role="img" aria-label="Ciclo estático de longitud de onda con regla adaptativa"></svg><small>Escala adaptativa · c = 340 m/s</small></aside></div>
+<div class="el-pane wv-visual wv-stage"><div class="wv-stage-head"><div class="wv-stage-info"><h4>02 · Onda de presión y partículas del aire</h4><div class="wv-facts" id="wvFacts"></div><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[[1,"1 ms"],[5,"5 ms"],[20,"20 ms"],[100,"100 ms"]].map(([z,label])=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+label+'</button>').join('')}</div><div class="wv-time-note"><p class="el-note" id="wvNoteT">La señal se repite cada periodo T.</p><b id="wvTimeRead"></b></div></div><aside class="wv-lambda" aria-label="Longitud de onda"><div class="wv-lambda-head"><span>Longitud de onda · λ</span><b id="wvLambdaRead"></b></div><svg id="wvScopeX" viewBox="0 0 220 74" role="img" aria-label="Ciclo estático de longitud de onda con regla adaptativa"></svg><small>Escala adaptativa · c = 340 m/s</small></aside></div>
 <svg class="wv-scope" id="wvScopeT" viewBox="0 0 900 164" role="img" aria-label="Onda de presión animada a velocidad ilustrativa"></svg><svg class="wv-scope" id="wvAirScope" viewBox="0 0 900 89" role="img" aria-label="Compresiones y rarefacciones sincronizadas con la onda de presión"></svg><p class="wv-air-legend"><span>Cresta = compresión · valle = rarefacción</span><span class="el-note">Cámara lenta ilustrativa · escalas adaptadas · audio y medidas reales</span></p></div></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
