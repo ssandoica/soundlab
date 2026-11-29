@@ -695,30 +695,37 @@ function wvAirDisplacement(x,width,phase){
 function wvAirMove(phase){
  for(const el of wvAirCols){const x=+el.dataset.x;el.setAttribute('transform','translate('+(x+wvAirDisplacement(x-24,wvAirWidth,phase)).toFixed(2)+' 0)')}
 }
+function wvAirBuild(){
+ const svg=$('wvAirScope');if(!svg)return;
+ if(svg.dataset.ready!=='1'){
+ let g='<defs><clipPath id="wvAirClip"><rect x="24" y="20" width="310" height="46" rx="4"/></clipPath><radialGradient id="wvOrangeHalo"><stop offset="0" stop-color="#ffb64b" stop-opacity=".85"/><stop offset=".35" stop-color="#ff891f" stop-opacity=".62"/><stop offset=".7" stop-color="#ff5c13" stop-opacity=".25"/><stop offset="1" stop-color="#ff5c13" stop-opacity="0"/></radialGradient><linearGradient id="wvAirBg" x2="0" y2="1"><stop stop-color="#23130c"/><stop offset="1" stop-color="#0c0807"/></linearGradient></defs><rect width="360" height="86" fill="#080d12"/><text x="24" y="14" fill="#ffb36b" font-size="10.5" font-weight="700">AIRE EN MOVIMIENTO</text><text x="334" y="14" text-anchor="end" fill="#b4bfd2" font-size="9">cámara lenta ilustrativa</text>';
+ g+='<rect x="24" y="20" width="310" height="46" rx="4" fill="url(#wvAirBg)" stroke="#61432c"/><g clip-path="url(#wvAirClip)">';
+ for(let x=-16;x<=378;x+=9){g+='<g data-air="1" data-x="'+x+'">';for(let j=0;j<5;j++){const y=25+j*9;g+='<circle cx="0" cy="'+y+'" r="5.6" fill="url(#wvOrangeHalo)"/><circle cx="0" cy="'+y+'" r="2" fill="#ff992e"/><circle cx="0" cy="'+y+'" r=".85" fill="#fff2d6"/>'}g+='</g>'}
+ g+='</g><text x="179" y="79" text-anchor="middle" fill="#ffb36b" font-size="10">Las partículas oscilan ↔ · la perturbación avanza →</text>';
+ svg.innerHTML=g;svg.dataset.ready='1';
+ }
+ wvAirCols=Array.from(svg.querySelectorAll('[data-air]'));wvAirMove(wvAirPhase);
+}
 function wvSpace(){
  const svg=$('wvScopeX');if(!svg)return;
- const lam=C_AIR/wvF,unit=lam<1?'cm':'m',length=lam*(unit==='cm'?100:1),x0=24,x1=334,yc=60,amp=32,w=wvSpatialWidth(wvF),xb=x0+w,span=length*(x1-x0)/w;
+ const lam=C_AIR/wvF,unit=lam<1?'cm':'m',length=lam*(unit==='cm'?100:1),x0=24,x1=334,yc=91,amp=51,w=wvSpatialWidth(wvF),xb=x0+w,span=length*(x1-x0)/w;
  wvAirWidth=w;
  const num=n=>n.toLocaleString('es-ES',{maximumSignificantDigits:4,useGrouping:false});
  const defs=WV_GLOW.replace(/id="n(\w+)"/g,'id="nx$1"');
- let g=defs+'<defs><clipPath id="wvAirClip"><rect x="24" y="175" width="310" height="37" rx="4"/></clipPath><clipPath id="wvWaveClip"><rect x="19" y="19" width="320" height="84"/></clipPath></defs><rect width="360" height="230" fill="url(#nxBg)"/>';
- g+='<text x="179" y="14" text-anchor="middle" fill="#b4bfd2" font-size="10">INSTANTÁNEA · ESCALA ADAPTATIVA</text>';
- for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;g+='<path d="M'+x+' 21V99" stroke="#1b3444" stroke-dasharray="3 4"/>'}
+ let g=defs+'<defs><clipPath id="wvWaveClip"><rect x="19" y="25" width="320" height="125"/></clipPath></defs><rect width="360" height="230" fill="url(#nxBg)"/>';
+ g+='<text x="179" y="18" text-anchor="middle" fill="#b4bfd2" font-size="10">INSTANTÁNEA · ESCALA ADAPTATIVA</text>';
+ for(let i=0;i<=10;i++){const x=x0+(x1-x0)*i/10;g+='<path d="M'+x+' 27V149" stroke="#1b3444" stroke-dasharray="3 4"/>'}
  g+='<path d="M'+x0+' '+yc+'H'+x1+'" stroke="#385263"/>';
  const neon=(d,dim)=>wvNeon(d,dim).replace(/url\(#n(\w+)\)/g,'url(#nx$1)');
  g+='<g clip-path="url(#wvWaveClip)">'+neon(wvPath(x0,x1,yc,amp,(x1-x0)/w,0),true)+neon(wvPath(x0,xb,yc,amp,1,0),false)+'</g>';
- g+='<path d="M'+x0+' 103V115M'+x0+' 109H'+xb+'M'+xb+' 103V115" stroke="#ffb36b" stroke-width="1.8"/><text x="'+(x0+w/2)+'" y="101" text-anchor="middle" fill="#ffb36b" font-size="11.5" font-weight="800">λ = '+num(length)+' '+unit+'</text>';
- g+='<rect x="'+x0+'" y="122" width="'+(x1-x0)+'" height="12" rx="3" fill="#2a2412" stroke="#6b5a24"/><rect x="'+x0+'" y="122" width="'+w+'" height="12" rx="3" fill="#b68e49" fill-opacity=".52"/>';
- for(let i=0;i<=20;i++){const x=x0+i*(x1-x0)/20;g+='<path d="M'+x+' 122V'+(i%5===0?133:128)+'" stroke="#e8c96a" stroke-width=".8"/>'}
- for(let i=0;i<=4;i++){const x=x0+i*(x1-x0)/4;g+='<text x="'+x+'" y="147" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#b4bfd2" font-size="10" font-family="JetBrains Mono,monospace">'+num(span*i/4)+'</text>'}
- g+='<text x="334" y="158" text-anchor="end" fill="#91aab8" font-size="9">distancia ('+unit+')</text>';
- g+='<text x="24" y="171" fill="#ffb36b" font-size="10.5" font-weight="700">AIRE EN MOVIMIENTO</text><text x="334" y="171" text-anchor="end" fill="#b4bfd2" font-size="9">cámara lenta ilustrativa</text>';
- g+='<rect x="24" y="175" width="310" height="37" rx="4" fill="#1e130d" stroke="#61432c"/><g clip-path="url(#wvAirClip)">';
- // Se incluyen posiciones de equilibrio fuera de la ventana para simular un medio continuo.
- for(let x=-16;x<=378;x+=9){g+='<g data-air="1" data-x="'+x+'">';for(let j=0;j<4;j++){const y=180+j*9;g+='<circle class="wv-air-halo" cx="0" cy="'+y+'" r="3.1"/><circle class="wv-air-dot" cx="0" cy="'+y+'" r="1.25"/>'}g+='</g>'}
- g+='</g><text x="179" y="224" text-anchor="middle" fill="#ffb36b" font-size="9.5">Las partículas oscilan ↔ · la perturbación avanza →</text>';
- svg.innerHTML=g;wvAirCols=Array.from(svg.querySelectorAll('[data-air]'));wvAirMove(wvAirPhase);
+ g+='<path d="M'+x0+' 151V163M'+x0+' 157H'+xb+'M'+xb+' 151V163" stroke="#ffb36b" stroke-width="1.8"/><text x="'+(x0+w/2)+'" y="148" text-anchor="middle" fill="#ffb36b" font-size="12" font-weight="800">λ = '+num(length)+' '+unit+'</text>';
+ g+='<rect x="'+x0+'" y="177" width="'+(x1-x0)+'" height="15" rx="3" fill="#2a2412" stroke="#6b5a24"/><rect x="'+x0+'" y="177" width="'+w+'" height="15" rx="3" fill="#b68e49" fill-opacity=".52"/>';
+ for(let i=0;i<=20;i++){const x=x0+i*(x1-x0)/20;g+='<path d="M'+x+' 177V'+(i%5===0?191:184)+'" stroke="#e8c96a" stroke-width=".8"/>'}
+ for(let i=0;i<=4;i++){const x=x0+i*(x1-x0)/4;g+='<text x="'+x+'" y="207" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#b4bfd2" font-size="11" font-family="JetBrains Mono,monospace">'+num(span*i/4)+'</text>'}
+ g+='<text x="334" y="222" text-anchor="end" fill="#91aab8" font-size="10">distancia ('+unit+')</text>';
+ svg.innerHTML=g;
  const note=$('wvScaleRead');if(note)note.textContent='0 – '+num(span)+' '+unit;
+ wvAirBuild();
 }
 function wvFacts(){wvSpace();const el=$('wvFacts');if(!el)return;const T=1/wvF,lam=C_AIR/wvF;
  el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+fmt(wvF,1)+' Hz</b></div><div class="fact"><span>Periodo T = 1 / f</span><b>'+fmt(T,6)+' s</b></div><div class="fact"><span>Periodo en ms</span><b>'+fmt(T*1000,3)+' ms</b></div><div class="fact"><span>Longitud de onda λ = c / f</span><b>'+fmt(lam,3)+' m</b></div>';
@@ -740,8 +747,8 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
 <p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div>
 <div class="sl"><label for="wvVol">Volumen <b id="wvVolV">${Math.round(wvVol*100)} %</b></label><input id="wvVol" type="range" min="0" max="100" step="1" value="${Math.round(wvVol*100)}"></div>
 <p class="el-note">Escucha segura: empieza con el volumen del ordenador bajo y súbelo poco a poco.</p></div>
-<div class="el-pane"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 230" role="img" aria-label="Onda en el tiempo con el periodo marcado"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[100,20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><p class="el-note" id="wvNoteT">Lo que tarda en repetirse la onda es el periodo, T.</p></div>
-<div class="el-pane"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Longitud de onda con escala adaptativa y partículas del aire que oscilan horizontalmente"></svg><div class="wv-scale"><span>Escala adaptativa</span><b id="wvScaleRead"></b></div><p class="el-note" id="wvNoteX">La onda se estrecha al subir la frecuencia. La regla muestra la distancia real; el zoom se adapta para que λ siempre sea visible.</p><p class="wv-air-legend">Puntos juntos: compresión · separados: dilatación. El dibujo superior es una instantánea; abajo se ve cómo se propaga.</p></div>
+<div class="el-pane"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 230" role="img" aria-label="Onda en el tiempo con el periodo marcado"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[100,20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><p class="el-note" id="wvNoteT">Lo que tarda en repetirse la onda es el periodo, T.</p><svg class="wv-scope" id="wvAirScope" viewBox="0 0 360 86" role="img" aria-label="Animación espacial de partículas de aire que oscilan longitudinalmente"></svg><p class="wv-air-legend">Puntos juntos: compresión · separados: dilatación. Animación de la propagación en el aire.</p></div>
+<div class="el-pane"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Longitud de onda estática con escala adaptativa"></svg><div class="wv-scale"><span>Escala adaptativa</span><b id="wvScaleRead"></b></div><p class="el-note" id="wvNoteX">La onda se estrecha al subir la frecuencia. La regla muestra la distancia real; el zoom se adapta para que λ siempre sea visible.</p></div>
 </div><div class="wv-facts" id="wvFacts"></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
