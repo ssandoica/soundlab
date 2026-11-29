@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0e1018">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SoundLab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SoundLab · Electroacústica · UD1 Instalaciones eléctricas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -164,6 +170,11 @@ table.data{width:100%;border-collapse:collapse;font-size:14px}table.data td{padd
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
 .fact{padding:10px 12px;border-radius:12px;background:var(--inset);border:1px solid var(--line)}.fact span{display:block;font-size:12px;color:var(--dim);font-weight:700}.fact b{font:700 16px var(--mono)}
 /* portada (estilo SoundLab Aula) */
+.install{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px 16px;padding:14px 18px;border:1px solid #28485a;border-radius:20px;background:linear-gradient(125deg,#102535,#111b2c 70%)}
+.install[hidden]{display:none}.install img{width:56px;height:56px;border-radius:13px;display:block}
+.install strong{display:block;font-size:16px}.install small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.install .install-help{grid-column:1/-1;margin:0;padding:10px 12px;background:var(--inset);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5}
+@media(max-width:560px){.install{grid-template-columns:auto 1fr}.install .btn{grid-column:1/-1;width:100%}}
 .top .brand small{font-size:13px;color:var(--dim);font-weight:400;letter-spacing:0;margin-left:2px}
 .top .brand span{color:#69e6c6}
 .school{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:12px;color:var(--muted);line-height:1.35}.school b{font-weight:500;color:#c4dbe9}
@@ -406,6 +417,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <button class="course" id="toCes"><span class="num">01 / CES</span><svg class="ic" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="currentColor" fill-opacity=".35"/></svg><strong>Comunicación y<br>Expresión Sonora</strong><small>Tema 3 · El sonido, la percepción auditiva y la voz</small><span class="cnt">Tema 3 disponible</span><span class="lk">Entrar →</span></button>
 <button class="course el" id="toElectro"><span class="num">02 / ELECTRO</span><svg class="ic" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg><strong>Electroacústica</strong><small>UD1 · Instalaciones eléctricas</small><span class="cnt">6 unidades didácticas · UD1 y UD2 disponibles</span><span class="lk">Explorar laboratorios →</span></button>
 </div>
+<div class="install" id="installCard" hidden><img src="../../icons/icon-192.png" alt="" width="56" height="56"><div><strong>Llévate SoundLab en el móvil o en el ordenador</strong><small>Añádela como una app: con su icono en la pantalla de inicio o en el escritorio, y entras con un toque.</small></div><button class="btn primary" id="installBtn">Añadir SoundLab</button><p class="install-help" id="installHelp" hidden aria-live="polite"></p></div>
 <div class="credit2">Proyecto docente de <b>Sergio Bernardos Sandoica</b> · IES Puerta Bonita</div>
 <p class="snote">Escucha segura: empieza con el volumen físico bajo. Los niveles digitales no representan dB SPL calibrados.</p>
 </section>
@@ -2998,6 +3010,28 @@ function zbDraw(){const R=+$('zbR').value,L=+$('zbL').value/1000,C=L/(R*R);$('zb
 ['zbR','zbL'].forEach(id=>$(id).oninput=zbDraw);$('zbMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{zbOn=b.dataset.zb==='on';$('zbMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));zbDraw()});
 
 zbDraw();load(0,0);drawScene();reading();rpDraw(true);lnDraw();cdDraw();cqDraw();coDraw();tiDraw();ipDraw();ohSvg();route();
+</script>
+<script>
+/* instalar SoundLab como app (icono en el móvil o en el escritorio) */
+(()=>{const card=document.getElementById('installCard');if(!card)return;
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{});
+ const inApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(inApp)return;
+ card.hidden=false;let evt=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();evt=e});
+ addEventListener('appinstalled',()=>{card.hidden=true});
+ const ua=navigator.userAgent,help=document.getElementById('installHelp');
+ const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const android=/Android/.test(ua),ffDesk=/Firefox/.test(ua)&&!android&&!ios;
+ const safariMac=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+ document.getElementById('installBtn').onclick=async()=>{
+  if(evt){evt.prompt();const r=await evt.userChoice.catch(()=>({}));evt=null;if(r.outcome==='accepted'){card.hidden=true}return}
+  help.innerHTML=ios?'En el iPhone o el iPad: toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba) y elige <b>«Añadir a pantalla de inicio»</b>. Si no te aparece, abre esta página en <b>Safari</b>.'
+   :safariMac?'En Safari del Mac: menú <b>Archivo → Añadir al Dock</b>.'
+   :ffDesk?'Firefox para ordenador no instala webs como app. Abre esta página en <b>Chrome</b> o <b>Edge</b> y vuelve a pulsar «Añadir SoundLab».'
+   :android?'Abre el menú <b>⋮</b> del navegador y elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.'
+   :'Busca el icono de <b>instalar</b> a la derecha de la barra de direcciones, o abre el menú <b>⋮</b> del navegador y elige la opción de <b>instalar</b> la página como aplicación.';
+  help.hidden=false};
+})();
 </script>
 </body>
 </html>
