@@ -1344,7 +1344,10 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .guided-practice .gp-task .n{width:20px!important;height:20px!important;border-radius:50%!important;font-size:11px!important}
 .guided-practice .gp-feedback{margin:8px 0 0!important;font-size:13px;min-height:0!important}
 .guided-practice .gp-feedback:empty{display:none}
-.guided-practice{position:relative}.guided-practice>.row:last-child{position:absolute;top:8px;right:70px;margin:0}.guided-practice>.row:last-child .btn{padding:3px 11px;font-size:12px;min-height:0}
+.guided-practice>.row:first-child{flex-wrap:nowrap;align-items:center;gap:12px}.guided-practice h3{flex:none;white-space:nowrap}
+.guided-practice .gp-feedback.gp-inline{flex:1;min-width:0;margin:0!important;font-size:13px}
+.guided-practice [id$=GuideReset]{flex:none;padding:3px 11px;font-size:12px;min-height:0}.guided-practice .gp-score{flex:none}
+@media(max-width:700px){.guided-practice>.row:first-child{flex-wrap:wrap}.guided-practice .gp-feedback.gp-inline{order:5;flex-basis:100%}}
 </style>
 <div class="oh-row oh-mainhead"><div><h3>Explora</h3><div class="oh-muted">Modifica una magnitud y observa cómo responden las demás.</div></div><div class="oh-row oh-lockbar"><strong>Mantener constante</strong><div class="oh-locks" id="oh8locks" role="group" aria-label="Magnitud constante"></div></div></div>
 <div class="oh-layout"><div class="oh-sub"><div class="oh-kicker">CONTROLES</div><div id="oh8controls"></div></div>
@@ -1683,6 +1686,8 @@ function cgVoltage(t,d){if(d!=='Básica')return cgPick([12,18,24,30,36,48]);cons
 
 function gpNear(x,y,t=.025){return Math.abs(x-y)<=Math.max(.0001,Math.abs(y)*t)}
 function gpMake(prefix,tasks,onStart){
+ {const fb=$(prefix+'GuideFeedback'),rs=$(prefix+'GuideReset'),ls=$(prefix+'GuideList'),head=ls&&ls.parentElement.querySelector(':scope>.row');
+  if(fb&&head&&!head.contains(fb)){const h=head.querySelector('h3'),sc=head.querySelector('.gp-score');fb.classList.add('gp-inline');if(h)h.after(fb);if(rs&&sc){const old=rs.parentElement;sc.before(rs);if(old&&!old.children.length)old.remove()}}}
  let done=new Set(),active=-1;const list=$(prefix+'GuideList'),score=$(prefix+'GuideScore'),feedback=$(prefix+'GuideFeedback');
  function render(){list.innerHTML=tasks.map((t,i)=>'<button class="gp-task'+(done.has(i)?' done':'')+'" data-gp="'+i+'" aria-pressed="'+(active===i)+'"><span class="n">'+(done.has(i)?'✓':i+1)+'</span><span>'+t.label+'</span></button>').join('');score.textContent=done.size+' / '+tasks.length;list.querySelectorAll('button').forEach(b=>b.onclick=()=>start(+b.dataset.gp))}
  function start(i){active=i;onStart(tasks[i]);feedback.textContent=tasks[i].hint;render()}
