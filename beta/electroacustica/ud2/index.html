@@ -931,7 +931,7 @@ function phSetDt(dt,src){phDt=Math.max(0,Math.min(PH_MAXDT,dt));phSrc=src;phAppl
 function phApply(){
  if(phOsc&&phCtx){const t=phCtx.currentTime;phOsc.frequency.setTargetAtTime(phF,t,.015);phDel.delayTime.setTargetAtTime(phDt,t,.015)}
  const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};
- set('phFs',phSl(phF));set('phFn',fmt(phF,1));set('phPs',Math.min(360,phPhi()));set('phPn',fmt(phPhi(),2));set('phDn',fmt(phR6(phDt),6));
+ set('phFs',phSl(phF));set('phFn',fmt(phF,1));set('phPs',Math.min(360,phPhi()));set('phPn',fmt(phPhi(),2));set('phDn',fmt(phR6(phDt*1000),6));
  phFacts();phCircle();phWaves();
  if(phG)phG.check({f:phF,phi:phPhi(),eq:phEq(),dt:phDt,mode:phMode,src:phSrc})}
 function phLevelTxt(){const L=phLevel(),e=phEq();
@@ -942,7 +942,7 @@ function phLevelTxt(){const L=phLevel(),e=phEq();
  return[v,'Valor intermedio: lo calcula el simulador.']}
 function phFacts(){const el=$('phFacts');if(!el)return;const p=phPhi(),e=phEq(),turns=Math.floor(p/360+1e-9),[lv,lvn]=phLevelTxt();
  const phiTxt=fmt(p,2)+'°'+(p>=360?' <small>= '+turns+' vuelta'+(turns>1?'s':'')+(e?' + '+fmt(e,2)+'°':'')+'</small>':'');
- el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+(phF>=1000?fW(phF):fmt(phF,1))+' Hz</b></div><div class="fact"><span>Periodo T</span><b>'+fmt(1/phF,6)+' s</b></div><div class="fact ph-b"><span>Retardo de B · Δt</span><b>'+fmt(phR6(phDt),6)+' s</b></div><div class="fact ph-b"><span>Desfase · φ</span><b>'+phiTxt+'</b></div><div class="fact ph-s"><span>Suma frente a una señal</span><b>'+lv+'</b></div>';
+ el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+(phF>=1000?fW(phF):fmt(phF,1))+' Hz</b></div><div class="fact"><span>Periodo T</span><b>'+fmt(1/phF,6)+' s</b></div><div class="fact ph-b"><span>Retardo de B · Δt</span><b>'+fmt(phR6(phDt*1000),6)+' ms <small>= '+phDt.toLocaleString('es-ES',{maximumFractionDigits:9,useGrouping:false})+' s</small></b></div><div class="fact ph-b"><span>Desfase · φ</span><b>'+phiTxt+'</b></div><div class="fact ph-s"><span>Suma frente a una señal</span><b>'+lv+'</b></div>';
  const n=$('phLvNote');if(n)n.textContent=lvn}
 // ---------- círculo de fase: A es la referencia (arriba); B se retrasa en el sentido de las agujas del reloj ----------
 const PH_C=150,PH_R=106;
@@ -1014,14 +1014,14 @@ function phFrame(ts){if(!$('phWaves')){phRaf=0;return}
  phWaves();phRaf=requestAnimationFrame(phFrame)}
 function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
  $('ud2Content').innerHTML=`<section class="lab on" id="lab-phase"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Fase y suma</h2><p>Dos señales iguales, A y B. B llega con un retardo. Gira B en el círculo y mira y escucha cómo cambia la suma.</p></div>
-<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Desfase y retardo</h4><p class="f">φ = 360 · f · Δt  ·  Δt = φ / 360 · T</p><p>Δt en segundos. Un periodo entero de retardo son 360°.</p></div><div class="box2"><h4>Suma de dos señales iguales</h4><p class="f">0°: +6 dB · 90°: +3 dB · 180°: cancelación</p><p>Comparado con una sola señal. 270° da lo mismo que 90° y 360° lo mismo que 0°.</p></div></div></details>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Desfase y retardo</h4><p class="f">φ = 360 · f · Δt  ·  Δt = φ / 360 · T</p><p>Δt en segundos en las fórmulas. En el generador se introduce en ms: 1 ms = 0,001 s. Un periodo entero de retardo son 360°.</p></div><div class="box2"><h4>Suma de dos señales iguales</h4><p class="f">0°: +6 dB · 90°: +3 dB · 180°: cancelación</p><p>Comparado con una sola señal. 270° da lo mismo que 90° y 360° lo mismo que 0°.</p></div></div></details>
 <div class="panel guided-practice" id="phGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="phGuideScore">0 / 8</span></div><p class="gp-note"></p><div class="gp-list" id="phGuideList"></div><p class="gp-feedback" id="phGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="phGuideReset">Reiniciar retos</button></div></div>
 <div class="panel"><h3>Banco de simulación · Dos señales</h3><div class="el-bank">
 <div class="el-pane ph-gen"><h4>01 · Generador</h4>
 <div class="ph-ctl"><span class="ph-lbl">Escuchar</span><div class="seg ph-out" id="phOut" role="group" aria-label="Escuchar"><button data-o="A" class="oa" aria-pressed="false">A</button><button data-o="B" class="ob" aria-pressed="false">B</button><button data-o="S" class="os" aria-pressed="false">A+B</button></div></div>
 <div class="ph-ctl"><label class="ph-lbl" for="phFs">Frecuencia (Hz) · 20 a 2.000</label><div class="ph-pair"><input id="phFs" type="range" min="0" max="1000" step="0.1"><input class="el-input" id="phFn" type="text" inputmode="decimal" autocomplete="off"></div></div>
 <div class="ph-ctl"><label class="ph-lbl ob" for="phPs">Desfase φ (°)</label><div class="ph-pair"><input id="phPs" type="range" min="0" max="360" step="1"><input class="el-input" id="phPn" type="text" inputmode="decimal" autocomplete="off"></div></div>
-<div class="ph-ctl"><label class="ph-lbl ob" for="phDn">Retardo de B · Δt (s)</label><input class="el-input" id="phDn" type="text" inputmode="decimal" autocomplete="off"></div>
+<div class="ph-ctl"><label class="ph-lbl ob" for="phDn">Retardo de B · Δt (ms)</label><input class="el-input" id="phDn" type="text" inputmode="decimal" autocomplete="off"></div>
 <div class="ph-ctl"><span class="ph-lbl">Atajos de desfase</span><div class="ph-presets">${[0,90,180,270,360].map(d=>'<button class="btn ghost" data-p="'+d+'">'+d+'°</button>').join('')}</div></div>
 <div class="ph-ctl"><span class="ph-lbl">Al cambiar la frecuencia se mantiene</span><div class="seg" id="phMode" role="group"><button data-m="phase" aria-pressed="true">el desfase</button><button data-m="delay" aria-pressed="false">el retardo</button></div></div>
 <div class="ph-ctl ph-vol" id="phVolBox"><label class="ph-lbl" for="phVol">Volumen <b id="phVolV">${Math.round(phVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="phMute" type="button" aria-pressed="false" aria-label="Silenciar" title="Silenciar"></button><input id="phVol" type="range" min="0" max="100" step="1" value="${Math.round(phVol*100)}"></div></div>
@@ -1040,7 +1040,7 @@ function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
  $('phFn').oninput=()=>{const v=parse($('phFn').value);if(isFinite(v)&&v>=20&&v<=PH_FMAX)phSetF(v,'f')};$('phFn').onchange=()=>{$('phFn').value=fmt(phF,1)};
  $('phPs').oninput=()=>phSetPhi(+$('phPs').value,'phi');
  $('phPn').oninput=()=>{const v=parse($('phPn').value);if(isFinite(v)&&v>=0)phSetPhi(v,'phi')};$('phPn').onchange=()=>{$('phPn').value=fmt(phPhi(),2)};
- $('phDn').oninput=()=>{const v=parse($('phDn').value);if(isFinite(v)&&v>=0&&v<=PH_MAXDT)phSetDt(v,'delay')};$('phDn').onchange=()=>{$('phDn').value=fmt(phR6(phDt),6)};
+ $('phDn').oninput=()=>{const v=parse($('phDn').value);if(isFinite(v)&&v>=0&&v<=PH_MAXDT*1000)phSetDt(v/1000,'delay')};$('phDn').onchange=()=>{$('phDn').value=fmt(phR6(phDt*1000),6)};
  document.querySelectorAll('.ph-presets button').forEach(b=>b.onclick=()=>phSetPhi(+b.dataset.p,'preset'));
  $('phMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{phMode=b.dataset.m;$('phMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));phSrc='mode';phApply()});
  $('phVol').oninput=()=>{phVol=+$('phVol').value/100;if(phMute)phMuteSet(false);else{$('phVolV').textContent=Math.round(phVol*100)+' %';if(phMaster&&phCtx)phMaster.gain.setTargetAtTime(phGainOut(),phCtx.currentTime,.03)}};
@@ -1055,8 +1055,8 @@ function renderPhase(){document.title='SoundLab · UD2 · Fase y suma';
   {label:'Consigue que la suma se cancele.',hint:'Busca dónde la cresta de B cae sobre el valle de A. Escucha A+B.',ok:s=>phAng(s.eq,180,.5),result:'180°: cresta contra valle. A y B se anulan y la pista verde queda plana.'},
   {label:'Encuentra otra posición del círculo que también dé +3 dB.',hint:'Ya conoces una. Hay otra al otro lado del círculo.',ok:s=>phAng(s.eq,phP3===90?270:90)||(!phP3&&phAng(s.eq,270)),result:'90° y 270° dan lo mismo: +3 dB. Están a un cuarto de vuelta de A, una por cada lado.'},
   {label:'Da una vuelta completa: lleva B hasta 360°.',hint:'Sigue girando B en el sentido de las agujas del reloj hasta volver arriba.',ok:s=>Math.abs(s.phi-360)<=1.5,result:'360°: B va un periodo entero por detrás. En el círculo está donde 0° y la suma vuelve a +6 dB, pero el retardo es T, no 0.'},
-  {label:'Pon 100 Hz y consigue 90° escribiendo el retardo.',hint:'Escribe la frecuencia y luego Δt en segundos. Δt = φ / 360 · T.',ok:s=>nf(100)&&s.src==='delay'&&Math.abs(s.phi-90)<=.5,result:'T = 0,01 s. Δt = 90 / 360 · 0,01 = 0,0025 s.'},
-  {label:'Con «se mantiene el retardo», sube a 200 Hz.',hint:'Deja Δt = 0,0025 s, elige «el retardo» y pon 200 Hz. Escucha A+B.',ok:s=>s.mode==='delay'&&nf(200)&&nd(.0025),result:'Mismo retardo, el doble de frecuencia: φ = 360 · 200 · 0,0025 = 180°. Ahora se cancela.'},
+  {label:'Pon 100 Hz y consigue 90° escribiendo el retardo.',hint:'Escribe la frecuencia y luego Δt en milisegundos. Calcula Δt = φ / 360 · T en segundos y multiplica por 1.000.',ok:s=>nf(100)&&s.src==='delay'&&Math.abs(s.phi-90)<=.5,result:'T = 0,01 s. Δt = 90 / 360 · 0,01 = 0,0025 s = 2,5 ms.'},
+  {label:'Con «se mantiene el retardo», sube a 200 Hz.',hint:'Deja Δt = 2,5 ms (0,0025 s), elige «el retardo» y pon 200 Hz. Escucha A+B.',ok:s=>s.mode==='delay'&&nf(200)&&nd(.0025),result:'Mismo retardo, el doble de frecuencia: φ = 360 · 200 · 0,0025 = 180°. Ahora se cancela.'},
   {label:'Con «se mantiene el desfase» en 90°, cambia la frecuencia.',hint:'Pon 90°, elige «el desfase» y mueve la frecuencia. Mira Δt.',ok:s=>s.mode==='phase'&&Math.abs(s.phi-90)<=.5&&s.src==='f'&&!nf(100),result:'El desfase sigue en 90°, pero el retardo cambia: más frecuencia, menos Δt (Δt = φ / 360 · T).'}
  ],()=>{});
  const _chk=phG.check;phG.check=s=>{const r=_chk(s);if(!phP3&&(phAng(s.eq,90)||phAng(s.eq,270))&&r)phP3=phAng(s.eq,90)?90:270;return r};
