@@ -473,7 +473,18 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-filtros .fi-right>.fi-pane:first-child>.el-note{margin-top:auto;margin-bottom:0}
 #lab-filtros #fiSch{flex:none;margin:10px 0}
 #lab-filtros #fiArt button{padding:6px 9px;font-size:12px}
-#lab-filtros .fi-right>.fi-pane:nth-child(2) .el-note{margin-bottom:0}
+#lab-filtros .fi-right>.fi-pane:nth-child(2){display:flex;flex-direction:column;gap:3px}
+#lab-filtros .fi-right>.fi-pane:nth-child(2) h4{margin-bottom:3px}
+#lab-filtros #fiSvg{margin:2px 0 0;aspect-ratio:560/400;flex:none}
+#lab-filtros #fiLegend{margin:1px 0;gap:6px;font-size:11px}
+#lab-filtros #fiLegend input{margin:0}
+#lab-filtros .fi-probe-row{display:flex;flex-direction:row;align-items:center;gap:8px;margin:2px 0}
+#lab-filtros .fi-probe-row label{flex:none;display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
+#lab-filtros .fi-probe-row label b{font-size:11px}
+#lab-filtros #fiProbe{flex:1;min-width:0;width:100%;margin:0;height:20px}
+#lab-filtros #fiRead{margin:2px 0;gap:4px}
+#lab-filtros #fiRead span{padding:3px 5px}
+#lab-filtros #fiExplain{margin:2px 0 0;font-size:11px;line-height:1.35}
 #lab-orden .or-bank>.facts,#lab-lpad .el-bank>.facts{grid-column:1/-1}
 #lab-orden .or-bank .legend{display:flex;flex-wrap:wrap;gap:7px;font-size:12px}
 #lab-orden #orMode{margin-top:8px}
@@ -1374,7 +1385,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 <div id="fiCutBox" hidden><div class="fi-params"><div class="sl"><label for="fiF"><span id="fiFLabel">Frecuencia de corte</span> <b id="fiFv"></b></label><div class="fi-numrow"><input id="fiF" type="range" min="0" max="1000" step=".1" value="566.3"><input class="el-input" id="fiFExact" type="number" min="20" max="20000" step="1" value="1000" aria-label="Frecuencia de corte en Hz"></div></div><div class="sl" id="fiHighBox" hidden><label for="fiHigh">Corte superior <b id="fiHighV"></b></label><div class="fi-numrow"><input id="fiHigh" type="range" min="0" max="1000" step=".1" value="725.4"><input class="el-input" id="fiHighExact" type="number" min="20" max="20000" step="1" value="3000" aria-label="Corte superior en Hz"></div></div></div><p class="el-note" id="fiCutMsg"></p></div>
 </div><div class="fi-config-parts"><div id="fiParts"></div><p class="el-note" id="fiPartNote"></p></div><div class="fi-config-results"><h4>Frecuencias de corte reales</h4><div class="fi-cuts" id="fiCutsRead"></div><div class="fi-target" id="fiTarget" aria-live="polite"></div><button class="btn ghost" id="fiReset" style="margin-top:6px">Restablecer filtro</button></div></div></div></div>
 <div class="fi-right"><div class="fi-pane"><div class="row" style="justify-content:space-between;align-items:center"><h4 style="margin:0">02 · Circuito</h4><div class="seg" id="fiArt"><button data-art="real" aria-pressed="true">Montaje</button><button data-art="sym" aria-pressed="false">Símbolos</button></div></div><svg class="scene2" id="fiSch" viewBox="0 0 560 200" role="img" aria-label="Circuito del filtro"></svg><p class="el-note">Los componentes de cada rama están en serie con su altavoz. Las ramas se conectan en paralelo al amplificador.</p></div>
-<div class="fi-pane"><h4>03 · Respuesta en frecuencia</h4><svg class="scene2 fi-plot" id="fiSvg" viewBox="0 0 560 300" role="img" aria-label="Respuesta del filtro; pulsa para mover el cursor"></svg><div class="fi-legend" id="fiLegend"></div><div class="sl" style="margin:5px 0"><label for="fiProbe">Cursor <b id="fiProbeV"></b></label><input id="fiProbe" type="range" min="0" max="1000" step="1" value="566"></div><div class="fi-read" id="fiRead" aria-live="polite"></div><p class="el-note" id="fiExplain"></p></div></div></div>
+<div class="fi-pane"><h4>03 · Respuesta en frecuencia</h4><svg class="scene2 fi-plot" id="fiSvg" viewBox="0 0 560 400" role="img" aria-label="Respuesta del filtro; pulsa para mover el cursor"></svg><div class="fi-legend" id="fiLegend"></div><div class="sl fi-probe-row"><label for="fiProbe">Cursor <b id="fiProbeV"></b></label><input id="fiProbe" type="range" min="0" max="1000" step="1" value="566"></div><div class="fi-read" id="fiRead" aria-live="polite"></div><p class="el-note" id="fiExplain"></p></div></div></div>
 <p class="el-note">Modelo ideal: los altavoces se tratan como resistencias, todos con la misma sensibilidad y a la misma distancia. No es una simulación con altavoces reales (los archivos FRD/ZMA de VituixCAD).</p></div>
 <div class="panel"><div class="levels" id="fiLv" role="list"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="fiTitle" style="margin:0"></h3><button class="btn ghost" id="fiNew">Otro ejercicio</button></div>
@@ -3117,11 +3128,11 @@ function fiDraw(){const Z=ZS[fiZIndex],multi=fiIsMulti();if(!Object.keys(fiVals)
  $('fiCutsRead').innerHTML=cuts.map(c=>'<div><span style="color:'+c.col+'">'+c.name+'</span>: <b>'+fiHz(c.low)+(c.high?' – '+fiHz(c.high):'')+'</b> (−3 dB)</div>').join('');
  const art=fiMontage(ways,fiArtMode==='real');$('fiSch').setAttribute('viewBox','0 0 '+art.W+' '+art.H);$('fiSch').innerHTML=art.g;
  const curves=ways.map(w=>({fn:f=>dBc(resp(w.els,Z,f)),col:w.col,name:w.name}));if(ways.length>1)curves.push({fn:f=>dBc(ways.reduce((a,w)=>{const h=resp(w.els,Z,f);return{re:a.re+h.re,im:a.im+h.im}},{re:0,im:0})),col:'#f1f3fc',name:'Suma ideal',dash:1,w:1.8});
- const probe=lgF(+$('fiProbe').value),xx=f=>46+Math.log10(f/20)/3*500,yy=d=>16+(12-Math.max(-42,Math.min(12,d)))/54*250,visible=curves.filter(c=>fiVisible[c.name]!==false);let plot='';
- const mid=cuts.find(c=>c.high);if(mid){const lo=Math.max(20,mid.low),hi=Math.min(20000,mid.high);if(hi>lo)plot+='<rect x="'+xx(lo)+'" y="16" width="'+(xx(hi)-xx(lo))+'" height="250" fill="#b4a9ff" opacity=".09"/>'}
- plot+=bodeSvg(560,300,visible,{mark:-3,ymin:-42,ymax:12});
- const markers=[];cuts.forEach(c=>[c.low,c.high].filter(Boolean).forEach(f=>{if(f>=20&&f<=20000)markers.push({f,col:c.col})}));markers.forEach(m=>{plot+='<path d="M'+xx(m.f)+' 16V266" stroke="'+m.col+'" stroke-opacity=".62" stroke-dasharray="4 4"/>'});
- plot+='<path d="M'+xx(probe)+' 16V266" stroke="#dce8ed" stroke-dasharray="2 4"/>';visible.forEach(c=>{const d=c.fn(probe);if(isFinite(d)&&d>=-42&&d<=12)plot+='<circle cx="'+xx(probe)+'" cy="'+yy(d)+'" r="4" fill="'+c.col+'" stroke="#101a22"/>'});$('fiSvg').innerHTML=plot;
+ const probe=lgF(+$('fiProbe').value),xx=f=>46+Math.log10(f/20)/3*500,yy=d=>16+(12-Math.max(-42,Math.min(12,d)))/54*350,visible=curves.filter(c=>fiVisible[c.name]!==false);let plot='';
+ const mid=cuts.find(c=>c.high);if(mid){const lo=Math.max(20,mid.low),hi=Math.min(20000,mid.high);if(hi>lo)plot+='<rect x="'+xx(lo)+'" y="16" width="'+(xx(hi)-xx(lo))+'" height="350" fill="#b4a9ff" opacity=".09"/>'}
+ plot+=bodeSvg(560,400,visible,{mark:-3,ymin:-42,ymax:12});
+ const markers=[];cuts.forEach(c=>[c.low,c.high].filter(Boolean).forEach(f=>{if(f>=20&&f<=20000)markers.push({f,col:c.col})}));markers.forEach(m=>{plot+='<path d="M'+xx(m.f)+' 16V366" stroke="'+m.col+'" stroke-opacity=".62" stroke-dasharray="4 4"/>'});
+ plot+='<path d="M'+xx(probe)+' 16V366" stroke="#dce8ed" stroke-dasharray="2 4"/>';visible.forEach(c=>{const d=c.fn(probe);if(isFinite(d)&&d>=-42&&d<=12)plot+='<circle cx="'+xx(probe)+'" cy="'+yy(d)+'" r="4" fill="'+c.col+'" stroke="#101a22"/>'});$('fiSvg').innerHTML=plot;
  const lg=$('fiLegend'),names=curves.map(c=>c.name).join(',');if(lg.dataset.names!==names){lg.dataset.names=names;lg.innerHTML=curves.map(c=>'<label><input type="checkbox" data-curve="'+c.name+'" checked><i style="background:'+c.col+'"></i>'+c.name+'</label>').join('');lg.querySelectorAll('input').forEach(e=>e.onchange=()=>{fiVisible[e.dataset.curve]=e.checked;fiDraw()})}lg.querySelectorAll('input').forEach(e=>e.checked=fiVisible[e.dataset.curve]!==false);
  $('fiProbeV').textContent=fiHz(probe);$('fiRead').innerHTML=visible.map(c=>'<span style="color:'+c.col+'">'+c.name+' · '+(isFinite(c.fn(probe))?fmt(c.fn(probe),1)+' dB':'−∞ dB')+'</span>').join('');
  $('fiExplain').textContent=mid?'Zona violeta: banda de medios entre sus dos puntos de −3 dB. Cada flanco tiende a 6 dB/oct.':'Líneas discontinuas de color: puntos de −3 dB de cada vía. La pendiente tiende a 6 dB/oct.';
