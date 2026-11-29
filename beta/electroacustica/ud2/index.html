@@ -1684,7 +1684,7 @@ function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);cv.style.height=Hh+'px'}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#050b10';x.fillRect(0,0,W,Hh);
  const s=efLongS(),X=m=>W/2+m*s,src=[{x:-efD/2,tau:efTR,col:'#3ff0ff',n:'Trasero'},{x:efD/2,tau:efTF,col:'#ffa44a',n:'Delantero'}];
- const cy=54,top=108,gap=24,over=efOver,nA=over?6:8,amp=Math.min(30,(Hh-top-22-(over?2:3)*gap)/nA);
+ const cy=50,top=116,gap=24,over=efOver,nA=over?6:8,amp=Math.min(30,(Hh-top-22-(over?2:3)*gap)/nA);
  // carriles: separados (trasero, delantero, suma) o superpuestos (trasero + delantero, suma)
  const lanes=over?[{y:top+gap+amp,k:[0,1]},{y:top+gap+amp+amp+gap+2*amp,k:[2]}]:(()=>{const yA=top+gap+amp,yB=yA+2*amp+gap;return[{y:yA,k:[0]},{y:yB,k:[1]},{y:yB+amp+gap+2*amp,k:[2]}]})();
  const laneOf=k=>lanes.find(L=>L.k.includes(k)),ampOf=L=>L.k.includes(2)?2*amp:amp,xa=X(-efD/2),xb=X(efD/2),yTop=top+4,yBot=Hh-18;
@@ -1700,11 +1700,13 @@ function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.
  const paths=[new Path2D(),new Path2D(),new Path2D()];for(let px=0;px<=W;px+=2){const m=(px-W/2)/s,a=val(src[0],m),b=val(src[1],m);[[0,a],[1,b],[2,a+b]].forEach(([k,v])=>{const y=laneOf(k).y-amp*v;px?paths[k].lineTo(px,y):paths[k].moveTo(px,y)})}
  efNeon(x,paths[0],'#3ff0ff',2.6);efNeon(x,paths[1],'#ffa44a',2.6);efNeon(x,paths[2],'#5dff9a',2.8);
  const fl=t0=>t0?Math.max(0,1-(now-t0)/900):0;
- // origen de cada onda: un emisor claro en el frente de su sub (esconde el pico del arranque y deja claro de dónde sale)
- src.forEach((q,i)=>{const L=laneOf(i),on=efT>=q.tau,px=X(q.x),y=L.y-amp*val(q,q.x);x.save();x.shadowColor=q.col;x.shadowBlur=on?18:0;
-  x.strokeStyle=q.col;x.lineWidth=2.2;x.fillStyle=on?q.col:'#050b10';x.beginPath();x.arc(px,on?y:L.y,on?6.5:6,0,2*Math.PI);x.fill();x.stroke();if(on){x.fillStyle='#ffffff';x.beginPath();x.arc(px,y,2.5,0,2*Math.PI);x.fill()}
-  x.shadowBlur=0;x.globalAlpha=.85;x.font='700 9.5px system-ui';x.textAlign='center';x.fillStyle=q.col;x.fillText(on?'origen':'en espera',px,L.y+ampOf(L)+12);x.restore();
-  if(on){x.save();x.strokeStyle=q.col;x.globalAlpha=.55;x.lineWidth=1.5;x.beginPath();x.moveTo(px,cy+36);x.lineTo(px,L.y-ampOf(L)-4);x.stroke();x.restore()}});
+ // origen de cada onda: anillo grande que late con la emisión, etiqueta «nace aquí» y línea sólida hasta su cono
+ src.forEach((q,i)=>{const L=laneOf(i),on=efT>=q.tau,px=X(q.x),y=L.y-amp*val(q,q.x),ph=on?((efT-q.tau)*efF)%1:0;x.save();
+  if(on){x.strokeStyle=q.col;x.globalAlpha=.8;x.lineWidth=2;x.shadowColor=q.col;x.shadowBlur=10;x.beginPath();x.moveTo(px,cy+34);x.lineTo(px,y-12);x.stroke();
+   x.globalAlpha=Math.max(0,1-ph);x.lineWidth=2;x.beginPath();x.arc(px,y,11+ph*22,0,2*Math.PI);x.stroke()}
+  x.globalAlpha=1;x.shadowColor=q.col;x.shadowBlur=on?22:0;x.fillStyle='#050b10';x.strokeStyle=q.col;x.lineWidth=3;x.beginPath();x.arc(px,on?y:L.y,10,0,2*Math.PI);x.fill();x.stroke();
+  x.shadowBlur=0;x.fillStyle=on?q.col:'#2c4b5a';x.beginPath();x.arc(px,on?y:L.y,5,0,2*Math.PI);x.fill();
+  const lbl=on?'nace aquí':'en espera';x.font='700 10.5px system-ui';const tw=x.measureText(lbl).width+12,ty=L.y+ampOf(L)+6;x.fillStyle='rgba(5,11,16,.9)';x.strokeStyle=q.col;x.lineWidth=1.2;x.beginPath();x.roundRect?x.roundRect(px-tw/2,ty,tw,16,8):x.rect(px-tw/2,ty,tw,16);x.fill();x.stroke();x.fillStyle=q.col;x.textAlign='center';x.fillText(lbl,px,ty+11.5);x.restore()});
  // frentes de arranque: punto brillante en la cabeza de cada onda
  for(const [i,q] of src.entries()){const e=efT-q.tau;if(e<0)continue;const L=laneOf(i);for(const dir of [-1,1]){const fxp=X(q.x+dir*EF_C*e);if(fxp<-4||fxp>W+4)continue;x.save();x.fillStyle='#ffffff';x.shadowColor=q.col;x.shadowBlur=14;x.beginPath();x.arc(fxp,L.y,3.5,0,2*Math.PI);x.fill();x.restore()}}
  // llegada del frente del trasero al delantero: guía luminosa del punto de llegada al cono
@@ -1714,7 +1716,7 @@ function efLong(now){const cv=$('efLong');if(!cv)return;const W=efLongW,Hh=Math.
  x.font='700 11.5px system-ui';x.textAlign='left';lanes.forEach(L=>{const names=L.k.map(k=>[['Trasero','#3ff0ff'],['Delantero','#ffa44a'],['Suma','#5dff9a']][k]);let px=4;names.forEach(([t,c],j)=>{const w=x.measureText(t).width+10;x.fillStyle='rgba(5,11,16,.8)';x.fillRect(px,L.y-ampOf(L)-15,w,15);x.fillStyle=c;x.fillText(t,px+5,L.y-ampOf(L)-4);px+=w+(j<names.length-1?4:0)})});
  // subs y cota
  src.forEach((q,i)=>{const on=efT>=q.tau,disp=on?3*Math.sin(2*Math.PI*efF*(efT-q.tau)):0;efSub(x,X(q.x),cy,q.col,q.n,on,disp,Math.max(fl(i?efFlash.f:efFlash.r),i?fl(efFlash.arr)*.9:0),on?'emite':(q.tau>0?'espera '+fmt((q.tau-efT)*1000,2)+' ms':'—'))});
- {const yy=cy+46;x.strokeStyle='#e9f6ff';x.lineWidth=1;x.beginPath();x.moveTo(xa,yy);x.lineTo(xb,yy);x.moveTo(xa,yy-4);x.lineTo(xa,yy+4);x.moveTo(xb,yy-4);x.lineTo(xb,yy+4);x.stroke();x.fillStyle='#e9f6ff';x.font='10.5px system-ui';x.textAlign='center';x.fillText('d = '+fmt(efD,2)+' m · de frente a frente',(xa+xb)/2,yy+13)}
+ {const yy=cy+58;x.strokeStyle='#e9f6ff';x.lineWidth=1;x.beginPath();x.moveTo(xa,yy);x.lineTo(xb,yy);x.moveTo(xa,yy-4);x.lineTo(xa,yy+4);x.moveTo(xb,yy-4);x.lineTo(xb,yy+4);x.stroke();x.fillStyle='#e9f6ff';x.font='10.5px system-ui';x.textAlign='center';x.fillText('d = '+fmt(efD,2)+' m · de frente a frente',(xa+xb)/2,yy+13)}
  x.font='10px JetBrains Mono,monospace';x.fillStyle='#8fa6b4';x.textAlign='left';x.fillText('t = '+fmt(efT*1000,2)+' ms · cámara lenta: 1 periodo = '+fmt(efSlow,1)+' s (el arranque, 3 veces más lento) · cuadrícula: 1 m',8,Hh-5)}
 
 function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
