@@ -555,7 +555,20 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 @media(max-width:700px){.guided-practice .gp-list{grid-template-columns:1fr}}
 
 /* UD2 · frecuencia, periodo y longitud de onda */
-#lab-wave .el-bank{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#lab-wave .el-bank{grid-template-columns:minmax(0,.63fr) repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+#lab-wave .el-bank>.el-pane{min-width:0;padding:12px;gap:7px}
+#lab-wave .el-bank>.el-pane:first-child{justify-content:flex-start}
+#lab-wave .wv-play{font-size:14px;padding:7px 8px;min-height:36px;margin:2px 0}
+#lab-wave .wv-num{grid-template-columns:minmax(0,1fr) 76px;gap:5px;margin:0;font-size:12px}
+#lab-wave .wv-num input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-wave .wv-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+#lab-wave .wv-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-wave .el-bank .sl{margin:2px 0;gap:3px}
+#lab-wave .el-bank .sl label{font-size:12px}
+#lab-wave .el-bank .el-note{font-size:11px;line-height:1.4;margin:2px 0}
+#lab-wave .wv-scale{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:29px;font-size:11px;color:var(--muted)}
+#lab-wave .wv-scale b{color:var(--accent);font-weight:700}
+
 @media(max-width:850px){#lab-wave .el-bank{grid-template-columns:1fr}}
 .wv-play{width:100%;font-size:16px;padding:13px;margin:6px 0 4px}
 .wv-play[data-on="1"]{background:#ff7a59;border-color:#ff7a59;color:#14090a}
@@ -625,7 +638,7 @@ if(k==='comb'){if(i===0)return e('Dos caminos difieren '+fmt(d)+' m. Calcula el 
 const sep=340/(4*f),delay=250/f;if(i===0)return e('Ajusta un end-fire a '+f+' Hz. Calcula la separación (c = 340 m/s).',[['d','m',sep]],'d = 340/(4 · '+f+') = '+fmt(sep,4)+' m','Usa un cuarto de longitud de onda.');if(i===1)return e('Dos subs tienen una separación de '+fmt(d)+' m. Calcula el retardo delantero.',[['Δt','ms',ms]],'Δt = '+fmt(d)+'/340 = '+fmt(ms)+' ms','El retardo compensa el camino.');return e('Diseña un end-fire a '+f+' Hz con c = 340 m/s. Calcula separación, retardo y desfase trasero.',[['d','m',sep],['Δt','ms',delay],['φ atrás','°',180]],'λ = '+fmt(lam)+' m; d = '+fmt(sep,4)+' m; Δt = '+fmt(delay,4)+' ms; atrás se suman dos retardos: 180°.','Primero calcula λ/4.')}
 
 /* ================= Frecuencia, periodo y longitud de onda ================= */
-const C_AIR=340;let wvZT=20,wvZX=10,wvF=100,wvVol=.15,wvCtx=null,wvOsc=null,wvGain=null,wvRaf=0,wvT0=0,wvG=null;
+const C_AIR=340;let wvZT=20,wvF=100,wvVol=.15,wvCtx=null,wvOsc=null,wvGain=null,wvRaf=0,wvT0=0,wvG=null;
 const wvLg=v=>20*Math.pow(1000,v/1000),wvSl=f=>(1000*Math.log10(f/20)/3).toFixed(1);
 function wvStop(){if(wvRaf)cancelAnimationFrame(wvRaf);wvRaf=0;wvSound(false)}
 function wvSound(on){if(on){try{wvCtx=wvCtx||new (window.AudioContext||window.webkitAudioContext)();wvCtx.resume&&wvCtx.resume();if(!wvOsc){wvOsc=wvCtx.createOscillator();wvGain=wvCtx.createGain();wvOsc.type='sine';wvOsc.frequency.value=wvF;wvGain.gain.value=0;wvOsc.connect(wvGain).connect(wvCtx.destination);wvOsc.start();wvGain.gain.setTargetAtTime(wvVol*.35,wvCtx.currentTime,.03)}}catch(e){}}
@@ -644,25 +657,31 @@ function wvScope(svgId,span,unit,per,label,shift,extra){const W=360,H=230,x0=34,
  g+=wvNeon(wvPath(x0,x1,yc,amp,cyc,shift));
  if(cyc<=40&&cyc>=1){const xa=x0+((((shift/TP)%1)+1)%1+.25)*(x1-x0)/cyc,xb=xa+(x1-x0)/cyc;if(xb<=x1){g+='<path d="M'+xa+' 34V44M'+xa+' 39H'+xb+'M'+xb+' 34V44" stroke="#ffb36b" stroke-width="2"/><text x="'+((xa+xb)/2)+'" y="30" text-anchor="middle" fill="#ffb36b" font-size="12.5" font-weight="800">'+label+'</text>'}}
  $(svgId).innerHTML=g+(extra||'')}
-function wvFrame(ts){if(!$('wvScopeT')){wvRaf=0;return}if(!wvT0)wvT0=ts;const per=1/wvF,perMs=per*1000,lam=C_AIR/wvF;const spanT=wvZT,spanX=wvZX,secs=(ts-wvT0)/1000;
+function wvFrame(ts){if(!$('wvScopeT')){wvRaf=0;return}if(!wvT0)wvT0=ts;const per=1/wvF,perMs=per*1000,lam=C_AIR/wvF;const spanT=wvZT,secs=(ts-wvT0)/1000;
  // cámara lenta: la ventana entera tarda 4 s en pasar; la onda avanza a la misma velocidad para todas las frecuencias
  const shiftT=TP*((spanT/4)*secs)/perMs;
  wvScope('wvScopeT',spanT,'tiempo (ms)',perMs,'T = '+fmt(perMs,2)+' ms',shiftT);
  const cT=spanT/perMs;$('wvNoteT').textContent=cT>40?'Hay demasiados ciclos para verlos bien: elige una ventana más pequeña.':cT<1?'No cabe ni un ciclo: elige una ventana más grande.':'Así cambia la señal con el tiempo. Lo que tarda en repetirse es el periodo, T.';
  wvRaf=requestAnimationFrame(wvFrame)}
-function wvSpace(){const svg=$('wvScopeX');if(!svg)return;const lam=C_AIR/wvF,span=wvZX,W=360,x0=34,x1=W-12,yc=96,amp=50,px=(x1-x0)/span,cyc=span/lam;let g=WV_GLOW+'<rect width="360" height="230" fill="url(#nBg)"/>';
- g+='<path d="M'+x0+' '+yc+'H'+x1+'" stroke="#1d3a4f"/>';
- // la onda entera, tenue, y un ciclo encendido desde 0
- g+=wvNeon(wvPath(x0,x1,yc,amp,cyc,0),true);
- if(lam<=span){const xb=x0+lam*px;let d='';for(let i=0;i<=160;i++){const u=i/160;d+=(i?'L':'M')+(x0+u*(xb-x0)).toFixed(1)+' '+(yc-amp*Math.sin(TP*u)).toFixed(1)}g+=wvNeon(d,false);
-  g+='<path d="M'+x0+' 160V170M'+x0+' 165H'+xb+'M'+xb+' 160V170" stroke="#ffb36b" stroke-width="2.2"/><text x="'+Math.min(Math.max((x0+xb)/2,100),262)+'" y="156" text-anchor="middle" fill="#ffb36b" font-size="13" font-weight="800">1 ciclo = λ = '+fmt(lam,2)+' m</text>'}
- else g+='<text x="180" y="156" text-anchor="middle" fill="#ffb36b" font-size="12.5" font-weight="700">λ = '+fmt(lam,2)+' m: un ciclo no cabe en '+fmt(span,1)+' m</text>';
- // cinta métrica
- g+='<rect x="'+x0+'" y="182" width="'+(x1-x0)+'" height="14" rx="3" fill="#2a2412" stroke="#6b5a24"/>';for(let i=0;i<=20;i++){const x=x0+i*(x1-x0)/20;g+='<path d="M'+x+' 182V'+(i%2?188:194)+'" stroke="#e8c96a" stroke-width="1"/>'}
- for(let i=0;i<=5;i++){const x=x0+i*(x1-x0)/5;g+='<text x="'+x+'" y="212" text-anchor="middle" fill="#7f97ad" font-size="11" font-family="JetBrains Mono,monospace">'+fmt(span*i/5,2)+'</text>'}
- g+='<text x="'+x1+'" y="226" text-anchor="end" fill="#7f97ad" font-size="11">distancia (m)</text>';
- if(1.7<=span){const x=x0+1.7*px;g+='<rect x="'+x0+'" y="182" width="'+(x-x0)+'" height="14" rx="3" fill="#b4a9ff" fill-opacity=".35"/><text x="'+x0+'" y="226" fill="#b4a9ff" font-size="11">▬ 1,7 m · una persona</text>'}
- svg.innerHTML=g}
+function wvSpace(){
+ const svg=$('wvScopeX');if(!svg)return;
+ // Se normaliza el ancho al de UN ciclo; la regla conserva su valor físico.
+ const lam=C_AIR/wvF,unit=lam<1?'cm':'m',length=lam*(unit==='cm'?100:1),x0=34,x1=348,yc=96,amp=50;
+ const num=n=>n.toLocaleString('es-ES',{maximumSignificantDigits:4,useGrouping:false});
+ const defs=WV_GLOW.replace(/id="n(\w+)"/g,'id="nx$1"');
+ let g=defs+'<rect width="360" height="230" fill="url(#nxBg)"/>';
+ g+='<text x="191" y="23" text-anchor="middle" fill="#b4bfd2" font-size="12">Un ciclo completo · escala adaptada</text>';
+ for(let i=0;i<=4;i++){const x=x0+(x1-x0)*i/4;g+='<path d="M'+x+' 34V150" stroke="#1b3444" stroke-dasharray="3 4"/>'}
+ g+='<path d="M'+x0+' '+yc+'H'+x1+'" stroke="#385263"/>';
+ g+=wvNeon(wvPath(x0,x1,yc,amp,1,0),false).replace(/url\(#n(\w+)\)/g,'url(#nx$1)');
+ g+='<path d="M'+x0+' 159V171M'+x0+' 165H'+x1+'M'+x1+' 159V171" stroke="#ffb36b" stroke-width="2"/><text x="191" y="155" text-anchor="middle" fill="#ffb36b" font-size="14" font-weight="800">λ = '+num(length)+' '+unit+'</text>';
+ g+='<rect x="'+x0+'" y="182" width="'+(x1-x0)+'" height="14" rx="3" fill="#2a2412" stroke="#6b5a24"/>';
+ for(let i=0;i<=20;i++){const x=x0+i*(x1-x0)/20;g+='<path d="M'+x+' 182V'+(i%5===0?194:188)+'" stroke="#e8c96a" stroke-width="1"/>'}
+ for(let i=0;i<=4;i++){const x=x0+i*(x1-x0)/4;g+='<text x="'+x+'" y="212" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#b4bfd2" font-size="11" font-family="JetBrains Mono,monospace">'+num(length*i/4)+'</text>'}
+ g+='<text x="348" y="226" text-anchor="end" fill="#b4bfd2" font-size="11">distancia ('+unit+')</text>';
+ svg.innerHTML=g;
+ const note=$('wvScaleRead');if(note)note.textContent='0 – '+num(length)+' '+unit;
+}
 function wvFacts(){wvSpace();const el=$('wvFacts');if(!el)return;const T=1/wvF,lam=C_AIR/wvF;
  el.innerHTML='<div class="fact"><span>Frecuencia</span><b>'+fmt(wvF,1)+' Hz</b></div><div class="fact"><span>Periodo T = 1 / f</span><b>'+fmt(T,6)+' s</b></div><div class="fact"><span>Periodo en ms</span><b>'+fmt(T*1000,3)+' ms</b></div><div class="fact"><span>Longitud de onda λ = c / f</span><b>'+fmt(lam,3)+' m</b></div>';
  if(wvG)wvG.check({f:wvF,on:!!wvOsc})}
@@ -679,19 +698,19 @@ function renderWave(){document.title='SoundLab · UD2 · Frecuencia, periodo y l
 <div class="panel"><h3>Banco de simulación · Tono puro</h3><div class="el-bank">
 <div class="el-pane"><h4>01 · Generador</h4><button class="btn primary wv-play" id="wvPlay" data-on="0">▶  Escuchar</button>
 <div class="sl"><label for="wvFs">Frecuencia</label><input id="wvFs" type="range" min="0" max="1000" step="0.1" value="${wvSl(wvF)}"></div>
-<label class="wv-num" for="wvFn"><span>Escribe la frecuencia (Hz)</span><input class="el-input" id="wvFn" type="text" inputmode="decimal" autocomplete="off" value="${fmt(wvF,1)}"></label>
+<label class="wv-num" for="wvFn"><span>Frecuencia (Hz)</span><input class="el-input" id="wvFn" type="text" inputmode="decimal" autocomplete="off" value="${fmt(wvF,1)}"></label>
 <p class="el-note" style="margin:0">Atajos (Hz)</p><div class="wv-presets">${[50,100,340,1000,10000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div>
 <div class="sl"><label for="wvVol">Volumen <b id="wvVolV">${Math.round(wvVol*100)} %</b></label><input id="wvVol" type="range" min="0" max="100" step="1" value="${Math.round(wvVol*100)}"></div>
 <p class="el-note">Escucha segura: empieza con el volumen del ordenador bajo y súbelo poco a poco.</p></div>
-<div class="el-pane"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 230" role="img" aria-label="Onda en el tiempo con el periodo marcado"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><p class="el-note" id="wvNoteT">Lo que tarda en repetirse la onda es el periodo, T.</p></div>
-<div class="el-pane"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Un ciclo de la onda medido en metros"></svg><div class="seg wv-zoom" id="wvZX" role="group" aria-label="Ventana de distancia">${[10,2,.5].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZX)+'">'+fmt(z,1)+' m</button>').join('')}</div><p class="el-note" id="wvNoteX">Esto es lo que ocupa un ciclo en el aire: la longitud de onda, λ (con c = 340 m/s).</p></div>
+<div class="el-pane"><h4>02 · Onda en el tiempo</h4><svg class="wv-scope" id="wvScopeT" viewBox="0 0 360 230" role="img" aria-label="Onda en el tiempo con el periodo marcado"></svg><div class="seg wv-zoom" id="wvZT" role="group" aria-label="Ventana de tiempo">${[100,20,5,1].map(z=>'<button data-z="'+z+'" aria-pressed="'+(z===wvZT)+'">'+fmt(z,1)+' ms</button>').join('')}</div><p class="el-note" id="wvNoteT">Lo que tarda en repetirse la onda es el periodo, T.</p></div>
+<div class="el-pane"><h4>03 · Longitud de onda en el espacio</h4><svg class="wv-scope" id="wvScopeX" viewBox="0 0 360 230" role="img" aria-label="Un ciclo de la onda medido en metros"></svg><div class="wv-scale"><span>Escala automática · 1 ciclo</span><b id="wvScaleRead"></b></div><p class="el-note" id="wvNoteX">El dibujo conserva su tamaño para ver el ciclo completo. La regla indica su longitud real en el aire (c = 340 m/s).</p></div>
 </div><div class="wv-facts" id="wvFacts"></div></div>
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div class="panel"><div class="levels" id="u2Lv" role="list"></div></div>
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div></div>
 <p class="safety">Escucha segura: empieza con el volumen físico bajo.</p></section>`;
  $('wvPlay').onclick=()=>wvSound(!wvOsc);
- [['wvZT',v=>wvZT=v],['wvZX',v=>{wvZX=v;wvSpace()}]].forEach(([id,set])=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(+b.dataset.z);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+ $('wvZT').querySelectorAll('button').forEach(b=>b.onclick=()=>{wvZT=+b.dataset.z;$('wvZT').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  $('wvFs').oninput=()=>wvSet(wvLg(+$('wvFs').value));
  $('wvFn').oninput=()=>{const v=parse($('wvFn').value);if(Number.isFinite(v)&&v>=20&&v<=20000)wvSet(v)};$('wvFn').onchange=()=>{$('wvFn').value=fmt(wvF,1)};
  document.querySelectorAll('.wv-presets button').forEach(b=>b.onclick=()=>wvSet(+b.dataset.f));
