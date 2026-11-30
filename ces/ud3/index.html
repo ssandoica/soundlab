@@ -1085,6 +1085,14 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .ces-chkled.on-r .ces-r,.ces-chkled.on-lr .ces-r{opacity:1;border-color:#ffa44a;box-shadow:0 0 10px #ffa44aaa}
 .ces-lab p.ces-warn{margin:6px 0 0;font-size:12px;color:#ffd39d}
 .ces-read .ces-readgrid.ces-read4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.ces-read .ces-readgrid.ces-read4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.ces-read .ces-readgrid.ces-read4{grid-template-columns:1fr}}
+/* revisión 4: guitarra, atajos de frecuencia, aviso de auriculares */
+.ces-lab .ces-fq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
+.ces-lab .ces-fq button{min-height:28px;padding:2px;font:700 11px var(--mono)}
+.ces-lab .ces-fq button[aria-pressed=true]{border-color:var(--electro);color:var(--electro);background:#36e2e814}
+.ces-lab .ces-fnote{margin:5px 0 0;font-size:11.5px;color:var(--muted)}
+.ces-lab .ces-phones{margin:6px 0 0;font-size:11.5px;color:var(--warn);line-height:1.35}
+.ces-lab .ces-src button{white-space:nowrap}
+.ces-chkled:not(.on-l):not(.on-r):not(.on-lr){display:none}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
 <a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
@@ -1188,6 +1196,16 @@ function cesNoiseBuf(kind){const c=cesCtx,key=kind+c.sampleRate;if(cesNoise[key]
  const g=.35/Math.sqrt(s2/n),fade=Math.round(c.sampleRate*CES_FADE);for(let i=0;i<n;i++)d[i]*=g;
  for(let i=0;i<fade;i++){const k=(i+1)/fade;d[n-fade+i]=d[n-fade+i]*(1-k)+d[i]*k}
  return cesNoise[key]=b}
+// Guitarra acústica: stem real de AlbumDB (CC BY 4.0), 16 s en mono. Se normaliza a valor eficaz 0,25
+// (más pico que el ruido) y el bucle se empalma con un fundido cruzado de 80 ms, igual que el ruido.
+const CES_GTR_URL='audio/guitarra.mp3',CES_GTR_FADE=.08;let cesGtr=null,cesGtrP=null;
+function cesLoadGuitar(){if(cesGtr)return Promise.resolve(cesGtr);if(cesGtrP)return cesGtrP;const c=cesAudioCtx();
+ cesGtrP=fetch(CES_GTR_URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>{const p=c.decodeAudioData(ab,ok,ko);if(p&&p.then)p.then(ok,ko)})).then(src=>{
+  const n=src.length,sr=src.sampleRate,b=c.createBuffer(1,n,sr),d=b.getChannelData(0),x=src.getChannelData(0);let s2=0;
+  for(let i=0;i<n;i++){let v=0;for(let ch=0;ch<src.numberOfChannels;ch++)v+=src.getChannelData(ch)[i];d[i]=v/src.numberOfChannels;s2+=d[i]*d[i]}
+  const g=.25/Math.sqrt(s2/n),f=Math.round(sr*CES_GTR_FADE);for(let i=0;i<n;i++)d[i]*=g;
+  for(let i=0;i<f;i++){const k=(i+1)/f;d[n-f+i]=d[n-f+i]*Math.cos(k*Math.PI/2)+d[i]*Math.sin(k*Math.PI/2)}
+  return cesGtr=b}).catch(e=>{cesGtrP=null;throw e});return cesGtrP}
 // FIR de fase lineal (512 muestras) con la magnitud del filtro de sombra. Mismo retardo en los dos oídos,
 // así el «solo ILD» no añade ninguna diferencia de tiempo. phi = null → filtro plano (impulso centrado).
 const CES_N=512;let cesCos=null;
@@ -1211,7 +1229,11 @@ function cesEngine(useFir){
     p.c.forEach((cv,j)=>{cv.normalize=false;cv.buffer=cesFir(null);d.connect(cv);cv.connect(p.g[j]);p.g[j].gain.value=j?0:1;p.g[j].connect(g.m,0,i);g.nodes.push(cv,p.g[j])});g.fir.push(p)}
    else d.connect(g.m,0,i)}
   return g}
- function addSrc(kind){const c=G.c;let s;if(kind==='tone'){s=c.createOscillator();s.type='sine';s.frequency.value=E.f}else{s=c.createBufferSource();s.buffer=cesNoiseBuf(kind);s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration}
+ function addSrc(kind){const c=G.c;let s;
+  if(kind==='guitar'&&!cesGtr){const g0=G;cesLoadGuitar().then(()=>{if(G===g0&&E.on&&E.src==='guitar'&&!G.srcs.length)addSrc('guitar')},()=>{if(E.onError)E.onError('guitar')});return}
+  if(kind==='tone'){s=c.createOscillator();s.type='sine';s.frequency.value=E.f}
+  else if(kind==='guitar'){s=c.createBufferSource();s.buffer=cesGtr;s.loop=true;s.loopStart=CES_GTR_FADE;s.loopEnd=s.buffer.duration}
+  else{s=c.createBufferSource();s.buffer=cesNoiseBuf(kind);s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration}
   const g=c.createGain();g.gain.value=0;s.connect(g);g.connect(G.bus);s.start();g.gain.setTargetAtTime(kind==='tone'?.5:1,c.currentTime,.02);G.srcs.push({s,g,kind})}
  function killSrc(c,o,t){o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);try{o.s.stop(t+.2)}catch(e){}o.s.onended=()=>{try{o.s.disconnect();o.g.disconnect()}catch(e){}}}
  E.start=()=>{if(E.on)return;try{G=build();addSrc(E.src);E.on=true;E.apply(true);G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)}catch(e){E.on=false;if(G){G.dead=true;G=null}}};
@@ -1327,7 +1349,7 @@ function earWaves(svg,o){// o: {W, src, f, tau, dl:[s,s] (izq, der), gain(i,f) l
  const W=o.W,H=210,X0=34,x1=W-10,pw=x1-X0,lanes=[[62,'I',C_L,0],[152,'D',C_R,1]],AMP=34;
  const span=o.src==='tone'?Math.max(.0015,Math.min(.008,2.5/o.f)):.003;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
- const gf=[f=>o.gain(0,f),f=>o.gain(1,f)],val=(t,i)=>{const tt=t+o.tau-o.dl[i];return o.src==='tone'?gf[i](o.f)*Math.sin(TP*o.f*tt):nzVal(tt,o.src,gf[i])};
+ const gf=[f=>o.gain(0,f),f=>o.gain(1,f)],val=(t,i)=>{const tt=t+o.tau-o.dl[i];return o.src==='tone'?gf[i](o.f)*Math.sin(TP*o.f*tt):nzVal(tt,o.src==='white'?'white':'pink',gf[i])};
  const path=(i,yc)=>{let d='';const n=Math.max(300,Math.round(pw*(o.src==='tone'?1:2)));for(let k=0;k<=n;k++){const t=span*k/n;d+=(k?'L':'M')+(X0+pw*k/n).toFixed(1)+' '+(yc-AMP*Math.max(-1.6,Math.min(1.6,val(t,i)))).toFixed(1)}return d};
  let g='<defs><filter id="ewW1" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="ewW2" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="'+W+'" height="'+H+'" fill="#050b10"/>';
  for(let i=0;i<=8;i++){const x=X0+pw*i/8;g+='<path d="M'+x.toFixed(1)+' 14V'+(H-30)+'" stroke="'+(i%4===0?'#22404f':'#13262f')+'"/>'}
@@ -1367,9 +1389,9 @@ function listenKey(S,k){if(S.lk!==k){S.lk=k;S.lkT=performance.now()}}
 function listenTick(S,E,check){if(S.hidden||!S.lk)return;if(!isPlaying(E)){S.lkT=performance.now();return}if(performance.now()-S.lkT>=LISTEN_MS&&!S.hist.heard.has(S.lk)){S.hist.heard.add(S.lk);check()}}
 const heardAny=(S,fn)=>[...S.hist.heard].some(k=>fn(k.split('|')));
 function genHTML(p,presets,extra,flabel){return `<div class="el-pane ph-gen ces-gen"><h4>01 · Generador y posición</h4>
-<div class="ph-ctl"><span class="ph-lbl">Auriculares</span><button class="btn primary ces-play ces-ico" id="${p}Play">${CES_ICO.play} Escuchar</button><div class="ces-chk"><button class="btn ghost ces-ico" id="${p}Chk" type="button">${CES_ICO.phones} Comprobar auriculares</button><span class="ces-chkled" id="${p}ChkLed" aria-live="polite"><i class="ces-l">I</i><i class="ces-r">D</i><em></em></span></div><p class="ces-warn" id="${p}AudioWarn" hidden>El navegador no ha activado el sonido. Pulsa otra vez «Escuchar».</p></div>
-<div class="ph-ctl"><span class="ph-lbl">Fuente</span><div class="seg" id="${p}Src" role="group" aria-label="Tipo de señal"><button data-s="tone" aria-pressed="true">Tono puro</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="white" aria-pressed="false">Ruido blanco</button></div></div>
-<div class="ph-ctl" id="${p}FBox"><label class="ph-lbl" for="${p}Fs">${flabel||'Frecuencia del tono (Hz)'}</label><div class="ph-pair"><input id="${p}Fs" type="range" min="0" max="1000" step="0.1" aria-label="Frecuencia"><input class="el-input" id="${p}Fn" type="text" inputmode="decimal" autocomplete="off" aria-label="Frecuencia en hercios"></div></div>
+<div class="ph-ctl"><span class="ph-lbl">Auriculares</span><button class="btn primary ces-play ces-ico" id="${p}Play">${CES_ICO.play} Escuchar</button><div class="ces-chk"><button class="btn ghost ces-ico" id="${p}Chk" type="button">${CES_ICO.phones} Comprobar auriculares</button><span class="ces-chkled" id="${p}ChkLed" aria-live="polite"><i class="ces-l">I</i><i class="ces-r">D</i><em></em></span></div><p class="ces-phones">Utiliza auriculares. Con los altavoces del ordenador, el efecto de localización no es fiable.</p><p class="ces-warn" id="${p}AudioWarn" hidden>El navegador no ha activado el sonido. Pulsa otra vez «Escuchar».</p></div>
+<div class="ph-ctl"><span class="ph-lbl">Fuente</span><div class="seg ces-src" id="${p}Src" role="group" aria-label="Tipo de señal"><button data-s="guitar">Guitarra</button><button data-s="pink">Ruido rosa</button><button data-s="white">Ruido blanco</button><button data-s="tone">Tono puro</button></div></div>
+<div class="ph-ctl" id="${p}FBox"><label class="ph-lbl" for="${p}Fs">${flabel||'Frecuencia del tono (Hz)'}</label><div class="ph-pair"><input id="${p}Fs" type="range" min="0" max="1000" step="0.1" aria-label="Frecuencia"><input class="el-input" id="${p}Fn" type="text" inputmode="decimal" autocomplete="off" aria-label="Frecuencia en hercios"></div><div class="ces-fq" id="${p}Fq">${[250,500,1000,4000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div><p class="ces-fnote" id="${p}FNote" hidden>Con guitarra o ruido, esta frecuencia solo sirve para leer los datos y la gráfica. No cambia lo que suena.</p></div>
 <div class="ph-ctl ph-vol" id="${p}VolBox"><label class="ph-lbl" for="${p}Vol">Volumen <b id="${p}VolV"></b></label><div class="ph-volrow"><button class="ph-mute" id="${p}Mute" type="button" aria-pressed="false" aria-label="Silenciar" title="Silenciar"></button><input id="${p}Vol" type="range" min="0" max="100" step="1"></div></div>
 <div class="ph-ctl ces-wide"><span class="ph-lbl">Posiciones de la fuente</span><div class="ces-presets" id="${p}Pre">${presets.map(a=>'<button class="btn ghost" data-a="'+a+'">'+azTxt(a)+'</button>').join('')}</div></div>
 ${extra||''}</div>`}
@@ -1378,6 +1400,8 @@ function genWire(p,S,E,apply){
  $(p+'Src').querySelectorAll('button').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
  const setF=(f,src)=>{S.f=Math.max(F_MIN,Math.min(F_MAX,f));E.setF(S.f);apply(src||'f')};
  $(p+'Fs').oninput=()=>setF(Math.round(fLg(+$(p+'Fs').value)));
+ $(p+'Fq').querySelectorAll('button').forEach(b=>b.onclick=()=>setF(+b.dataset.f,'f'));
+ E.onError=()=>{const w=$(p+'AudioWarn');if(w){w.textContent='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';w.hidden=false}};
  $(p+'Fn').oninput=()=>{const v=parse($(p+'Fn').value);if(isFinite(v)&&v>=F_MIN&&v<=F_MAX)setF(v)};$(p+'Fn').onchange=()=>{$(p+'Fn').value=fmt(S.f,1)};
  $(p+'Pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.hidden)return;S.az=+b.dataset.a;apply('preset')});
  const vol=()=>{$(p+'VolV').textContent=E.mute?'silenciado':Math.round(E.vol*100)+' %';$(p+'VolBox').classList.toggle('muted',E.mute);const m=$(p+'Mute');m.innerHTML=E.mute?CES_ICO.off:CES_ICO.on;m.setAttribute('aria-pressed',String(E.mute));m.title=E.mute?'Activar el sonido':'Silenciar';m.setAttribute('aria-label',m.title)};
@@ -1388,7 +1412,7 @@ function genWire(p,S,E,apply){
  return {setSrc,setF}}
 function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w)w.hidden=!(E.on&&cesCtx&&cesCtx.state!=='running')}
 function genSync(p,S){$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.src)));const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};set(p+'Fs',fSl(S.f));set(p+'Fn',fmt(S.f,1));
- const fOff=S.src!=='tone'&&!S.fAnalysis;$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
+ const fOff=S.src!=='tone'&&!S.fAnalysis;const fn=$(p+'FNote');if(fn)fn.hidden=S.src==='tone';$(p+'Fq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(S.f-+b.dataset.f)<.5)));$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
  $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)));b.disabled=S.hidden})}
 function sceneAria(id,S){const s=$(id);if(S.hidden){s.removeAttribute('aria-valuenow');s.setAttribute('aria-valuetext','Posición oculta');s.setAttribute('aria-disabled','true')}
  else{s.setAttribute('aria-valuenow',String(Math.round(S.az)));s.setAttribute('aria-valuetext','Fuente a '+azTxt(S.az)+', '+azName(S.az));s.removeAttribute('aria-disabled')}}
@@ -1457,7 +1481,7 @@ function itEx(i){
  const rest=shuf(pool.filter(x=>x!==v[1]&&x!==opp)).slice(0,2);
  return optsEx('El simulador marca un ITD de '+v[0]+' µs. ¿Dónde puede estar la fuente?',[v[1],opp,...rest],v[1],'Busca ese valor moviendo la fuente. El signo indica el lado y el valor ayuda a saber si la fuente está más o menos desplazada hacia ese lado. Delante y detrás dan el mismo valor.',{[opp]:v[0]==='0'?'con 0 µs el sonido llega a la vez: la fuente no está a un lado.':'el signo dice el lado: positivo, derecha; negativo, izquierda.'})}
 /* ================= 02 · Escucha binaural ================= */
-const BI={az:45,f:500,src:'pink',mode:'both',paused:false,hidden:false,tv:0,tau:0,fronts:[],W:640,fAnalysis:true,dirty:true,hist:newHist(),mirror:false};
+const BI={az:45,f:500,src:'guitar',mode:'both',paused:false,hidden:false,tv:0,tau:0,fronts:[],W:640,fAnalysis:true,dirty:true,hist:newHist(),mirror:false};
 const EB=cesEngine(true);let biRaf=0,biLast=0,biG=null,biR=null,biStaticKey='';
 const MODES={itd:'Solo ITD',ild:'Solo ILD',both:'ITD + ILD'};
 function biStop(){if(biRaf)cancelAnimationFrame(biRaf);biRaf=0;biLast=0;if(biR)biR.stop();EB.stop()}
@@ -1525,18 +1549,18 @@ function renderBinaural(){document.title='SoundLab · CES · Escucha binaural ·
 ${howBox('Diferencia de tiempo (ITD)','Cuando una fuente está a un lado, el sonido llega antes al oído más cercano. Hasta el otro oído recorre unos centímetros más, porque tiene que rodear la cabeza: menos de un milisegundo de diferencia, y el cerebro es capaz de detectarla. En el simulador, el ITD es positivo cuando llega antes al oído derecho y negativo cuando llega antes al izquierdo.')}
 ${howBox('Diferencia de nivel (ILD)','El cerebro también compara el nivel que recibe cada oído. En el simulador, el ILD es positivo cuando el oído derecho recibe más nivel y negativo cuando lo recibe el izquierdo.')}
 ${howBox('Sombra acústica','La cabeza es un obstáculo para el sonido. Los graves, con longitudes de onda más largas, la rodean con facilidad. En los agudos la sombra es mayor y el oído más alejado recibe menos nivel.')}
-${howBox('Graves y agudos','La diferencia de tiempo ayuda sobre todo en los graves. La diferencia de nivel gana importancia en los agudos. Con tonos puros todo cuesta más de oír que con ruido, y en los agudos el retardo puede no notarse o incluso confundir el lado. Empieza con ruido rosa.')}
+${howBox('Graves y agudos','La diferencia de tiempo ayuda sobre todo en los graves. La diferencia de nivel gana importancia en los agudos. Con algunas frecuencias de tono puro cuesta más localizar el sonido usando solo la diferencia de tiempo. Con la guitarra o con ruido se nota mejor.')}
 ${howBox('Cono de confusión','Posiciones distintas pueden dar las mismas diferencias de tiempo y de nivel. El pabellón auricular y los movimientos de la cabeza nos ayudan a distinguirlas. El simulador no proporciona pistas suficientes para distinguir de forma fiable si la fuente está delante o detrás.')}
 ${howBox('El simulador','Usa una cabeza esférica de 8,75 cm de radio. El tiempo se calcula con un modelo basado en Woodworth y la sombra con uno basado en Brown y Duda. Puedes escuchar por separado la diferencia de tiempo, la de nivel o las dos juntas. Con auriculares notarás que el sonido se desplaza hacia un lado, como si estuviera dentro de la cabeza.')}
 </div></details>
-<div class="panel guided-practice" id="biGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="biGuideScore">0 / 9</span></div><p class="gp-note"></p><div class="gp-list" id="biGuideList"></div><p class="gp-feedback" id="biGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="biGuideReset">Reiniciar prácticas</button></div></div>
+<div class="panel guided-practice" id="biGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="biGuideScore">0 / 6</span></div><p class="gp-note"></p><div class="gp-list" id="biGuideList"></div><p class="gp-feedback" id="biGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="biGuideReset">Reiniciar prácticas</button></div></div>
 <div class="panel"><h3>Banco de simulación · Tiempo, nivel y sombra</h3><div class="el-bank">
-${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><span class="ph-lbl">Modo de escucha</span><div class="ces-moderow"><div class="seg ces-mode" id="biMode" role="group" aria-label="Modo de escucha"><button data-m="itd">Solo ITD</button><button data-m="ild">Solo ILD</button><button data-m="both">ITD + ILD</button></div><button class="btn ghost ces-mirror" id="biMirror" title="Cono de confusión">Delante ↔ detrás</button></div></div>','Frecuencia del tono y de análisis (Hz)')}
+${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><span class="ph-lbl">Modo de escucha</span><div class="ces-moderow"><div class="seg ces-mode" id="biMode" role="group" aria-label="Modo de escucha"><button data-m="itd">Solo ITD</button><button data-m="ild">Solo ILD</button><button data-m="both">ITD + ILD</button></div><button class="btn ghost ces-mirror" id="biMirror" title="Cono de confusión">Delante ↔ detrás</button></div></div>','Frecuencia (Hz)')}
 <div class="el-pane ph-stage"><div class="ph-head"><h4>02 · Escena, señales y niveles</h4><div class="wv-facts ph-facts ces-facts4" id="biFacts"></div></div>
 <div class="ph-body ces-body"><div class="ph-dial"><svg id="biScene" class="ces-scene" viewBox="0 0 320 320" tabindex="0" role="slider" aria-label="Posición de la fuente: arrastra el altavoz" aria-valuemin="-180" aria-valuemax="180"><g class="sc-static"></g><g class="sc-dyn"></g></svg><p class="el-note">Arrastra el altavoz o usa las flechas. Vista desde arriba: delante es arriba. La zona oscura es la sombra acústica y crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.</p></div>
 <div class="ph-wavebox"><svg id="biWaves" viewBox="0 0 640 210" role="img" aria-label="Señal en cada oído con el modo elegido"></svg>
 <div class="ph-tools"><button class="btn ghost ces-ico" id="biPause" aria-pressed="false">${CES_ICO.pause} Pausar</button><span class="ces-legend"><i class="ces-l">●</i> Oído izquierdo <i class="ces-r">●</i> Oído derecho</span></div>
-<p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos. Lo que escuchas contiene todas las frecuencias del ruido.</p></div></div>
+<p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con guitarra o ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos: lo que escuchas contiene todas sus frecuencias. Guitarra: grabación de AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), <a href="https://doi.org/10.5281/zenodo.19683001" target="_blank" rel="noopener">fuente y DOI</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adaptación: fragmento de 16 s de la guitarra acústica, en mono y en bucle.</p></div></div>
 <div class="ces-anal"><div class="ces-meters" id="biMeters"></div><svg id="biChart" viewBox="0 0 560 184" role="img" aria-label="Nivel que llega a cada oído según la frecuencia"></svg></div></div></div></div>
 <div class="panel ces-read"><h3>Cómo leer lo que ves</h3><div class="ces-readgrid ces-read4">
 ${howBox('El primer destello','En «Solo ITD» o «ITD + ILD», fíjate en qué oído se ilumina primero cuando llega el frente de onda. El sonido tarda un poco más en llegar al otro oído porque tiene que rodear la cabeza (arco de color).')}
@@ -1545,29 +1569,27 @@ ${howBox('Los tres modos','«Solo ITD» cambia el momento de llegada. «Solo ILD
 ${howBox('Delante y detrás','Pulsa «Delante ↔ detrás». La fuente cambia de sitio, pero las diferencias entre los oídos no cambian.')}
 </div></div>
 ${EX_HTML}
-${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.','<div class="row ces-ropt"><span class="ph-lbl">Modo</span><div class="seg" id="biRMode"><button data-m="both" aria-pressed="true">ITD + ILD</button><button data-m="itd" aria-pressed="false">Solo ITD</button><button data-m="ild" aria-pressed="false">Solo ILD</button></div><span class="ph-lbl">Sonido</span><div class="seg" id="biRSrc"><button data-s="pink" aria-pressed="true">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 4 kHz</button></div></div>')}
+${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.','<div class="row ces-ropt"><span class="ph-lbl">Modo</span><div class="seg" id="biRMode"><button data-m="both" aria-pressed="true">ITD + ILD</button><button data-m="itd" aria-pressed="false">Solo ITD</button><button data-m="ild" aria-pressed="false">Solo ILD</button></div><span class="ph-lbl">Sonido</span><div class="seg" id="biRSrc"><button data-s="guitar" aria-pressed="true">Guitarra</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 4 kHz</button></div></div>')}
 <p class="safety">Escucha segura: empieza con el volumen de los auriculares bajo. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.</p></section>`;
  EB.src=BI.src;EB.f=BI.f;const gw=genWire('bi',BI,EB,biApply);
+ try{if(window.AudioContext||window.webkitAudioContext){cesLoadGuitar().catch(()=>{})}}catch(e){}
  $('biMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{BI.mode=b.dataset.m;biApply('mode')});
  $('biMirror').onclick=()=>{if(BI.hidden)return;BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
  scDrag($('biScene'),()=>BI,(a,s)=>{BI.mirror=false;BI.az=a;biApply(s)});
  $('biPause').onclick=()=>{BI.paused=!BI.paused;pauseUI('biPause',BI);BI.dirty=true};pauseUI('biPause',BI);
  const H=()=>BI.hist,nf=(s,f)=>Math.abs(s.f-f)<1;
+ const lat=a=>Math.abs(sinAz(+a))>.5,hk=fn=>heardAny(BI,fn);
  biG=gpMake('bi',[
-  {label:'«Solo ITD»: coloca la fuente a 0°.',hint:'Elige «Solo ITD» y pon la fuente a 0°.',ok:s=>s.mode==='itd'&&s.az===0,result:'ITD = 0 µs. El sonido llega a la vez a los dos oídos.'},
-  {label:'«Solo ITD»: sitúala a +90° y mira qué oído se ilumina primero.',hint:'Con «Solo ITD», lleva el altavoz al lado derecho.',ok:s=>s.mode==='itd'&&s.az===90,result:'Primero el derecho. Es la posición con más diferencia: 662 µs, menos de un milisegundo.'},
-  {label:'«Solo ITD»: deja la fuente quieta y cambia la frecuencia del tono.',hint:'Con tono puro, no muevas la fuente y cambia la frecuencia varias veces.',ok:s=>s.mode==='itd'&&s.src==='tone'&&H().az.size===1&&H().f.size>=3,result:'En este simulador, el ITD no cambia al modificar la frecuencia.'},
-  {label:'«Solo ILD»: tono de 300 Hz con la fuente a +90°.',hint:'Elige «Solo ILD», tono puro a 300 Hz y la posición +90°.',ok:s=>s.mode==='ild'&&s.src==='tone'&&nf(s,300)&&s.az===90,result:'Casi no hay diferencia de nivel: los graves rodean la cabeza.'},
-  {label:'Sin mover la fuente, sube a 4.000 Hz.',hint:'Mantén «Solo ILD» y +90°, y pon 4000 Hz.',ok:s=>s.mode==='ild'&&s.src==='tone'&&nf(s,4000)&&s.az===90&&H().azAtF.has('90|300|ild'),result:'Ahora el oído izquierdo queda en sombra y recibe bastante menos nivel.'},
-  {label:'Cambia la fuente de lado y mira la sombra.',hint:'Con la sombra activada, lleva la fuente de un lado al otro.',ok:s=>s.mode!=='itd'&&[...H().az].some(a=>a>=30&&a<=150)&&[...H().az].some(a=>a<=-30&&a>=-150),result:'La sombra se va al otro lado y ahora suena más fuerte el otro oído.'},
-  {label:'Compara «Solo ITD» y «Solo ILD» con un tono grave y uno agudo.',hint:'Pulsa Escuchar. Con la fuente a un lado, escucha un momento cada modo con unos 300 Hz y luego con unos 4000 Hz.',ok:()=>[['itd',f=>f<=500],['ild',f=>f<=500],['itd',f=>f>=3000],['ild',f=>f>=3000]].every(([m,band])=>heardAny(BI,k=>k[0]==='tone'&&k[1]===m&&Math.abs(sinAz(+k[2]))>.5&&band(+k[3]))),result:'En graves se nota más el retardo; en agudos, la diferencia de nivel.'},
-  {label:'Pon la fuente a +45° y pulsa «Delante ↔ detrás».',hint:'Lleva la fuente a +45° y pulsa el botón.',ok:s=>s.az===135&&H().mirrorFrom===45,result:'La fuente pasa a +135°, pero el tiempo y el nivel no cambian.'},
-  {label:'Escucha ruido rosa en los tres modos.',hint:'Pulsa Escuchar, elige ruido rosa con la fuente a un lado y escucha un momento cada modo.',ok:()=>['itd','ild','both'].every(m=>heardAny(BI,k=>k[0]==='pink'&&k[1]===m&&Math.abs(sinAz(+k[2]))>.5)),result:'Compara: con las dos pistas juntas el sonido suele quedar más claro hacia un lado.'},
-  {label:'Compara el sonido a 0° y a 180°.',hint:'Pulsa Escuchar y escucha un momento a 0° y luego a 180°, con la misma señal y el mismo modo.',ok:()=>[...BI.hist.heard].some(a=>{const p=a.split('|');return p[2]==='0'&&BI.hist.heard.has([p[0],p[1],'180',p[3]].join('|'))}),result:'Suenan igual. Con estas dos pistas no se distingue delante de detrás.'}
+  {label:'«Solo ITD»: escucha la guitarra desplazándose de izquierda a derecha.',hint:'Pulsa Escuchar, elige guitarra y «Solo ITD». Escucha un momento con la fuente a la izquierda y otro a la derecha.',ok:()=>hk(k=>k[0]==='guitar'&&k[1]==='itd'&&sinAz(+k[2])<-.5)&&hk(k=>k[0]==='guitar'&&k[1]==='itd'&&sinAz(+k[2])>.5),result:'Solo cambia el momento de llegada y aun así la guitarra se va de un lado a otro.'},
+  {label:'«Solo ILD»: compara la sombra con tonos de 250 y 4.000 Hz.',hint:'Tono puro, «Solo ILD» y la fuente a un lado. Escucha a 250 Hz y luego a 4.000 Hz, y mira la sombra y las barras.',ok:()=>hk(k=>k[0]==='tone'&&k[1]==='ild'&&lat(k[2])&&k[3]==='250')&&hk(k=>k[0]==='tone'&&k[1]==='ild'&&lat(k[2])&&k[3]==='4000'),result:'A 250 Hz casi no hay sombra. A 4.000 Hz el oído lejano recibe bastante menos nivel.'},
+  {label:'«Solo ILD»: desplaza la guitarra de un lado al otro.',hint:'Guitarra y «Solo ILD». Escucha un momento a cada lado.',ok:()=>hk(k=>k[0]==='guitar'&&k[1]==='ild'&&sinAz(+k[2])<-.5)&&hk(k=>k[0]==='guitar'&&k[1]==='ild'&&sinAz(+k[2])>.5),result:'Ahora solo cambia el nivel. El efecto es más suave que con el tiempo: la guitarra tiene mucho grave, y ahí la sombra apenas actúa. Se nota sobre todo en el brillo.'},
+  {label:'Compara los tres modos con la guitarra y la fuente quieta.',hint:'Deja la guitarra a un lado, sin moverla, y escucha un momento cada modo.',ok:()=>[...BI.hist.az].some(a=>lat(a)&&['itd','ild','both'].every(m=>BI.hist.heard.has('guitar|'+m+'|'+a+'|0'))),result:'Compara: con las dos pistas juntas la guitarra suele quedar más clara hacia un lado.'},
+  {label:'«ITD + ILD»: compara un tono grave y uno agudo.',hint:'Tono puro, «ITD + ILD» y la fuente a un lado. Escucha a 250 o 500 Hz y luego a 4.000 Hz.',ok:()=>[...BI.hist.az].some(a=>lat(a)&&hk(k=>k[0]==='tone'&&k[1]==='both'&&k[2]===String(a)&&+k[3]<=500)&&hk(k=>k[0]==='tone'&&k[1]==='both'&&k[2]===String(a)&&+k[3]>=3000)),result:'Con un tono el lado cuesta más que con la guitarra, y en cada frecuencia ayuda más una pista.'},
+  {label:'Cono de confusión: pulsa «Delante ↔ detrás» y escucha las dos posiciones.',hint:'Con guitarra o ruido rosa y la fuente a un lado (no a ±90°), escucha, pulsa «Delante ↔ detrás» y vuelve a escuchar.',ok:s=>{const m=BI.hist.mirrorFrom;if(m==null||Math.abs(m)===90||Math.abs(m)===0||Math.abs(m)===180)return false;const b=azWrap(180-m);return['guitar','pink'].some(src=>hk(k=>k[0]===src&&k[2]===String(m))&&hk(k=>k[0]===src&&k[2]===String(b)))},result:'La fuente ha cambiado de sitio, pero suena igual: el tiempo y el nivel no distinguen delante de detrás.'}
  ],()=>{BI.hist=newHist();const a=Math.round(BI.az);BI.hist.az.add(a);BI.hist.azAtF.add(a+'|'+Math.round(BI.f)+'|'+BI.mode)});
  $('biGuideReset').addEventListener('click',()=>{BI.hist=newHist()});
- const x=exLab('u2',[{name:'¿Qué oído primero?',hint:'Mira dónde está la fuente'},{name:'¿Qué pista ayuda?',hint:'Graves y agudos'},{name:'La sombra',hint:'Cambia la frecuencia o el lado'},{name:'Delante ↔ detrás',hint:'Cono de confusión'},{name:'Interpreta',hint:'Las dos pistas juntas'}],i=>i===0?itEx(0):biEx(i-1));x.set(0);x.draw();
- let rMode='both',rSrc='pink',side=0,fb=0;
+ const x=exLab('u2',[{name:'Tiempo y nivel',hint:'Qué oído y cuánto'},{name:'Graves y agudos',hint:'Qué pista ayuda'},{name:'Localización',hint:'Cono de confusión'}],i=>i===0?rnd([()=>itEx(0),()=>itEx(1)])():i===1?rnd([()=>biEx(0),()=>biEx(1)])():rnd([()=>biEx(2),()=>biEx(3),()=>itEx(2)])());x.set(0);x.draw();
+ let rMode='both',rSrc='guitar',side=0,fb=0;
  $('biRMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{rMode=b.dataset.m;$('biRMode').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)))});
  $('biRSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{rSrc=b.dataset.s;$('biRSrc').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)))});
  const sgn=a=>{const v=sinAz(a);return v>0?1:v<0?-1:0};
