@@ -1198,6 +1198,34 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .mx-lab .mx-tp{background:linear-gradient(120deg,#162b36,#0c1720);border-color:#34515c}
 @media(max-width:600px){.mx-lab .mx-stagebox{padding:6px}.mx-lab .mx-deskbox{padding:6px}.mx-lab .mx-strip{padding:10px 4px 8px}.mx-lab .mx-ms button{height:40px}.mx-lab .mx-mm{height:auto;margin:0 8px}.mx-lab .mx-mm i{width:100px;height:7px}.mx-lab .mx-meter.mx-mm::before,.mx-lab .mx-meter.mx-mm::after{display:none}}
 
+/* Compact console, revision 2 */
+.mx-lab .mx-stagebox{padding:7px 10px;margin-top:8px}
+.mx-lab .mx-tp{padding:6px 8px;gap:6px;margin-top:6px}
+.mx-lab .mx-tp .btn{min-height:32px}
+.mx-lab .mx-lbl{margin:8px 0 5px}
+.mx-lab .mx-read{padding:5px 8px;margin-top:4px;gap:3px 12px;font-size:11px}
+.mx-lab .mx-presets{margin-top:5px;gap:4px}
+.mx-lab .mx-presets .btn{min-height:26px;padding:0 8px;font-size:11px}
+.mx-lab .mx-deskbox{padding:6px;gap:6px}
+.mx-lab .mx-strip{padding:6px 4px 5px;gap:4px}
+.mx-lab .mx-name{min-height:25px;flex-direction:row;justify-content:center;gap:3px;font-size:10px;padding:0}
+.mx-lab .mx-name svg{width:20px;height:23px;flex:none}
+.mx-lab .mx-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-lab .mx-knobs{flex-direction:row;justify-content:center;gap:2px}
+.mx-lab .mx-knob{min-width:0;gap:1px}
+.mx-lab .mx-knob svg{width:min(44px,100%);height:auto}
+.mx-lab .mx-knob b{font-size:9px;padding:2px;letter-spacing:-.3px}
+.mx-lab .mx-knob>span{font-size:8px}
+.mx-lab .mx-fd{height:104px;margin-top:7px;gap:6px}
+.mx-lab .mx-db{padding:2px 4px;font-size:10px}
+.mx-lab .mx-ms button{height:26px}
+.mx-lab .mx-master{padding:6px;gap:5px}
+.mx-lab .mx-mm{height:104px;margin-top:7px}
+.mx-lab .mx-master input[type=range]{height:60px}
+.mx-lab #mxStage{max-height:230px}
+@media(min-width:901px){.mx-lab .mx-deskbox{grid-template-columns:minmax(0,1fr) 76px}}
+@media(max-width:900px){.mx-lab .mx-knob svg{width:44px}.mx-lab .mx-name{font-size:11px}}
+@media(max-width:600px){.mx-lab #mxStage{max-height:none}.mx-lab .mx-name{min-height:30px;font-size:10px}.mx-lab .mx-ms button{height:36px}.mx-lab .mx-mm{height:auto}.mx-lab .mx-master input[type=range]{height:auto}}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
 <a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
@@ -1557,16 +1585,18 @@ const ST_W=900,ST_H=312,ST_CX=450,ST_CY=276,ST_RO=245,ST_RI=175,ST_ANG=70;
 const stXY=(a,r)=>[ST_CX+r*Math.sin(a*DEG),ST_CY-r*Math.cos(a*DEG)];
 // separa marcas que caen en el mismo sitio; la marca fina en el arco indica siempre el valor exacto
 function spread(items,gap){const s=items.slice().sort((a,b)=>a.a-b.a);for(let k=0;k<40;k++){let mv=false;for(let i=1;i<s.length;i++){const d=s[i].d-s[i-1].d;if(d<gap){const p=(gap-d)/2;s[i-1].d-=p;s[i].d+=p;mv=true}}if(!mv)break}return items}
-function mxStage(){const svg=$('mxStage');if(!svg)return;svg.setAttribute('viewBox',(svg.clientWidth&&svg.clientWidth<620)?'165 8 570 304':'0 0 '+ST_W+' '+ST_H);const m=MX.mode,useL=m==='level'||m==='both',useT=m==='time'||m==='both';
- let g='<defs><pattern id="stGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#557b8b" stroke-opacity=".12" stroke-width=".7"/></pattern><radialGradient id="stBg" cx="50%" cy="100%" r="85%"><stop offset="0" stop-color="#10303c"/><stop offset="1" stop-color="#050b10"/></radialGradient><filter id="stG" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="'+ST_W+'" height="'+ST_H+'" rx="14" fill="url(#stBg)"/><rect width="'+ST_W+'" height="'+ST_H+'" rx="14" fill="url(#stGrid)"/>';for(const a of [-70,-50,-30,0,30,50,70]){const [x,y]=stXY(a,ST_RO);g+='<path d="M'+ST_CX+' '+ST_CY+'L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#426674" stroke-opacity=".32" stroke-width=".8"/>'}
- for(const [r,lab,col,on] of [[ST_RO,'NIVEL','#ffa44a',useL],[ST_RI,'TIEMPO','#e9f6ff',useT]]){const [x1,y1]=stXY(-ST_ANG-4,r),[x2,y2]=stXY(ST_ANG+4,r);
-  g+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'A'+r+' '+r+' 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-opacity="'+(on?.45:.15)+'" stroke-width="'+(on?2:1.5)+'" stroke-dasharray="'+(on?'none':'2 9')+'"/>';
-  const [lx,ly]=stXY(-ST_ANG,r);g+='<text x="'+(lx+9).toFixed(0)+'" y="'+(ly+22).toFixed(0)+'" fill="'+col+'" fill-opacity="'+(on?.85:.4)+'" font-size="11.5" font-weight="800" letter-spacing="1.2">'+lab+(on?'':' · no se aplica')+'</text>'}
- for(const [a,t] of [[-ST_ANG,'I'],[0,'C'],[ST_ANG,'D']]){const [x,y]=stXY(a,ST_RO+24);g+='<text x="'+x.toFixed(0)+'" y="'+(y+4).toFixed(0)+'" text-anchor="middle" fill="#9ab0c2" font-size="13" font-weight="800">'+t+'</text>'}
- // oyente
- g+='<g transform="translate('+ST_CX+' '+(ST_CY+6)+')"><path d="M-62 4c6-18 30-24 62-24s56 6 62 24" fill="#16303d" stroke="#35566a"/><circle r="24" cy="-6" fill="#d6a184"/><circle r="22.5" cy="-4" fill="#2d221c"/><circle cx="-25" cy="-6" r="4.5" fill="'+C_L+'"/><circle cx="25" cy="-6" r="4.5" fill="'+C_R+'"/></g><text x="'+ST_CX+'" y="'+(ST_CY-40)+'" text-anchor="middle" fill="#6f8796" font-size="10" letter-spacing="1.6">OYENTE</text>';
+function mxStage(){const svg=$('mxStage');if(!svg)return;svg.setAttribute('viewBox',(svg.clientWidth&&svg.clientWidth<620)?'130 0 640 312':'65 0 770 312');const m=MX.mode,useL=m==='level'||m==='both',useT=m==='time'||m==='both';
+ const arc=(r,a=78)=>{const [x,y]=stXY(-a,r),[xx,yy]=stXY(a,r);return 'M'+x+' '+y+'A'+r+' '+r+' 0 0 1 '+xx+' '+yy};
+ const deck=arc(266)+'L'+(ST_CX+260)+' 282Q450 322 190 282Z';
+ let g='<defs><linearGradient id="stFloor" x2="0" y2="1"><stop stop-color="#29333b"/><stop offset="1" stop-color="#101c26"/></linearGradient><radialGradient id="stBg"><stop stop-color="#172b35"/><stop offset="1" stop-color="#050b12"/></radialGradient><pattern id="stWood" width="72" height="13" patternUnits="userSpaceOnUse"><path d="M0 0H72M36 0V13" stroke="#99b1bc" stroke-opacity=".09" fill="none"/><path d="M4 5H30M42 8H69" stroke="#000" stroke-opacity=".15"/></pattern><filter id="stG" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="stHead" x2="1" y2="1"><stop stop-color="#cba48b"/><stop offset="1" stop-color="#785b4d"/></linearGradient></defs><rect width="900" height="312" rx="14" fill="url(#stBg)"/><path d="'+deck+'" fill="#030609" transform="translate(0 7)"/><path d="'+deck+'" fill="url(#stFloor)" stroke="#56727e" stroke-width="1.5"/><path d="'+deck+'" fill="url(#stWood)"/><path d="'+arc(265)+'" stroke="#47b8c5" stroke-width="5" opacity=".22" fill="none" filter="url(#stG)"/><path d="'+arc(265)+'" stroke="#7199a5" stroke-width="1" fill="none"/>';
+ for(const [r,lab,col,on,max,unit] of [[ST_RO,'NIVEL','#ffa44a',useL,20,'dB'],[ST_RI,'TIEMPO','#58e5ef',useT,700,'µs']]){
+ g+='<path d="'+arc(r)+'" fill="none" stroke="#050a10" stroke-width="11"/><path d="'+arc(r)+'" fill="none" stroke="'+col+'" stroke-width="6" opacity="'+(on?.34:.08)+'" filter="url(#stG)"/><path d="'+arc(r)+'" fill="none" stroke="'+col+'" stroke-width="2" opacity="'+(on?.85:.22)+'"/>';
+ for(const a of [-70,-35,0,35,70]){const [x,y]=stXY(a,r-5),[xx,yy]=stXY(a,r+5),[tx,ty]=stXY(a,r-18);g+='<path d="M'+x+' '+y+'L'+xx+' '+yy+'" stroke="'+col+'" opacity=".65"/><text x="'+tx+'" y="'+(ty+3)+'" text-anchor="middle" fill="'+col+'" opacity="'+(on?.9:.4)+'" font-size="10" font-weight="700">'+(a===0?'C':Math.abs(a)/70*max)+'</text>'}
+ const [lx,ly]=stXY(-78,r);g+='<text x="'+(lx-8)+'" y="'+(ly+19)+'" text-anchor="start" fill="'+col+'" font-size="11" font-weight="800">'+lab+' · '+unit+'</text>'}
+ g+='<text x="192" y="286" fill="#9bb9c6" font-size="12" font-weight="800">IZQUIERDA</text><text x="708" y="286" text-anchor="end" fill="#9bb9c6" font-size="12" font-weight="800">DERECHA</text>';
+ g+='<g transform="translate(450 276)"><ellipse cy="9" rx="49" ry="17" fill="#05090d" opacity=".8"/><path d="M-50 17Q-44 -5 -24 -8H24Q44 -5 50 17" fill="#263d4c" stroke="#52717e"/><ellipse cy="-7" rx="23" ry="27" fill="url(#stHead)" stroke="#b89984"/><path d="M-20 -20Q0 -37 20 -20L19 3Q0 21 -19 3Z" fill="#302824"/><path d="M-27 -6V-14Q-27 -43 0 -43Q27 -43 27 -14V-6" fill="none" stroke="#91a8b4" stroke-width="5"/><rect x="-32" y="-17" width="10" height="23" rx="4" fill="#36e5ed" stroke="#9cffff"/><rect x="22" y="-17" width="10" height="23" rx="4" fill="#ffa44a" stroke="#ffce97"/></g><text x="450" y="306" text-anchor="middle" fill="#9bb9c6" font-size="10" letter-spacing="2">OYENTE</text>';
  if(MX.hidden){svg.innerHTML=g+'<rect width="'+ST_W+'" height="'+ST_H+'" rx="14" fill="#050b10" fill-opacity=".92"/><text x="'+ST_CX+'" y="'+(ST_H/2-6)+'" text-anchor="middle" fill="#d6a5ff" font-size="16" font-weight="800">Escenario oculto durante el reto</text><text x="'+ST_CX+'" y="'+(ST_H/2+18)+'" text-anchor="middle" fill="#b8a3cc" font-size="12">Escucha la mezcla y responde abajo</text>';return}
- const L=MX.tr.map((t,i)=>({i,a:t.lvl/MX_LMAX*ST_ANG,d:t.lvl/MX_LMAX*ST_ANG})),T=MX.tr.map((t,i)=>({i,a:t.tim/MX_TMAX*ST_ANG,d:t.tim/MX_TMAX*ST_ANG}));spread(L,9.5);spread(T,7);
+ const L=MX.tr.map((t,i)=>({i,a:t.lvl/MX_LMAX*ST_ANG,d:t.lvl/MX_LMAX*ST_ANG})),T=MX.tr.map((t,i)=>({i,a:t.tim/MX_TMAX*ST_ANG,d:t.tim/MX_TMAX*ST_ANG}));spread(L,10);spread(T,8);
  // conexiones y aviso de pistas contrarias
  MX.tr.forEach((t,i)=>{const col=MXT[i].col,[xo,yo]=stXY(L[i].d,ST_RO),[xi,yi]=stXY(T[i].d,ST_RI),contra=t.lvl*t.tim<0&&Math.abs(t.lvl)>=1&&Math.abs(t.tim)>=35,dim=!mxAudible(i);
   g+='<path d="M'+xo.toFixed(1)+' '+yo.toFixed(1)+'L'+xi.toFixed(1)+' '+yi.toFixed(1)+'" stroke="'+col+'" stroke-opacity="'+(dim?.15:contra?.75:.3)+'" stroke-width="'+(contra?1.6:1.2)+'"'+(contra?' stroke-dasharray="5 5"':'')+'/>';
@@ -1577,7 +1607,7 @@ function mxStage(){const svg=$('mxStage');if(!svg)return;svg.setAttribute('viewB
  MX.tr.forEach((t,i)=>{const col=MXT[i].col,[x,y]=stXY(T[i].d,ST_RI),sel=MX.sel===i,dim=!mxAudible(i),on=useT;
   g+='<g class="mx-tok" data-i="'+i+'" data-k="t" opacity="'+(dim?.3:1)+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(sel?12:10)+'" fill="'+(on?col:'#050b10')+'" fill-opacity="'+(on?.9:1)+'" stroke="'+col+'" stroke-width="2"'+(on?'':' stroke-dasharray="3 3"')+'/></g>'});
  MX.tr.forEach((t,i)=>{const col=MXT[i].col,[x,y]=stXY(L[i].d,ST_RO),sel=MX.sel===i,dim=!mxAudible(i),on=useL;
-  g+='<g class="mx-tok" data-i="'+i+'" data-k="l" opacity="'+(dim?.3:1)+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+(sel?'<circle r="27" fill="'+col+'" fill-opacity=".22" filter="url(#stG)"/>':'')+'<circle class="mx-hit" r="32" fill="transparent" pointer-events="all"/><circle r="'+(sel?21:19)+'" fill="#0b1a22" stroke="'+col+'" stroke-width="'+(sel?2.6:2)+'"'+(on?'':' stroke-dasharray="4 4"')+'/>'+mxIcon(MXT[i].icon,col,.95)+'</g>';
+  g+='<g class="mx-tok" data-i="'+i+'" data-k="l" opacity="'+(dim?.3:1)+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+(sel?'<circle r="27" fill="'+col+'" fill-opacity=".30" filter="url(#stG)"/><circle r="25" fill="none" stroke="'+col+'" stroke-opacity=".7"/>':'')+'<circle class="mx-hit" r="32" fill="transparent" pointer-events="all"/><circle r="'+(sel?21:19)+'" fill="#142630" stroke="'+col+'" stroke-width="'+(sel?2.6:2)+'"'+(on?'':' stroke-dasharray="4 4"')+'/>'+mxIcon(MXT[i].icon,col,.95)+'</g>';
   if(sel)g+='<text x="'+x.toFixed(0)+'" y="'+(y-27).toFixed(0)+'" text-anchor="middle" fill="'+col+'" font-size="12" font-weight="800" stroke="#050b10" stroke-width="3" paint-order="stroke">'+MXT[i].name+'</text>'});
  svg.innerHTML=g}
 function stageDrag(svg){let pid=null,idx=-1;
@@ -1589,7 +1619,7 @@ function stageDrag(svg){let pid=null,idx=-1;
 /* ---------- mesa ---------- */
 function mxDesk(){const d=$('mxDesk');if(!d)return;const fa=document.activeElement,fid=fa&&d.contains(fa)?fa.id:null;
  d.innerHTML=MXT.map((t,i)=>{const s=MX.tr[i],hid=MX.hidden;return '<div class="mx-strip'+(MX.sel===i?' sel':'')+(mxAudible(i)?'':' off')+'" data-i="'+i+'" style="--c:'+t.col+'"><button class="mx-name" data-sel="'+i+'"><svg viewBox="-16 -18 32 36" width="22" height="24">'+mxIcon(t.icon,t.col,.9)+'</svg><span>'+t.name+'</span></button>'+
-  '<div class="mx-knobs'+(hid?' mx-hid':'')+'">'+knob('mxL'+i,'Nivel',hid?0:s.lvl,-MX_LMAX,MX_LMAX,hid?()=>'?':fmtL,'#ffa44a')+knob('mxT'+i,'Tiempo',hid?0:s.tim,-MX_TMAX,MX_TMAX,hid?()=>'?':fmtT,'#e9f6ff')+'</div>'+
+  '<div class="mx-knobs'+(hid?' mx-hid':'')+'">'+knob('mxL'+i,'Nivel',hid?0:s.lvl,-MX_LMAX,MX_LMAX,hid?()=>'?':fmtL,'#ffa44a')+knob('mxT'+i,'Tiempo',hid?0:s.tim,-MX_TMAX,MX_TMAX,hid?()=>'?':fmtT,'#58e5ef')+'</div>'+
   '<div class="mx-fd">'+fader(i,s.fad)+'<div class="mx-meter" id="mxM'+i+'"><i></i><i></i></div></div><b class="mx-db">'+fmtF(s.fad)+'</b>'+
   '<div class="mx-ms"><button class="mx-m" data-m="'+i+'" aria-pressed="'+s.mute+'" title="Silenciar">M</button><button class="mx-s" data-s="'+i+'" aria-pressed="'+s.solo+'" title="Solo">S</button></div></div>'}).join('');
  MXT.forEach((t,i)=>{const s=MX.tr[i];if(!MX.hidden){dragCtl($('mxL'+i),()=>s.lvl,v=>{s.lvl=v;mxSelect(i,true);mxChange('knob')},-MX_LMAX,MX_LMAX,.5,0,false);dragCtl($('mxT'+i),()=>s.tim,v=>{s.tim=v;mxSelect(i,true);mxChange('knob')},-MX_TMAX,MX_TMAX,5,0,false)}
@@ -1599,7 +1629,7 @@ function mxDesk(){const d=$('mxDesk');if(!d)return;const fa=document.activeEleme
  d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const t=MX.tr[+b.dataset.s];t.solo=!t.solo;mxChange('solo')});
  if(fid){const e=$(fid);if(e)e.focus({preventScroll:true})}}
 // al girar un mando solo se actualiza ese mando (no se regenera la mesa: el arrastre no se corta)
-function mxKnobRefresh(){MXT.forEach((t,i)=>{const s=MX.tr[i];for(const [id,v,min,max,f,c] of [['mxL'+i,s.lvl,-MX_LMAX,MX_LMAX,fmtL,'#ffa44a'],['mxT'+i,s.tim,-MX_TMAX,MX_TMAX,fmtT,'#e9f6ff']]){const el=$(id);if(!el||MX.hidden)continue;const tmp=document.createElement('div');tmp.innerHTML=knob(id,'',v,min,max,f,c);const nw=tmp.querySelector('svg');el.innerHTML=nw.innerHTML;el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',f(v));el.parentElement.querySelector('b').textContent=f(v)}
+function mxKnobRefresh(){MXT.forEach((t,i)=>{const s=MX.tr[i];for(const [id,v,min,max,f,c] of [['mxL'+i,s.lvl,-MX_LMAX,MX_LMAX,fmtL,'#ffa44a'],['mxT'+i,s.tim,-MX_TMAX,MX_TMAX,fmtT,'#58e5ef']]){const el=$(id);if(!el||MX.hidden)continue;const tmp=document.createElement('div');tmp.innerHTML=knob(id,'',v,min,max,f,c);const nw=tmp.querySelector('svg');el.innerHTML=nw.innerHTML;el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',f(v));el.parentElement.querySelector('b').textContent=f(v)}
   const fd=$('mxF'+i);if(fd){const p=(s.fad-MX_FMIN)/(MX_FMAX-MX_FMIN);fd.querySelector('.mx-rail i').style.height=(p*100).toFixed(1)+'%';fd.querySelector('.mx-cap').style.bottom='calc('+(p*100).toFixed(1)+'% - 7px)';fd.setAttribute('aria-valuenow',s.fad);fd.setAttribute('aria-valuetext',fmtF(s.fad));fd.closest('.mx-strip').querySelector('.mx-db').textContent=fmtF(s.fad)}
   const st=document.querySelector('.mx-strip[data-i="'+i+'"]');if(st){st.classList.toggle('off',!mxAudible(i));st.classList.toggle('sel',MX.sel===i);st.querySelector('[data-m]').setAttribute('aria-pressed',String(s.mute));st.querySelector('[data-s]').setAttribute('aria-pressed',String(s.solo))}})}
 function mxSelect(i,quiet){MX.sel=i;if(!quiet){mxKnobRefresh();mxStage()}}
