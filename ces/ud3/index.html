@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0e1018">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SoundLab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SoundLab · CES · Tema 3 · Localización sonora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ui:'Manrope','Avenir Next','Nunito Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+--bg:#0b1a24;--panel:#141f2e;--panel2:#181c28;--raised:#222737;--inset:#10131e;--line:#2c3548;--line2:#3c4960;
+--text:#f1f3fc;--muted:#b4bfd2;--dim:#a1acc3;--accent:#36e2e8;--ok:#36e2e8;--bad:#ff7a7a;--warn:#ffd39d;
+--electro:#36e2e8;--electro2:#26213d;--l:#36e2e8;--r:#ff9f43}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,#123540,transparent 50%),var(--bg);color:var(--text);font:15px/1.55 var(--ui)}
+a{color:var(--electro)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(18px,calc((100vw - 1180px)/2));background:#0e1018ee;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{font-size:26px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}.brand span{color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:transparent;text-decoration:none;color:var(--text);font-weight:600;font-size:14px}
+.pill:hover{border-color:var(--electro)}
+.credit{margin-left:auto;font-size:13px;color:var(--muted)}.credit b{color:var(--text)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.hero{position:relative;overflow:hidden;padding:30px 34px;border:1px solid #1f4a55;border-radius:26px;background:radial-gradient(ellipse at 10% 0%,#17444d,transparent 50%),radial-gradient(ellipse at 95% 100%,#3a2a14,transparent 45%),linear-gradient(125deg,#0f2a33,#0d1f2a 60%,#0b1a24)}
+.hero svg.wave{position:absolute;right:-30px;bottom:6px;width:52%;opacity:.25;pointer-events:none}
+.kicker{display:inline-flex;padding:6px 12px;border-radius:999px;border:1px solid #36e2e855;background:#36e2e815;color:var(--electro);font-weight:800;font-size:11px;letter-spacing:.14em}
+.hero h1{margin:10px 0 6px;font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.05em;line-height:1.04}
+.hero p{margin:0;max-width:720px;color:#c3d4e5;font-size:16px}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:14px;color:var(--dim)}
+.crumbs button{background:none;border:none;color:var(--electro);font-weight:700;padding:0}
+/* índice */
+.index{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+details.part{background:var(--panel);border:1px solid #2a3c50;border-radius:20px;overflow:hidden}
+details.part>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer}
+details.part>summary::-webkit-details-marker{display:none}
+.pnum{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#36e2e822;color:var(--electro);font:700 14px var(--mono)}
+.ptitle{display:flex;flex-direction:column}.ptitle strong{font-size:19px;font-weight:800;letter-spacing:-.02em}.ptitle span{font-size:13px;color:var(--dim)}
+.chev{margin-left:auto;transition:transform .2s;color:var(--dim)}details[open] .chev{transform:rotate(180deg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:0 20px 20px}
+.card{text-align:left;display:flex;flex-direction:column;gap:8px;min-height:150px;padding:16px 18px;border-radius:14px;border:1px solid #35445e;border-left:3px solid var(--electro);background:linear-gradient(145deg,#10303a,#0f1d27);color:var(--text)}
+.card:hover:not(:disabled){border-color:var(--electro);box-shadow:0 6px 24px #0004}
+.card:disabled{opacity:.5;cursor:default;border-left-color:var(--line2)}
+.tag{align-self:flex-start;padding:4px 8px;border-radius:999px;background:#ffffff0d;color:var(--electro);font-weight:800;font-size:10px;letter-spacing:.11em}
+.card strong{font-size:18px;line-height:1.2;letter-spacing:-.02em}.card small{color:var(--muted);font-size:13px;line-height:1.45}
+.card .go{margin-top:auto;font-size:13px;font-weight:700;color:var(--electro)}
+/* laboratorio */
+.lab{display:none;flex-direction:column;gap:16px;margin-top:10px}.lab.on{display:flex}
+.labhead h2{margin:4px 0 4px;font-size:30px;font-weight:800;letter-spacing:-.04em}.labhead p{margin:0;color:var(--muted);max-width:760px}
+.panel{background:var(--panel);border:1px solid #2a3c50;border-radius:20px;padding:20px}
+.panel h3{margin:0 0 10px;font-size:18px;font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--raised);font-weight:700;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--electro)}
+.btn.primary{background:var(--electro);border-color:var(--electro);color:#06262b}
+.btn.alt{border-color:var(--r);color:var(--r);background:transparent}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
+.lvl{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:118px;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:var(--inset);text-align:left}
+.lvl b{font:700 12px var(--mono);color:var(--electro)}.lvl span{font-size:13px;font-weight:700}.lvl i{font-style:normal;font-size:11px;color:var(--dim)}
+.lvl[aria-current=true]{border-color:var(--electro);background:#36e2e81c}
+.lvl.done b::after{content:' ✓';color:var(--ok)}
+.circ{width:100%;height:auto;display:block;background:#090e18;border:1px solid #35506b;border-radius:14px}
+.statement{font-size:16px;line-height:1.6;margin:0 0 12px}
+table.vir{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.vir th{font:700 11px var(--mono);letter-spacing:.12em;color:var(--dim);text-align:left;padding:0 6px}
+table.vir td{padding:0 6px}
+table.vir td:first-child{font-weight:800;white-space:nowrap}
+table.vir input{width:100%;min-width:70px;height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font:600 15px var(--mono)}
+table.vir input.ok{border-color:var(--ok);background:#36e2e814}
+table.vir input.bad{border-color:var(--bad);background:#ff7a7a14}
+.given{display:flex;align-items:center;height:42px;padding:0 10px;border-radius:10px;background:#ffffff08;font:600 15px var(--mono);color:var(--muted)}
+.tr-total td:first-child{color:var(--electro)}
+.msg{margin:10px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.msg.ok{background:#36e2e814;color:var(--ok);border:1px solid #36e2e855}
+.msg.bad{background:#ff7a7a12;color:#ffb3b3;border:1px solid #ff7a7a55}
+.msg.info{background:#ffffff08;color:var(--muted);border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.credit{display:none}}
+/* mapa */
+.map{display:none}.map.on{display:block}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.step{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;font-size:13px;font-weight:700}
+.step.ida{border-color:#36e2e866}.step.vuelta{border-color:#ff9f4366}
+.step[aria-current=true].ida{background:var(--l);color:#06262b}.step[aria-current=true].vuelta{background:var(--r);color:#1f1006}.step[aria-current=true].fin{background:#eaf4f6;color:#0b1a24}
+.phase{display:inline-flex;padding:4px 10px;border-radius:999px;font:700 11px var(--mono);letter-spacing:.1em}
+.phase.ida{background:#36e2e822;color:var(--l)}.phase.vuelta{background:#ff9f4322;color:var(--r)}.phase.fin{background:#eaf4f622;color:#eaf4f6}
+.why{margin:10px 0;font-size:15px;line-height:1.6}
+.formula{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--inset);border:1px solid var(--line);font:600 15px/1.7 var(--mono);overflow-x:auto;white-space:pre-wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+
+
+
+
+
+/* colores / tierra / ip */
+.wires{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.wires{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wire{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.wire .sw{height:22px;border-radius:11px;border:1px solid #ffffff33}
+.wire select{height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);padding:0 8px}
+.wire.ok{border-color:var(--ok)}.wire.bad{border-color:var(--bad)}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seqbtn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--inset);font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.seqbtn .sw{width:28px;height:12px;border-radius:6px}
+.seqbtn:disabled{opacity:.35;cursor:default}
+.picked{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;padding:8px;border-radius:12px;border:1px dashed var(--line2);background:#0b1a24;align-items:center}
+.ipsel{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.ipsel label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.ipsel select{height:46px;min-width:120px;border-radius:12px;border:1px solid var(--line2);background:var(--inset);padding:0 10px;font:700 16px var(--mono)}
+.code{font:800 56px var(--mono);letter-spacing:.02em;line-height:1}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--inset);font-size:15px}
+.qopt.ok{border-color:var(--ok);background:#36e2e814}.qopt.bad{border-color:var(--bad);background:#ff7a7a14}
+/* cuadro */
+.order{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:820px){.order{grid-template-columns:1fr}}
+.oslot{min-height:96px;border-radius:14px;border:1.5px dashed var(--line2);padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--inset);cursor:pointer;text-align:left;color:var(--text)}
+.oslot b{font:700 11px var(--mono);color:var(--dim)}.oslot.ok{border:1.5px solid var(--ok)}.oslot.bad{border:1.5px solid var(--bad)}
+.ocard{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #35506b;background:#132a36;font-weight:700;font-size:14px}
+.ocard[aria-pressed=true]{outline:2px solid var(--r);background:#2a1a0c}
+.qcard{padding:18px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.qcard h4{margin:0 0 6px;font-size:18px}.qcard p{margin:0;font-size:15px;line-height:1.6}
+.cq .dev{cursor:pointer}.cq .dev:focus-visible{outline:none}.cq .dev:focus-visible rect.body{stroke:var(--r);stroke-width:3}
+/* caída */
+.explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.explore{grid-template-columns:1fr}}
+.sl{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.sl label{display:flex;justify-content:space-between;font-size:14px;font-weight:700}.sl label b{font:700 14px var(--mono);color:var(--accent)}
+.sl input{width:100%;accent-color:var(--accent);height:26px}
+.gauge{position:relative;height:30px;border-radius:15px;background:var(--inset);border:1px solid var(--line);overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:15px;transition:width .2s}
+.gauge .lim{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--r)}
+.big{font:700 40px var(--mono);line-height:1}
+.trytab{width:100%;border-collapse:separate;border-spacing:0 6px}
+.trytab th{font:700 11px var(--mono);letter-spacing:.1em;color:var(--dim);text-align:left;padding:0 6px}
+.trytab td{padding:0 6px;font-size:14px}
+.trytab input{width:100%;min-width:70px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font:600 15px var(--mono)}
+.trytab input.ok{border-color:var(--ok);background:#36e2e814}.trytab input.bad{border-color:var(--bad);background:#ff7a7a14}
+.trytab td.sec{font:700 15px var(--mono);white-space:nowrap}
+.yn{display:inline-flex;gap:4px}.yn button{min-height:40px;min-width:46px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font-weight:700}
+.yn button[aria-pressed=true].y{background:var(--accent);color:#06262b;border-color:var(--accent)}.yn button[aria-pressed=true].n{background:#ff7a7a;color:#2a0606;border-color:#ff7a7a}
+.yn.bad button{border-color:var(--bad)}
+.scene2{width:100%;height:auto;display:block;background:#08141c;border:1px solid #35506b;border-radius:14px;font-family:var(--ui)}
+/* línea */
+.lsteps{display:flex;flex-direction:column;gap:12px}
+.lstep{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.lstep.ok{border-color:#36e2e877}.lstep.bad{border-color:#ff7a7a77}
+.lnum{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#36e2e822;color:var(--accent);font:700 15px var(--mono)}
+.lstep.ok .lnum{background:var(--accent);color:#06262b}
+.lstep h4{margin:0 0 4px;font-size:16px}.lstep .q{margin:0 0 10px;color:var(--muted);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:42px;min-width:64px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font:600 14px var(--mono)}
+.opt[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06262b}
+.opt.badc{border-color:var(--bad)}
+.chain{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;border-radius:16px;background:var(--inset);border:1px solid var(--line)}
+.chain .ck{min-width:150px;text-align:center;padding:10px 14px;border-radius:12px;border:1px dashed var(--line2)}
+.chain .ck b{display:block;font:700 22px var(--mono)}.chain .ck span{font-size:12px;color:var(--dim);font-weight:700}
+.chain .ck.on{border-style:solid;border-color:var(--accent)}.chain .lt{font:800 24px var(--mono);color:var(--r)}
+table.data{width:100%;border-collapse:collapse;font-size:14px}table.data td{padding:6px 4px;border-bottom:1px solid var(--line)}table.data td.num{text-align:right;font:600 14px var(--mono);color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.fact{padding:10px 12px;border-radius:12px;background:var(--inset);border:1px solid var(--line)}.fact span{display:block;font-size:12px;color:var(--dim);font-weight:700}.fact b{font:700 16px var(--mono)}
+/* resistencias: bandas y SMD */
+.rs-stage{display:flex;justify-content:center;margin:6px 0 4px}.rs-stage .scene2{max-width:560px!important;width:100%}
+.rs-bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.rs-band{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.rs-band h4{margin:0 0 8px;font:800 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.rs-sws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rs-sw{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#0d1923;font-size:12px;text-align:left;min-width:0}
+.rs-sw i{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid #fff4}.rs-sw small{margin-left:auto;color:var(--muted);font:600 11px var(--mono)}
+.rs-sw[aria-pressed=true]{border-color:var(--accent);background:#123540}
+.rs-smd{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;align-items:center;margin-top:10px}.rs-chip{flex:0 1 360px}
+.rs-chip svg{width:100%;max-width:360px;display:block;margin:auto}
+.rs-steps{display:flex;gap:10px}.rs-step{display:grid;gap:4px;justify-items:center}.rs-step b{font:800 26px var(--mono);color:var(--text)}.rs-step span{font-size:11px;color:var(--muted)}
+.rs-step button{width:44px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--raised);font-weight:800}
+@media(max-width:820px){.rs-bands{grid-template-columns:repeat(2,minmax(0,1fr))}.rs-sws{grid-template-columns:1fr}.rs-steps{justify-content:center}}
+/* misma identidad: ventanas del banco con el mismo ancho */
+@media(min-width:851px){#lab-bobina .el-bank,#lab-conden .el-bank{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}#lab-resist .rs-work{grid-template-columns:repeat(2,minmax(0,1fr))!important}#lab-bobina .el-bank>.el-pane:first-child,#lab-conden .el-bank>.el-pane:first-child{grid-column:auto}}
+/* modo manual: L-pad, Zobel y orden superior */
+.mx-edit{display:flex;width:100%;margin:8px 0}.mx-edit button{flex:1;white-space:nowrap}
+.mx-comp{border:1px solid var(--line);padding:6px 8px;border-radius:8px;margin:5px 0;background:#0d1923;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px}
+.mx-comp .el-input{padding:5px 6px;font-size:13px}
+.mx-group{font:800 11px var(--mono);letter-spacing:.06em;margin:10px 0 2px;text-transform:uppercase}
+.mx-target{margin-top:8px;padding:8px 9px;border:1px solid var(--line2);border-radius:8px;background:#0d1923;font:500 13px/1.5 var(--ui);display:grid;gap:4px}.mx-target:empty{display:none}.mx-target b{color:var(--text)}
+.mx-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}.mx-legend label{display:flex;align-items:center;gap:4px;cursor:pointer}.mx-legend i{display:inline-block;width:12px;height:3px}
+/* portada (estilo SoundLab Aula) */
+.install{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px 16px;padding:14px 18px;border:1px solid #28485a;border-radius:20px;background:linear-gradient(125deg,#102535,#111b2c 70%)}
+.install[hidden]{display:none}.install img{width:56px;height:56px;border-radius:13px;display:block}
+.install strong{display:block;font-size:16px}.install small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.install .install-help{grid-column:1/-1;margin:0;padding:10px 12px;background:var(--inset);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5}
+@media(max-width:560px){.install{grid-template-columns:auto 1fr}.install .btn{grid-column:1/-1;width:100%}}
+.top .brand small{font-size:13px;color:var(--dim);font-weight:400;letter-spacing:0;margin-left:2px}
+.top .brand span{color:#69e6c6}
+.school{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:12px;color:var(--muted);line-height:1.35}.school b{font-weight:500;color:#c4dbe9}
+.leds{display:flex;align-items:flex-end;gap:3px;height:34px}.leds i{width:6px;border-radius:1px;display:block;opacity:.85}
+@media(max-width:700px){.leds,.school{display:none}}
+#home{display:none;flex-direction:column;gap:20px}#home.on{display:flex}
+.cover{position:relative;overflow:hidden;padding:clamp(25px,4vw,48px);border:1px solid #28485a;border-radius:26px;background:radial-gradient(ellipse at 10% 0%,#183f46,transparent 45%),radial-gradient(ellipse at 90% 0%,#262741,transparent 42%),linear-gradient(125deg,#102535,#111b2c 60%,#0d1624)}
+.cover .eb{display:inline-flex;align-items:center;gap:8px;color:#69e6c6;background:#69e6c615;border:1px solid #69e6c62c;padding:7px 12px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:.14em}
+.cover .eb::before{content:'';width:7px;height:7px;border-radius:50%;background:#69e6c6;box-shadow:0 0 8px #69e6c6}
+.cover h1{position:relative;z-index:1;font-size:clamp(35px,5vw,63px);letter-spacing:-.05em;line-height:1.04;margin:14px 0 12px;color:#eef6ff;font-weight:800}
+.cover h1 em{font-style:normal;color:#69e6c6}
+.cover p{position:relative;z-index:1;font-size:clamp(15px,1.8vw,19px);max-width:740px;color:#c3d4e5;line-height:1.6;margin:0}
+.cover .meta{position:relative;z-index:1;color:#a7c7d3;font-size:13px;letter-spacing:.04em;margin-top:24px}
+.cover .wv{position:absolute;right:-30px;bottom:15px;width:55%;opacity:.3;pointer-events:none}
+.courses{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.courses{grid-template-columns:1fr}}
+.course{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:11px;padding:25px;border-radius:18px;min-height:280px;border:1px solid #355365;border-left:4px solid #69e6c6;background:linear-gradient(145deg,#172b3b,#14202d);color:var(--text)}
+.course.el{border-color:#4d526f;border-left-color:#b4a9ff;background:linear-gradient(145deg,#292a43,#162332)}
+.course:hover:not(:disabled){box-shadow:0 6px 24px #0004;border-color:#69e6c6}.course.el:hover{border-color:#b4a9ff}
+.course:disabled{cursor:default}
+.course .num{font-size:11px;letter-spacing:.15em;color:#6ee7a8;font-weight:800}.course.el .num{color:#b4a9ff}
+.course .ic{position:absolute;right:28px;top:26px;opacity:.16;color:#a6e2fc}
+.course strong{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.035em;font-weight:800}
+.course small{font-size:15px;font-weight:700;color:#c3d4e5}
+.course .cnt{font-size:13px;color:#b8c9d9;padding:6px 12px;border-radius:999px;border:1px solid #ffffff1c;background:#ffffff08}
+.course .lk{margin-top:auto;color:#69e6c6;font-weight:800;padding:8px 14px;border-radius:999px;border:1px solid #ffffff1c;background:#ffffff08}.course.el .lk{color:#c6bbff}
+.credit2{text-align:center;font-size:13px;color:var(--muted)}.credit2 b{color:#c4dbe9;font-weight:700}
+.snote{font-size:13px;color:#a9bdd0;padding:12px 14px;border-radius:12px;border:1px solid #26394b;background:#ffffff04;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+#electroView{display:none;flex-direction:column;gap:18px}#electroView.on{display:flex}
+#cesView{display:none;flex-direction:column;gap:18px}#cesView.on{display:flex}#cesIndex{display:none}#cesIndex.on{display:block}#ud2Index{display:none}#ud2Index.on{display:block}
+.ecover{position:relative;overflow:hidden;padding:clamp(24px,3.5vw,40px);border:1px solid #4d526f;border-radius:26px;background:radial-gradient(ellipse at 10% 0%,#2a2350,transparent 50%),linear-gradient(125deg,#292a43,#162332 60%,#0d1624)}
+.ecover .num{font-size:12px;letter-spacing:.15em;color:#b4a9ff;font-weight:800}
+.ecover h1{margin:10px 0 8px;font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;line-height:1.04;font-weight:800}
+.ecover p{margin:0;color:#c3d4e5;font-size:17px;max-width:720px}
+.uds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ud{position:relative;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:150px;padding:18px 20px;border-radius:16px;border:1px solid #4d526f;border-left:4px solid #b4a9ff;background:linear-gradient(145deg,#26213d,#181d2b);color:var(--text)}
+.ud:hover:not(:disabled){border-color:#b4a9ff;box-shadow:0 6px 24px #0004}
+.ud:disabled{opacity:.55;cursor:default;border-left-color:#4d526f}
+.card.soon{opacity:.5;cursor:not-allowed;filter:grayscale(.5)}.card.soon:hover{transform:none;box-shadow:none}.card.soon .go{color:var(--dim)}.course:disabled{opacity:.55;cursor:default;filter:grayscale(.5)}.soonb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;border:1px solid #4d5d6c;color:var(--dim);font:700 11px var(--mono);vertical-align:middle}
+.ud .c{font:700 12px var(--mono);color:#b4a9ff;letter-spacing:.1em}.ud strong{font-size:20px;line-height:1.2;letter-spacing:-.02em}.ud small{color:var(--muted);font-size:13px}
+.ud .st{margin-top:auto;font-size:13px;font-weight:800;color:#c6bbff}
+/* reparto */
+.how{background:var(--panel);border:1px solid #2a3c50;border-radius:20px}
+.how>summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.how>summary::-webkit-details-marker{display:none}
+.how .in{padding:0 20px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.box2{padding:14px 16px;border-radius:14px;background:var(--inset);border:1px solid var(--line)}
+.box2 h4{margin:0 0 6px;font-size:15px}
+.f{font:600 15px var(--mono);color:var(--accent)}
+table.eq{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.eq th{font:700 11px var(--mono);letter-spacing:.1em;color:var(--dim);text-align:left;padding:0 6px}
+table.eq td{padding:0 6px;font-size:14px}
+table.eq td.num{font:600 14px var(--mono);color:var(--muted);white-space:nowrap}
+table.eq input{width:100%;min-width:70px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font:600 15px var(--mono)}
+table.eq input.ok,.mini input.ok{border-color:var(--ok);background:#36e2e814}
+table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
+.mini{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.mini label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+.mini input{width:140px;height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--inset);font:600 15px var(--mono)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border-radius:14px;border:1px dashed var(--line2);background:var(--inset)}
+.chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:12px;border:1px solid #35506b;background:#132a36;cursor:grab;text-align:left;font-size:13px;font-weight:700;line-height:1.25;touch-action:none}
+.chip small{font:600 12px var(--mono);color:var(--muted)}
+.chip .ia{color:var(--accent)}
+.chip[aria-pressed=true]{outline:2px solid var(--r);outline-offset:1px;background:#2a1a0c}
+.chip .x{display:none}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.phases{grid-template-columns:1fr}}
+.phase-col{border-radius:16px;background:var(--panel2);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.phase-col h4{margin:0;display:flex;align-items:center;gap:8px;font-size:16px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid #ffffff55}
+.slot{min-height:74px;border-radius:12px;border:1.5px dashed var(--line2);padding:8px;display:flex;flex-direction:column;gap:6px;background:#0b1a24;cursor:pointer}
+.slot .sh{display:flex;justify-content:space-between;font:700 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+.slot.over{border-color:var(--bad);background:#ff7a7a10}.slot.over .sh b{color:var(--bad)}
+.slot.hot{border-color:var(--r)}
+.slot .chip{width:100%}
+.bar{height:12px;border-radius:6px;background:var(--inset);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px}
+.bar .tg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--r)}
+.ptot{display:flex;justify-content:space-between;font:700 14px var(--mono)}
+.scheme{width:100%;height:auto;display:block;background:#08141c;border:1px solid #35506b;border-radius:14px;margin-top:12px;font-family:var(--ui)}.scheme .sk{cursor:pointer}.scheme .sk:focus-visible{outline:none}.scheme .sk:focus-visible circle{stroke:var(--r)}
+/* polímetro */
+.meter{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:24px;background:linear-gradient(160deg,#ffb066,#ff9f43);color:#2a1504;border:3px solid #2a1504}
+.lcd{border-radius:12px;background:#b9c9a3;color:#162012;padding:12px 16px;border:3px solid #2a1504;box-shadow:inset 0 3px 8px #0005}
+.lcd .read{font:700 44px/1 var(--mono);text-align:right;letter-spacing:.02em}.lcd .unit{font:700 16px var(--mono);text-align:right}.lcd .mode{font:700 12px var(--mono)}
+.sel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sel button{min-height:46px;border-radius:12px;border:2px solid #2a1504;background:#2a1a0c;color:#ffd9b0;font-weight:800;font-size:14px}
+.sel button[aria-pressed=true]{background:#06262b;color:#36e2e8;box-shadow:inset 0 0 0 2px #36e2e8}
+.hint{font-size:13px;font-weight:700;line-height:1.45}
+.scene,.circ{font-family:var(--ui)}.scene{width:100%;height:auto;display:block;background:#090e18;border:1px solid #35506b;border-radius:14px;user-select:none}
+.scene .pt{cursor:pointer}.scene .hot{cursor:pointer}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tasks li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--inset);border:1px solid var(--line)}
+.tasks li .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800}
+.tasks li.done{border-color:#36e2e855}.tasks li.done .box{background:var(--ok);border-color:var(--ok);color:#06262b}
+.tasks li .ex{display:none;font-size:13px;color:var(--muted);margin-top:4px}.tasks li.done .ex{display:block}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px}
+.seg button{min-height:38px;padding:0 14px;border-radius:999px;border:none;background:transparent;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--electro);color:#06262b}
+.safety{margin-top:22px;padding:10px 12px;border-radius:10px;border:1px solid #4a3a1d;background:#1f1a12;color:var(--warn);font-size:13px}
+.foot{margin-top:14px;text-align:center;font-size:12px;color:var(--dim)}.foot b{color:#c4dbe9}
+.stp{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);font:700 13px var(--mono);color:var(--dim)}
+.stp.cur{border-color:var(--electro);color:var(--electro)}
+.stp.on{background:#36e2e814;border-color:var(--ok);color:var(--ok)}
+.rtstep.locked{opacity:.42}
+.rtstep.locked h3::after{content:'  · se desbloquea al resolver el paso anterior';font:600 12px var(--mono);color:var(--dim)}
+#lab-reto .rtprog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+#lab-reto .rtprog button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-height:66px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--inset);color:var(--muted);font:700 13px var(--ui)}
+#lab-reto .rtprog button small{font:700 10px var(--mono);letter-spacing:.07em;color:var(--dim)}
+#lab-reto .rtprog button[aria-current="step"]{border-color:var(--accent);background:#36e2e810;color:var(--accent)}
+#lab-reto .rtprog button.is-done small{color:var(--ok)}
+#lab-reto .rtprog button:disabled{opacity:.48;cursor:default}
+#lab-reto .rt-progress{font-size:12px;color:var(--muted);margin:10px 0 0}
+#lab-reto .rtstep[hidden]{display:none}
+#lab-reto .rtstep{scroll-margin-top:85px;min-width:0}
+#lab-reto .rt-intro{font-size:14px;color:var(--muted)}
+#lab-reto .rt-dep{font:600 13px/1.6 var(--mono);color:var(--muted);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--inset);overflow-wrap:anywhere}
+#lab-reto .rt-transfer{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px;margin:12px 0}
+#lab-reto .rt-transfer .fact{margin:0;min-width:0;padding:9px 10px}
+#lab-reto .rt-transfer .fact b{font-size:15px;overflow-wrap:anywhere}
+#lab-reto .rt-transfer .fact.is-pending b{color:var(--dim)}
+#lab-reto .rt-source{margin:0}
+#lab-reto .rt-source td{padding:5px 7px;font-size:13px}
+#lab-reto .rt-calcbox h4{margin:0 0 8px;font-size:13px;color:var(--muted)}
+
+#lab-reto .rt-calcbox{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
+#lab-reto .rt-calcbox .row{margin-top:12px}
+#lab-reto .eq input{max-width:100px;height:36px}
+#lab-reto .rt-scene{margin:12px 0 16px}
+#lab-reto .rt-scheme-wrap{margin:12px 0 16px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0c1821}
+#lab-reto .rt-scheme-wrap .scheme{margin:0;border:0;min-width:560px}
+#lab-reto .rt-phasegrid{display:grid;gap:9px}
+#lab-reto .rt-phase{border:1px solid var(--line);border-left:4px solid var(--phase);border-radius:12px;background:var(--inset);padding:10px}
+#lab-reto .rt-phasehead{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px}
+#lab-reto .rt-sockets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#lab-reto .rt-socket{padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+#lab-reto .rt-socket strong{display:block;font:700 13px var(--mono);margin-top:5px}
+#lab-reto .rt-socket i{display:block;height:5px;border-radius:4px;background:var(--phase);margin-top:7px;max-width:100%}
+#lab-reto .rt-socket.over{border-color:var(--bad);color:var(--bad)}
+#lab-reto .rt-socket.over i{background:var(--bad)}
+@media(max-width:700px){#lab-reto .rtprog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.probest{margin:10px 0 0;font:600 14px var(--mono);color:var(--muted)}
+.probest .pr{display:inline-block;padding:2px 8px;border-radius:6px;font:800 12px var(--ui);margin-right:4px}
+.probest .pr.r{background:#ff4d4d;color:#fff}.probest .pr.b{background:#e6e6e6;color:#111}.probest .pr.k{background:#ff9f43;color:#2a1504}
+.tasks li.cur{border-color:var(--electro);box-shadow:0 0 0 1px var(--electro) inset}
+.tasks li .now{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;background:var(--electro);color:#06262b;font:800 10px var(--mono);vertical-align:2px}
+.seg{flex-wrap:wrap}
+.rp-checkline{list-style:none;margin:8px 0 0;padding:10px 12px;background:var(--inset);border:1px solid var(--line);border-radius:10px;display:grid;gap:4px;font-size:13px;line-height:1.45}.rp-checkline li span{display:inline-block;width:18px;font-weight:800}.rp-checkline li.ok span{color:var(--ok)}.rp-checkline li.bad span{color:var(--bad)}.rp-checkline li.warn span{color:var(--warn)}.rp-checkline b{margin-right:3px}
+.ln-why{margin:8px 0 0;padding:10px 12px 10px 28px;background:var(--inset);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.5;display:grid;gap:6px}
+
+/* Shared spatial layout with Reparto de cargas */
+#lab-reto .rp-calc .panel,#lab-reto .rp-board .phase-col{min-width:0}
+#lab-reto .rp-board{display:grid;grid-template-columns:minmax(170px,.68fr) minmax(0,2.4fr);gap:12px;align-items:start;margin-top:12px}
+#lab-reto .rp-bank{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--inset)}
+#lab-reto .rp-bank .tray{padding:7px;gap:6px;border:0;background:transparent;max-height:570px;overflow:auto;margin-top:8px}
+#lab-reto .rp-bank .chip{width:100%;padding:8px 9px;border-radius:8px}
+#lab-reto .rp-board .phases{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lab-reto .rp-board .phase-col{padding:9px;gap:8px;border-radius:12px}
+#lab-reto .rp-board .slot{padding:6px;min-height:62px;border-radius:9px}
+#lab-reto .rp-board .slot .sh{flex-wrap:wrap;gap:3px;letter-spacing:0;font-size:10px}
+#lab-reto .rp-board .slot .chip{padding:7px 8px;border-radius:8px;font-size:12px;overflow-wrap:anywhere}
+#lab-reto .rp-board .ptot{flex-wrap:wrap;gap:3px;font-size:12px}
+#lab-reto .rp-board h4{font-size:15px;flex-wrap:wrap}
+#lab-reto .rp-scheme{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--inset);padding:10px 12px}
+#lab-reto .rp-scheme summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+#lab-reto .rp-scheme .scheme{margin-top:10px}
+#lab-reto .rp-stagefooter{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#lab-reto .rp-help{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+#lab-reto .rp-count{font:700 12px var(--mono);color:var(--accent)}
+@media(max-width:1050px){#lab-reto .rp-board{grid-template-columns:1fr}#lab-reto .rp-bank .tray{max-height:none;display:flex;flex-wrap:wrap}#lab-reto .rp-bank .chip{width:auto;max-width:100%}}
+@media(max-width:730px){#lab-reto .rp-calc{grid-template-columns:1fr}#lab-reto .rp-board .phases{grid-template-columns:1fr}#lab-reto .rp-table{max-height:390px}#lab-reto .rp-worknav button{padding:10px}}
+#lab-reto .rp-board{display:flex;flex-direction:column;gap:12px}
+#lab-reto .rp-board>div{width:100%;box-sizing:border-box}
+#lab-reto .rp-bank .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(137px,1fr));gap:7px;max-height:205px;overflow:auto;padding:2px}
+#lab-reto .rp-bank .chip,#lab-reto .rp-board .slot .chip{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:7px;width:100%;max-width:none;min-height:48px}
+#lab-reto .rp-chiptext{min-width:0;display:block;overflow-wrap:anywhere;line-height:1.2}
+#lab-reto .rp-chiptext small{display:block;margin-top:3px;font-size:11px}
+#lab-reto .rp-miniature{width:36px;height:36px;display:block;flex:none;pointer-events:none}
+#lab-reto .rp-scheme{padding:0;margin:0;overflow:auto;background:#08141c;border-radius:14px}
+#lab-reto .rp-scheme .scheme{margin:0;border:0;border-radius:0;min-width:620px}
+#lab-reto .scheme .sk.hot .rp-hit{fill:#36e2e81b;stroke:#36e2e8;stroke-dasharray:4 3}
+#lab-reto .scheme .sk:focus-visible .rp-hit{stroke:#36e2e8}
+#lab-reto .rp-board .phase-col{padding:12px}
+@media(max-width:730px){#lab-reto .rp-bank .tray{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));max-height:225px}}
+#lab-reto .rp-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+#lab-reto .rp-stat{background:var(--inset);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-width:0}
+#lab-reto .rp-stat span{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+#lab-reto .rp-stat b{display:block;font:800 clamp(16px,2.2vw,24px) var(--mono);color:var(--accent);margin-top:5px}
+#lab-reto .rp-stat small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+#lab-reto .rp-board{display:grid;grid-template-columns:minmax(155px,.75fr) minmax(0,2.6fr);align-items:start;gap:12px}
+#lab-reto .rp-bank .tray{grid-template-columns:1fr;max-height:300px}
+#lab-reto .rp-board .rp-scheme{max-width:820px;justify-self:center}
+#lab-reto .rp-scheme .scheme{min-width:540px}
+#lab-reto .rp-board #rtPhases{grid-column:1/-1}
+@media(max-width:850px){#lab-reto .rp-board{grid-template-columns:1fr}#lab-reto .rp-bank .tray{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));max-height:180px}#lab-reto .rp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lab-reto .rp-board .slot .rp-socketstatus{font-size:11px;color:var(--muted)}
+#lab-reto .rp-board .slot.over .rp-socketstatus{color:var(--bad)}
+#lab-reto .rp-scheme .scheme{min-width:540px}
+#lab-reto .rp-board #rtPhases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lab-reto .rp-board #rtPhases .phase-col{padding:8px;gap:6px;border-radius:10px}
+#lab-reto .rp-ph-h{display:flex;align-items:center;gap:6px;font-size:14px;flex-wrap:wrap}#lab-reto .rp-ph-h .dot{width:12px;height:12px;border-radius:50%;border:1px solid #ffffff55}
+#lab-reto .rp-ph-cn{font-size:11px;color:var(--dim)}#lab-reto .rp-ph-i{margin-left:auto;font:700 13px var(--mono);color:var(--accent)}#lab-reto .rp-ph-i.bad,#lab-reto .rp-ph-s.bad{color:var(--bad)}
+#lab-reto .rp-ph-s{font-size:11px;color:var(--muted)}
+#lab-reto .rp-sks{display:flex;gap:5px;align-items:stretch}
+#lab-reto .rp-board .rp-sks .slot{flex:1 1 0;min-width:0;min-height:54px;padding:5px;gap:4px}
+#lab-reto .rp-board .rp-sks .slot .chip{display:block;min-height:0;width:100%;padding:5px 6px;font-size:11px;line-height:1.25}
+#lab-reto .rp-board .rp-sks .slot .chip .rp-miniature{display:none}#lab-reto .rp-board .rp-sks .slot .chip small{font-size:10px;margin-top:2px}
+#lab-reto .rp-free{font-size:10px;color:var(--dim)}
+@media(max-width:730px){#lab-reto .rp-board #rtPhases{grid-template-columns:1fr}}
+#lab-reto .rp-board{display:flex!important;flex-direction:column;gap:10px}
+#lab-reto .rp-board>.rp-bank{padding:10px 12px}
+#lab-reto .rp-board .rp-bank .tray{display:flex!important;flex-wrap:wrap;gap:6px;max-height:none;margin-top:6px;padding:0}
+#lab-reto .rp-board .rp-bank .tray .chip{width:auto;max-width:250px;min-height:44px}
+#lab-reto .rp-board .rp-scheme{max-width:none;width:100%;justify-self:stretch}
+#lab-reto .rp-board .rp-scheme .scheme{width:100%;min-width:0}
+.el-bank{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.3fr) minmax(0,1.5fr);gap:12px;margin-top:12px;align-items:stretch}.el-pane{min-width:0;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px}.el-pane h4{font:800 11px var(--mono);letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}.el-pane .sl{margin:8px 0}.el-pane .sl label{font-size:13px}.el-pane .scene2{display:block;width:100%;height:auto;margin:8px auto;border:0;background:transparent;max-width:none!important}.el-note{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 0}.el-bank>.facts{grid-column:1/-1}.el-components{display:grid;gap:8px}.el-part{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#0d1923}.el-part svg{width:100%;height:auto}.el-part b{font-size:13px}.el-part small{display:block;color:var(--muted);font:600 11px/1.5 var(--mono);margin-top:4px}.el-two{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.8fr);gap:12px;margin-top:12px}.el-two>.facts{grid-column:1/-1}.el-input{width:100%;min-width:0;background:var(--inset);border:1px solid var(--line2);border-radius:8px;padding:8px;color:var(--text);font:600 14px var(--mono)}.el-field{display:block;font-size:12px;color:var(--muted);margin:8px 0}.el-plotlegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:8px 0}.el-plotlegend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}@media(max-width:900px){.el-bank{grid-template-columns:repeat(2,minmax(0,1fr))}.el-bank>.el-pane:first-child{grid-column:1/-1}}@media(max-width:580px){.el-bank,.el-two{grid-template-columns:1fr}.el-bank>*{grid-column:1!important}}
+/* Componentes · acabado físico y prácticas de asociación */
+#lab-resist .rs-work{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.8fr);align-items:start;gap:14px;margin-top:12px}
+#lab-resist .rs-work .rs-bands{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:7px}
+#lab-resist .rs-work .rs-sws{grid-template-columns:1fr;gap:3px}
+#lab-resist .rs-work .rs-sw{min-height:27px;padding:4px 5px;font-size:11px;gap:4px}
+#lab-resist .rs-work .rs-sw i{width:13px;height:13px;flex-shrink:0}
+#lab-resist .rs-work .rs-sw small{font-size:10px}
+#lab-resist .rs-work .rs-band{padding:7px}
+#lab-resist .rs-work .rs-band h4{font-size:11px;margin:0 0 7px}
+#lab-resist .rs-stage .scene2{background:transparent;border:0;margin:0}
+#lab-resist .rs-work .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#lab-resist .rs-work .fact b{font-size:15px;overflow-wrap:anywhere}
+#lab-resist .rs-tol{border:1px solid var(--line);border-radius:10px;background:var(--inset);padding:10px;margin-top:8px}
+#lab-resist .rs-tol svg{width:100%;height:auto;display:block}
+#lab-resist .rs-tol .row{justify-content:space-between;font-size:12px;gap:5px}
+#lab-resist .rs-tol .row b{font:700 12px var(--mono);color:var(--accent)}
+.el-assoc .el-bank{grid-template-columns:minmax(190px,.85fr) minmax(0,1.45fr) minmax(0,1fr)}
+.el-assoc .el-pane .fact{margin-top:8px}.el-assoc .el-pane svg{max-height:245px}
+.el-assoc .el-formula{font:600 13px/1.65 var(--mono);color:var(--text);overflow-wrap:anywhere}
+#lab-bobina .el-components,#lab-conden .el-components{gap:10px}
+#lab-bobina .el-part,#lab-conden .el-part{grid-template-columns:1fr;text-align:center;padding:8px}
+#lab-bobina .el-part svg,#lab-conden .el-part svg{max-height:100px;margin:auto}
+@media(max-width:850px){#lab-resist .rs-work{grid-template-columns:1fr}.el-assoc .el-bank{grid-template-columns:1fr 1fr}.el-assoc .el-bank>.el-pane:first-child{grid-column:1/-1}}
+@media(max-width:580px){#lab-resist .rs-work .rs-bands{grid-template-columns:repeat(2,minmax(0,1fr))}.el-assoc .el-bank{grid-template-columns:1fr}}
+
+.el-assoc [hidden]{display:none!important}.el-assoc .seg{display:flex;width:100%}.el-assoc .seg button{flex:1;white-space:nowrap}
+.el-assoc-entry{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:8px;align-items:center}.el-assoc-entry .el-input{padding:5px 6px;font-size:13px}.el-assoc .el-eq-total{font:800 26px var(--mono);color:var(--accent);margin:10px 0}.el-assoc .el-eq-rule{font-size:12px;color:var(--muted);margin:0 0 8px}
+/* Primer orden: banco de diseño de crossovers */
+#lab-filtros [hidden]{display:none!important}
+#lab-filtros .fi-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+#lab-filtros .fi-type{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 8px;text-align:left;background:var(--inset);color:var(--text);border:1px solid var(--line2);border-radius:9px;cursor:pointer;font:700 13px var(--ui)}
+#lab-filtros .fi-type small{display:block;color:var(--muted);font:500 11px var(--ui);margin-top:3px}#lab-filtros .fi-type svg{width:37px;flex-shrink:0;height:24px}#lab-filtros .fi-type[aria-pressed=true]{border-color:var(--accent);background:#102a31}
+#lab-filtros .fi-bench{display:grid;grid-template-columns:minmax(235px,.88fr) minmax(0,1.8fr);gap:10px;align-items:start}
+#lab-filtros .fi-left,#lab-filtros .fi-right{min-width:0;display:grid;gap:9px}
+#lab-filtros .fi-pane{min-width:0;background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:10px}
+#lab-filtros .fi-pane h4{font:800 11px var(--mono);letter-spacing:.07em;color:var(--muted);margin:0 0 8px;text-transform:uppercase}
+#lab-filtros .fi-params{display:grid;grid-template-columns:1fr;gap:6px}#lab-filtros .fi-params .sl{margin:0 0 4px}#lab-filtros .fi-numrow{display:grid;grid-template-columns:minmax(0,1fr) 83px;gap:7px;align-items:center}#lab-filtros .fi-numrow .el-input{padding:5px 6px;font-size:12px}
+#lab-filtros .fi-comp{border:1px solid var(--line);padding:7px;border-radius:8px;margin:6px 0;background:#0d1923}#lab-filtros .fi-comp .sl{margin:0}#lab-filtros .fi-comp label{font-size:12px}#lab-filtros .fi-comp .fi-numrow{margin-top:4px}
+#lab-filtros .fi-plot{cursor:crosshair;touch-action:pan-y}#lab-filtros .fi-pane .scene2{background:#08141c;border:1px solid #263d4d;border-radius:8px;margin:5px 0;width:100%;height:auto}
+#lab-filtros #fiSch{max-height:270px}#lab-filtros #fiSvg{max-height:310px}#lab-filtros .fi-read{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}#lab-filtros .fi-read span{font:600 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
+#lab-filtros .fi-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin:5px 0}#lab-filtros .fi-legend label{display:flex;align-items:center;gap:4px;cursor:pointer}#lab-filtros .fi-legend i{width:12px;height:3px;display:inline-block}#lab-filtros .fi-desc{font-size:13px;color:var(--muted);margin:6px 0 10px}#lab-filtros .fi-z{display:flex;gap:4px}#lab-filtros .fi-z button{flex:1}
+#lab-filtros .fi-cuts{font:600 12px/1.6 var(--mono);color:var(--muted);margin:6px 0}#lab-filtros .fi-cuts b{color:var(--text)}#lab-filtros .fi-modebar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}#lab-filtros .fi-modebar button{flex:1}
+@media(min-width:1200px){#lab-filtros .fi-right{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+@media(max-width:850px){#lab-filtros .fi-bench{grid-template-columns:1fr}#lab-filtros .fi-types{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#lab-filtros .fi-types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Bancos de crossover · tres columnas, ancho general intacto */
+#lab-filtros .fi-target{margin-top:8px;padding:8px 9px;border:1px solid var(--line2);border-radius:8px;background:#0d1923;font:500 13px/1.5 var(--ui);display:grid;gap:4px}#lab-filtros .fi-target:empty{display:none}#lab-filtros .fi-target b{color:var(--text)}
+#lab-filtros [data-edit=cut][disabled]{opacity:.45;cursor:not-allowed}
+#lab-filtros .fi-bench,#lab-orden .or-bank,#lab-lpad .el-bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}
+#lab-filtros .fi-left,#lab-filtros .fi-right{display:contents}
+#lab-filtros .fi-config-grid,#lab-filtros #fiParts{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#lab-filtros .fi-config-results{border-top:1px solid var(--line);padding-top:8px}
+#lab-filtros .fi-modebar button{font-size:11px;padding:6px}
+#lab-filtros .fi-comp{margin:0;padding:6px}
+#lab-filtros #fiSch,#lab-filtros #fiSvg{max-height:none;width:100%;height:auto}
+#lab-filtros .fi-numrow{grid-template-columns:minmax(0,1fr) 86px}
+#lab-filtros .fi-pane,#lab-orden .el-pane,#lab-lpad .el-pane{padding:9px;border-radius:10px;min-width:0}
+#lab-orden .el-pane .scene2,#lab-lpad .el-pane .scene2{background:#08141c;border:1px solid #263d4d;border-radius:8px}
+#lab-orden .or-bank{margin-top:12px}
+#lab-filtros .fi-right>.fi-pane:first-child,#lab-orden .or-bank>.el-pane:nth-child(2),#lab-lpad .el-bank>.el-pane:nth-child(2){display:flex;flex-direction:column;justify-content:center;gap:7px}
+#lab-filtros .fi-right>.fi-pane:first-child>.row,#lab-orden .or-bank>.el-pane:nth-child(2)>h4,#lab-lpad .el-bank>.el-pane:nth-child(2)>h4{margin-bottom:auto;flex-wrap:wrap;gap:6px}
+#lab-filtros .fi-right>.fi-pane:first-child>.el-note{margin-top:auto;margin-bottom:0}
+#lab-filtros #fiSch{flex:none;margin:10px 0}
+#lab-filtros #fiArt button{padding:6px 9px;font-size:12px}
+#lab-filtros .fi-right>.fi-pane:nth-child(2){display:flex;flex-direction:column;gap:3px}
+#lab-filtros .fi-right>.fi-pane:nth-child(2) h4{margin-bottom:3px}
+#lab-filtros #fiSvg{margin:2px 0 0;aspect-ratio:380/300;flex:none}
+#lab-filtros #fiLegend{margin:1px 0;gap:6px;font-size:11px}
+#lab-filtros #fiLegend input{margin:0}
+#lab-filtros .fi-probe-row{display:flex;flex-direction:row;align-items:center;gap:8px;margin:2px 0}
+#lab-filtros .fi-probe-row label{flex:none;display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
+#lab-filtros .fi-probe-row label b{font-size:11px}
+#lab-filtros #fiProbe{flex:1;min-width:0;width:100%;margin:0;height:20px}
+#lab-filtros #fiRead{margin:2px 0;gap:4px}
+#lab-filtros #fiRead span{padding:3px 5px}
+#lab-filtros #fiExplain{margin:2px 0 0;font-size:11px;line-height:1.35}
+#lab-orden .or-bank>.facts,#lab-lpad .el-bank>.facts{grid-column:1/-1}
+#lab-orden .or-bank .legend{display:flex;flex-wrap:wrap;gap:7px;font-size:12px}
+#lab-orden #orMode{margin-top:8px}
+#lab-lpad .el-two{grid-template-columns:minmax(0,.82fr) minmax(0,2.43fr);gap:9px}
+@media(min-width:851px){#lab-filtros .fi-left>.fi-pane{grid-column:1;grid-row:1}#lab-filtros .fi-right>.fi-pane:first-child{grid-column:2;grid-row:1}#lab-filtros .fi-right>.fi-pane:nth-child(2){grid-column:3;grid-row:1}}
+@media(max-width:850px){#lab-filtros .fi-bench,#lab-orden .or-bank,#lab-lpad .el-bank,#lab-lpad .el-two{grid-template-columns:minmax(0,1fr)}}
+/* Identidad común de los bancos de filtros */
+#lab-lpad .el-bank>.el-pane,#lab-orden .or-bank>.el-pane{display:flex;flex-direction:column;gap:5px}
+#lab-lpad .el-bank>.el-pane h4,#lab-orden .or-bank>.el-pane h4{margin:0 0 3px}
+#lab-lpad .el-bank .sl,#lab-orden .or-bank .sl{margin:3px 0;gap:3px}
+#lab-lpad .el-bank .sl label,#lab-orden .or-bank .sl label{font-size:12px}
+#lab-lpad .el-bank .seg button,#lab-orden .or-bank .seg button{font-size:12px;padding:6px 9px}
+#lab-lpad .el-bank .facts,#lab-orden .or-bank .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 0}
+#lab-lpad .el-bank .fact,#lab-orden .or-bank .fact{padding:6px;min-width:0;border-radius:8px}
+#lab-lpad .el-bank .fact span,#lab-orden .or-bank .fact span{font-size:10px;overflow-wrap:anywhere}
+#lab-lpad .el-bank .fact b,#lab-orden .or-bank .fact b{font-size:12px;overflow-wrap:anywhere}
+#lab-lpad .el-bank .el-note,#lab-orden .or-bank .el-note{font-size:11px;line-height:1.35;margin:3px 0}
+#lab-lpad .el-bank .scene2,#lab-orden .or-bank .scene2{margin:3px 0}
+#lab-lpad .el-bank .el-plotlegend,#lab-orden .or-bank .legend{margin:1px 0!important;gap:6px;font-size:11px;flex-wrap:wrap}
+#lab-lpad .cross-head,#lab-orden .cross-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#lab-lpad .cross-head .seg,#lab-orden .cross-head .seg{flex:none}
+#lab-lpad .cross-probe,#lab-orden .cross-probe{display:flex;align-items:center;gap:7px;margin:2px 0}
+#lab-lpad .cross-probe label,#lab-orden .cross-probe label{font-size:11px;white-space:nowrap;display:flex;gap:5px}
+#lab-lpad .cross-probe b,#lab-orden .cross-probe b{font:700 11px var(--mono);color:var(--accent)}
+#lab-lpad .cross-probe input,#lab-orden .cross-probe input{flex:1;min-width:0;width:100%;height:20px;margin:0}
+#lab-lpad .cross-read,#lab-orden .cross-read{display:flex;gap:4px;flex-wrap:wrap}
+#lab-lpad .cross-read span,#lab-orden .cross-read span{font:600 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 5px}
+#lab-lpad #zbSvg,#lab-orden #orSvg{cursor:crosshair;touch-action:pan-y;aspect-ratio:380/300}
+#lab-lpad .el-bank>.el-pane:nth-child(2),#lab-orden .or-bank>.el-pane:nth-child(2){justify-content:center}
+#lab-lpad .el-bank>.el-pane:nth-child(2)>.cross-head,#lab-orden .or-bank>.el-pane:nth-child(2)>.cross-head{margin-bottom:auto}
+#lab-lpad .el-bank>.el-pane:nth-child(2)>.el-note,#lab-orden .or-bank>.el-pane:nth-child(2)>.el-note{margin-top:auto}
+#lab-orden #orMode{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;border:0;background:transparent;padding:0}
+#lab-orden #orMode button{min-width:0;text-align:left;background:var(--inset);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px 8px;font:700 13px var(--ui)}
+#lab-orden #orMode button[aria-pressed=true]{border-color:var(--accent);background:#102a31}
+#lab-orden #orMode small{display:block;color:var(--muted);font:500 11px var(--ui);margin-top:3px}
+@media(min-width:851px){#lab-lpad .el-bank>.el-pane:first-child{grid-column:auto}}
+@media(max-width:850px){#lab-orden #orMode{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Misma presentación que el banco de primer orden */
+#lab-lpad .el-bank .cross-results,#lab-orden .or-bank .cross-results{border-top:1px solid var(--line);padding-top:8px;margin-top:3px}
+#lab-lpad .el-bank .cross-results .facts,#lab-orden .or-bank .cross-results .facts{display:grid;grid-template-columns:1fr;gap:3px;margin:3px 0}
+#lab-lpad .el-bank .cross-results .fact,#lab-orden .or-bank .cross-results .fact{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border:0;background:transparent;padding:2px 0}
+#lab-lpad .el-bank .cross-results .fact span,#lab-orden .or-bank .cross-results .fact span{font-size:11px}
+#lab-lpad .el-bank .cross-results .fact b,#lab-orden .or-bank .cross-results .fact b{font:600 12px var(--mono);text-align:right}
+#lab-lpad .el-bank>.el-pane:nth-child(3),#lab-orden .or-bank>.el-pane:nth-child(3){gap:3px}
+#lab-lpad .el-bank>.el-pane:nth-child(3) .scene2,#lab-orden .or-bank>.el-pane:nth-child(3) .scene2{margin:2px 0 0!important;flex:none}
+#lab-lpad .el-bank .cross-head,#lab-orden .or-bank .cross-head{gap:6px}
+#lab-lpad .el-bank .cross-head h4,#lab-orden .or-bank .cross-head h4{margin:0}
+#lab-lpad .el-bank .cross-head .seg button,#lab-orden .or-bank .cross-head .seg button{padding:6px 9px;font-size:12px}
+
+.ud2-shell .lab{display:flex}.ud2-shell .hero{display:block}.ud2-shell .crumbs a{text-decoration:none;font-weight:700}.ud2-shell .ud2-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.ud2-shell .ud2-nav a{padding:7px 12px;border:1px solid var(--line2);border-radius:10px;text-decoration:none;color:var(--text);font-size:13px;font-weight:700}.ud2-shell .ud2-nav a.active{border-color:var(--accent);background:#36e2e81c}.ud2-shell .ud2-nav a.pending{color:var(--dim)}.ud2-shell .ud2-bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}.ud2-shell .ud2-pane{min-width:0;background:var(--inset);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}.ud2-shell .ud2-pane h4{margin:0;font-size:13px}.ud2-shell .ud2-pane svg{width:100%;height:auto}.ud2-shell .ud2-pane p{color:var(--muted);font-size:12px;margin:0}.ud2-shell .ud2-pane .btn{align-self:flex-start}.ud2-shell .labhead{scroll-margin-top:100px}.ud2-shell .ud2-embed{width:100%;height:620px;border:1px solid var(--line);border-radius:14px;background:var(--inset);margin-top:12px}.ud2-shell .ud2-embed[hidden]{display:none}.ud2-shell .ud2-state{font-size:12px;color:var(--muted);margin:8px 0}.ud2-shell .ud2-pending{opacity:.8}.ud2-shell .ud2-pending .panel{border-style:dashed}.ud2-shell .hero h1{font-size:clamp(28px,4vw,40px)}@media(max-width:850px){.ud2-shell .ud2-bench{grid-template-columns:1fr}.ud2-shell .ud2-embed{height:540px}}
+.guided-practice .gp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.guided-practice .gp-task{display:flex;align-items:center;text-align:left;gap:8px;min-height:44px;background:var(--inset);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}
+.guided-practice .gp-task .n{flex:none;width:25px;height:25px;border-radius:6px;display:grid;place-items:center;background:#263a4d;font-weight:800}
+.guided-practice .gp-task.done .n{background:#184644;color:var(--accent)}
+.guided-practice .gp-task[aria-pressed=true]{border-color:var(--accent)}
+.guided-practice .gp-note{color:var(--muted);font-size:13px;margin:6px 0 10px}
+.guided-practice .gp-feedback{color:var(--accent);font-size:13px;margin:10px 0;min-height:20px}
+.guided-practice .gp-score{color:var(--accent);font:700 12px var(--mono)}
+@media(max-width:700px){.guided-practice .gp-list{grid-template-columns:1fr}}
+
+/* UD2 · frecuencia, periodo y longitud de onda */
+#lab-wave .el-bank{grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+#lab-wave .wv-generator{grid-column:1/-1;display:grid;grid-template-columns:minmax(115px,.72fr) minmax(180px,1.35fr) minmax(180px,1.15fr) minmax(110px,.72fr);align-items:center;gap:8px 14px;padding:10px 12px}
+#lab-wave .wv-generator h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-wave .wv-generator .wv-num{grid-template-columns:1fr 90px}
+#lab-wave .wv-generator .wv-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lab-wave .wv-generator .wv-presets button{min-width:0}
+#lab-wave .wv-generator .wv-freq{display:flex;flex-direction:column;gap:3px;min-width:0}
+#lab-wave .wv-generator .wv-freq input[type=range],#lab-wave .wv-generator .sl input[type=range]{width:100%;margin:0}
+#lab-wave .wv-generator .wv-safe{grid-column:1/-1;margin:0;font-size:10px;color:var(--muted)}
+#lab-wave .wv-visual{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+#lab-wave .wv-visual h4{font-size:14px}
+#lab-wave .wv-visual .wv-scope{width:100%;height:auto}
+#lab-wave .wv-stage{grid-column:1/-1;min-width:0;padding:12px!important;gap:7px!important}
+#lab-wave .wv-stage-head{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:14px;align-items:center}
+#lab-wave .wv-stage-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+#lab-wave .wv-stage-info h4{margin:0}
+#lab-wave .wv-stage-info .wv-facts{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lab-wave .wv-stage-info .fact{padding:6px 9px;min-width:0}
+#lab-wave .wv-stage-info .fact b{font-size:clamp(12px,1.4vw,17px)}
+#lab-wave .wv-stage-info .fact span{font-size:10px}
+#lab-wave .wv-lambda{min-width:0;border:1px solid #38515b;border-radius:12px;background:#0b1821;padding:7px 9px}
+#lab-wave .wv-lambda-head{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:var(--muted)}
+#lab-wave .wv-lambda-head b{font:700 15px var(--mono);color:#ffb36b;white-space:nowrap}
+#lab-wave .wv-lambda small{font-size:9px;color:var(--muted);display:block;text-align:right}
+#lab-wave #wvScopeX{width:100%;height:auto;aspect-ratio:220/74;border:0;background:transparent}
+#lab-wave #wvScopeT{height:166px;display:block;width:100%;aspect-ratio:auto}
+#lab-wave #wvAirScope{height:91px;display:block;width:100%;aspect-ratio:auto}
+#lab-wave .wv-stage .wv-zoom{max-width:330px;margin:0}
+#lab-wave .wv-stage .wv-zoom button{font-size:11px;padding:4px 6px}
+#lab-wave .wv-stage .wv-air-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:620px){#lab-wave .wv-stage-head{grid-template-columns:minmax(0,1fr) 142px;gap:7px}#lab-wave .wv-stage-info .wv-facts{grid-template-columns:1fr;gap:3px}#lab-wave .wv-stage-info .fact{flex-direction:row;align-items:baseline;padding:4px 5px}#lab-wave .wv-lambda{padding:5px}#lab-wave .wv-lambda-head{flex-wrap:wrap}#lab-wave .wv-lambda-head b{font-size:13px}}
+#lab-wave .wv-time-note{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#lab-wave .wv-time-note b{font:600 12px var(--mono);color:var(--accent);transition:color .3s,text-shadow .3s}
+#lab-wave .wv-time-note b.wv-win-chg{color:#ffb36b;text-shadow:0 0 8px rgba(255,140,40,.7)}
+@media(max-width:850px){#lab-wave .wv-generator{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}}
+@media(max-width:520px){#lab-wave .wv-generator{grid-template-columns:1fr}}
+#lab-wave .el-bank>.el-pane{min-width:0;padding:12px;gap:7px}
+#lab-wave .el-bank>.el-pane:first-child{justify-content:flex-start}
+#lab-wave .wv-play{font-size:14px;padding:7px 8px;min-height:36px;margin:2px 0}
+#lab-wave .wv-num{grid-template-columns:minmax(0,1fr) 76px;gap:5px;margin:0;font-size:12px}
+#lab-wave .wv-num input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-wave .wv-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+#lab-wave .wv-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-wave .el-bank .sl{margin:2px 0;gap:3px}
+#lab-wave .el-bank .sl label{font-size:12px}
+#lab-wave .el-bank .el-note{font-size:11px;line-height:1.4;margin:2px 0}
+#lab-wave .wv-scale{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:29px;font-size:11px;color:var(--muted)}
+#lab-wave .wv-scale b{color:var(--accent);font-weight:700}
+#lab-wave .wv-air-legend{color:#ffb36b;font-size:11px;line-height:1.35;margin:0}
+#lab-wave .wv-air-dot{fill:#fff0d6;stroke:#ff9f43;stroke-width:.7}
+#lab-wave .wv-air-halo{fill:#ff8b32;opacity:.34}
+#lab-wave .wv-play{margin-top:0}
+#lab-wave .el-bank>.el-pane:first-child .sl input[type=range]{margin:0}
+
+@media(max-width:850px){#lab-wave .el-bank{grid-template-columns:1fr}}
+.wv-play{width:100%;font-size:16px;padding:13px;margin:6px 0 4px}
+.wv-play[data-on="1"]{background:#ff7a59;border-color:#ff7a59;color:#14090a}
+.wv-num{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin:4px 0 8px}
+.wv-presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.wv-presets button{flex:1;min-width:54px;padding:6px 4px;font-size:12px}
+.wv-zoom{display:flex;width:100%;margin-top:6px}.wv-zoom button{flex:1;font-size:12px;padding:5px 4px}
+.wv-scope{background:#050b10;border:1px solid #1d3346;border-radius:10px;display:block;width:100%}
+.wv-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+.wv-facts .fact{flex-direction:column;align-items:flex-start;gap:4px}.wv-facts b{font-size:20px;color:var(--accent)}
+@media(max-width:850px){.wv-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* práctica guiada compacta: siempre a mano, ocupando poco */
+.guided-practice{padding:12px 16px!important}
+.guided-practice h3{font-size:15px!important}
+.guided-practice .gp-note{display:none!important}
+.guided-practice .gp-list{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-top:8px}
+.guided-practice .gp-task{min-height:0!important;width:auto!important;padding:4px 11px 4px 5px!important;font-size:12.5px!important;border-radius:999px!important;line-height:1.3}
+.guided-practice .gp-task .n{width:20px!important;height:20px!important;border-radius:50%!important;font-size:11px!important}
+.guided-practice .gp-feedback{margin:8px 0 0!important;font-size:13px;min-height:0!important}
+.guided-practice .gp-feedback:empty{display:none}
+.guided-practice>.row:first-child{flex-wrap:nowrap;align-items:center;gap:12px}.guided-practice h3{flex:none;white-space:nowrap}
+.guided-practice .gp-feedback.gp-inline{flex:1;min-width:0;margin:0!important;font-size:13px}
+.guided-practice [id$=GuideReset]{flex:none;padding:3px 11px;font-size:12px;min-height:0}.guided-practice .gp-score{flex:none}
+@media(max-width:700px){.guided-practice>.row:first-child{flex-wrap:wrap}.guided-practice .gp-feedback.gp-inline{order:5;flex-basis:100%}}
+/* ===== Fase y suma ===== */
+#lab-phase .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
+#lab-phase .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
+#lab-phase .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
+#lab-phase .ph-gen .ph-wide{grid-column:span 1}
+#lab-phase .ph-gen h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-phase .ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lab-phase .ph-lbl{font-size:11.5px;color:var(--muted)}
+#lab-phase .ph-lbl b{color:var(--text)}
+#lab-phase .ph-pair{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center}
+#lab-phase .ph-pair input[type=range],#lab-phase .ph-ctl>input[type=range]{width:100%;margin:0}
+#lab-phase .el-input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-phase .ph-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lab-phase .ph-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-phase .seg{display:flex;height:auto;min-height:0;padding:3px;margin:0;align-self:stretch}
+#lab-phase .seg button{flex:1;font-size:11.5px;padding:5px 6px;min-height:28px}
+#lab-phase .ph-out button{font-weight:800;min-width:0}
+#lab-phase .ph-out .oa{color:#3ff0ff}#lab-phase .ph-out .ob{color:#ffa44a}#lab-phase .ph-out .os{color:#5dff9a}
+#lab-phase .ph-out .oa[aria-pressed=true]{background:#3ff0ff;color:#04161b}
+#lab-phase .ph-out .ob[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+#lab-phase .ph-out .os[aria-pressed=true]{background:#5dff9a;color:#03180b}
+#lab-phase .ob{color:#ffa44a}
+#lab-phase .ph-stage{display:flex;flex-direction:column}
+#lab-phase .ph-head{display:flex;flex-direction:column;gap:6px}
+#lab-phase .ph-head h4{margin:0;font-size:14px}
+#lab-phase .ph-facts{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#lab-phase .ph-facts .fact{padding:6px 9px;min-width:0}
+#lab-phase .ph-facts .fact span{font-size:10px}
+#lab-phase .ph-facts .fact b{font-size:clamp(12px,1.25vw,16px)}
+#lab-phase .ph-facts .fact b small{font-size:10px;color:var(--muted);font-weight:500;display:block}
+#lab-phase .ph-facts .ph-b b{color:#ffa44a}
+#lab-phase .ph-facts .ph-s b{color:#5dff9a}
+#lab-phase .ph-body{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:12px;align-items:start}
+#lab-phase .ph-dial{display:flex;flex-direction:column;gap:4px}
+#lab-phase #phCircle{width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:50%;outline-offset:4px}
+#lab-phase #phCircle:active{cursor:grabbing}
+#lab-phase .ph-wavebox{min-width:0;display:flex;flex-direction:column;gap:6px}
+#lab-phase #phWaves{width:100%;height:auto;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:ew-resize}
+#lab-phase .ph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#lab-phase .ph-tools .btn{padding:5px 10px;font-size:12px;min-height:30px}
+#lab-phase .ph-chk{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+#lab-phase #phLvNote{margin:0 0 0 auto;color:#5dff9a}
+#lab-phase .el-note{font-size:11px;line-height:1.4;margin:0}
+#lab-phase .ph-volrow{display:flex;align-items:center;gap:8px}
+#lab-phase .ph-volrow input{flex:1;min-width:0;margin:0}
+#lab-phase .ph-mute{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #38515b;background:#0b1821;color:var(--accent);cursor:pointer;padding:0;transition:color .2s,border-color .2s,box-shadow .2s}
+#lab-phase .ph-mute:hover{border-color:var(--accent)}
+#lab-phase .ph-mute[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b;box-shadow:0 0 8px rgba(255,90,90,.45)}
+#lab-phase .ph-vol.muted .ph-lbl b{color:#ff6b6b}
+#lab-phase .ph-vol.muted input[type=range]{opacity:.4}
+@media(max-width:900px){#lab-phase .ph-gen{grid-template-columns:repeat(2,minmax(0,1fr))}#lab-phase .ph-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){#lab-phase .ph-body{grid-template-columns:1fr}#lab-phase .ph-dial{max-width:300px;margin:0 auto;width:100%}}
+@media(max-width:520px){#lab-phase .ph-gen{grid-template-columns:1fr}#lab-phase .ph-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lab-comb .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
+#lab-comb .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
+#lab-comb .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
+#lab-comb .ph-gen .ph-wide{grid-column:span 1}
+#lab-comb .ph-gen h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-comb .ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lab-comb .ph-lbl{font-size:11.5px;color:var(--muted)}
+#lab-comb .ph-lbl b{color:var(--text)}
+#lab-comb .ph-pair{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center}
+#lab-comb .ph-pair input[type=range],#lab-comb .ph-ctl>input[type=range]{width:100%;margin:0}
+#lab-comb .el-input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-comb .ph-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lab-comb .ph-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-comb .seg{display:flex;height:auto;min-height:0;padding:3px;margin:0;align-self:stretch}
+#lab-comb .seg button{flex:1;font-size:11.5px;padding:5px 6px;min-height:28px}
+#lab-comb .ph-out button{font-weight:800;min-width:0}
+#lab-comb .ph-out .oa{color:#3ff0ff}#lab-comb .ph-out .ob{color:#ffa44a}#lab-comb .ph-out .os{color:#5dff9a}
+#lab-comb .ph-out .oa[aria-pressed=true]{background:#3ff0ff;color:#04161b}
+#lab-comb .ph-out .ob[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+#lab-comb .ph-out .os[aria-pressed=true]{background:#5dff9a;color:#03180b}
+#lab-comb .ob{color:#ffa44a}
+#lab-comb .ph-stage{display:flex;flex-direction:column}
+#lab-comb .ph-head{display:flex;flex-direction:column;gap:6px}
+#lab-comb .ph-head h4{margin:0;font-size:14px}
+#lab-comb .ph-wavebox{min-width:0;display:flex;flex-direction:column;gap:6px}
+#lab-comb .ph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#lab-comb .ph-tools .btn{padding:5px 10px;font-size:12px;min-height:30px}
+#lab-comb .ph-chk{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+#lab-comb #phLvNote{margin:0 0 0 auto;color:#5dff9a}
+#lab-comb .el-note{font-size:11px;line-height:1.4;margin:0}
+#lab-comb .ph-volrow{display:flex;align-items:center;gap:8px}
+#lab-comb .ph-volrow input{flex:1;min-width:0;margin:0}
+#lab-comb .ph-mute{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #38515b;background:#0b1821;color:var(--accent);cursor:pointer;padding:0;transition:color .2s,border-color .2s,box-shadow .2s}
+#lab-comb .ph-mute:hover{border-color:var(--accent)}
+#lab-comb .ph-mute[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b;box-shadow:0 0 8px rgba(255,90,90,.45)}
+#lab-comb .ph-vol.muted .ph-lbl b{color:#ff6b6b}
+#lab-comb .ph-vol.muted input[type=range]{opacity:.4}
+/* ===== Filtro peine ===== */
+#lab-comb .cb-gen{grid-template-columns:minmax(200px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) minmax(220px,1.3fr)}
+#lab-comb .ph-lbl small{color:var(--muted);font-weight:500;margin-left:4px}
+#lab-comb .cb-presets{grid-template-columns:repeat(6,minmax(0,1fr))}
+#lab-comb .cb-stage{display:flex;flex-direction:column}
+#lab-comb .cb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#lab-comb .cb-head h4{margin:0;font-size:14px}
+#lab-comb .cb-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lab-comb .cb-tools .seg{width:auto}
+#lab-comb .cb-tools .seg button{white-space:nowrap}
+#lab-comb .cb-meas{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 10px;border:1px solid #1d3540;border-radius:10px;background:#081219}
+#lab-comb .cb-m{display:flex;flex-direction:column;min-width:0}
+#lab-comb .cb-m i{font-style:normal;font-size:10px;color:var(--muted)}
+#lab-comb .cb-m i em{font-style:normal;opacity:.75}
+#lab-comb .cb-m b{font:700 13px var(--mono);color:var(--accent);white-space:nowrap}
+#lab-comb .cb-m b small{font-weight:500;font-size:10px;color:var(--muted)}
+#lab-comb .cb-m.warn b{color:#ffd28a}#lab-comb .cb-m.warn{border:1px solid #8a6a2a;border-radius:6px;padding:0 6px}
+#lab-comb .cb-m.ob b{color:#ffa44a}#lab-comb .cb-m.os b{color:#5dff9a}#lab-comb .cb-m.sim b{color:#9ab0c2}
+#lab-comb #cbResp{width:100%;height:auto;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#lab-comb .cb-lupa{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center}
+#lab-comb .cb-dial{display:flex;justify-content:center}
+#lab-comb #cbCircle{width:200px;height:200px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:50%;outline-offset:4px}
+#lab-comb #cbCircle.locked{cursor:not-allowed}
+#lab-comb .cb-lupa-r{min-width:0;display:flex;flex-direction:column;gap:5px}
+#lab-comb #cbWaves{width:100%;height:auto;max-height:196px;display:block;border:1px solid #1d3540;border-radius:10px}
+#lab-comb .cb-turns{font-size:12.5px;margin:0}
+#lab-comb .cb-turns b{font-family:var(--mono)}
+#lab-comb .os{color:#5dff9a}
+#lab-comb .cb-dense{color:#ffd28a;margin:0}
+@media(max-width:900px){#lab-comb .cb-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#lab-comb .cb-lupa{grid-template-columns:1fr}#lab-comb .cb-gen{grid-template-columns:1fr}}
+#lab-ef .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
+#lab-ef .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
+#lab-ef .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
+#lab-ef .ph-gen .ph-wide{grid-column:span 1}
+#lab-ef .ph-gen h4{grid-column:1/-1;margin:0;font-size:12px}
+#lab-ef .ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lab-ef .ph-lbl{font-size:11.5px;color:var(--muted)}
+#lab-ef .ph-lbl b{color:var(--text)}
+#lab-ef .ph-pair{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center}
+#lab-ef .ph-pair input[type=range],#lab-ef .ph-ctl>input[type=range]{width:100%;margin:0}
+#lab-ef .el-input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+#lab-ef .ph-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lab-ef .ph-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+#lab-ef .seg{display:flex;height:auto;min-height:0;padding:3px;margin:0;align-self:stretch}
+#lab-ef .seg button{flex:1;font-size:11.5px;padding:5px 6px;min-height:28px}
+#lab-ef .ph-out button{font-weight:800;min-width:0}
+#lab-ef .ph-out .oa{color:#3ff0ff}#lab-ef .ph-out .ob{color:#ffa44a}#lab-ef .ph-out .os{color:#5dff9a}
+#lab-ef .ph-out .oa[aria-pressed=true]{background:#3ff0ff;color:#04161b}
+#lab-ef .ph-out .ob[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+#lab-ef .ph-out .os[aria-pressed=true]{background:#5dff9a;color:#03180b}
+#lab-ef .ob{color:#ffa44a}
+#lab-ef .ph-stage{display:flex;flex-direction:column}
+#lab-ef .ph-head{display:flex;flex-direction:column;gap:6px}
+#lab-ef .ph-head h4{margin:0;font-size:14px}
+#lab-ef .ph-wavebox{min-width:0;display:flex;flex-direction:column;gap:6px}
+#lab-ef .ph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#lab-ef .ph-tools .btn{padding:5px 10px;font-size:12px;min-height:30px}
+#lab-ef .ph-chk{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+#lab-ef #phLvNote{margin:0 0 0 auto;color:#5dff9a}
+#lab-ef .el-note{font-size:11px;line-height:1.4;margin:0}
+#lab-ef .ph-volrow{display:flex;align-items:center;gap:8px}
+#lab-ef .ph-volrow input{flex:1;min-width:0;margin:0}
+#lab-ef .ph-mute{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #38515b;background:#0b1821;color:var(--accent);cursor:pointer;padding:0;transition:color .2s,border-color .2s,box-shadow .2s}
+#lab-ef .ph-mute:hover{border-color:var(--accent)}
+#lab-ef .ph-mute[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b;box-shadow:0 0 8px rgba(255,90,90,.45)}
+#lab-ef .ph-vol.muted .ph-lbl b{color:#ff6b6b}
+#lab-ef .ph-vol.muted input[type=range]{opacity:.4}
+#lab-ef .ph-lbl small{color:var(--muted);font-weight:500;margin-left:4px}
+#lab-ef .cb-stage{display:flex;flex-direction:column}
+#lab-ef .cb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#lab-ef .cb-head h4{margin:0;font-size:14px}
+#lab-ef .cb-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#lab-ef .cb-tools .seg{width:auto}
+#lab-ef .cb-tools .seg button{white-space:nowrap}
+#lab-ef .cb-meas{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 10px;border:1px solid #1d3540;border-radius:10px;background:#081219}
+#lab-ef .cb-m{display:flex;flex-direction:column;min-width:0}
+#lab-ef .cb-m i{font-style:normal;font-size:10px;color:var(--muted)}
+#lab-ef .cb-m i em{font-style:normal;opacity:.75}
+#lab-ef .cb-m b{font:700 13px var(--mono);color:var(--accent);white-space:nowrap}
+#lab-ef .cb-m b small{font-weight:500;font-size:10px;color:var(--muted)}
+#lab-ef .cb-m.warn b{color:#ffd28a}#lab-ef .cb-m.warn{border:1px solid #8a6a2a;border-radius:6px;padding:0 6px}
+#lab-ef .cb-m.ob b{color:#ffa44a}#lab-ef .cb-m.os b{color:#5dff9a}#lab-ef .cb-m.sim b{color:#9ab0c2}
+#lab-ef .os{color:#5dff9a}
+/* ===== End-fire ===== */
+#lab-ef .ef-tabs{display:flex;max-width:620px;margin:0 0 12px;padding:3px}
+#lab-ef .ef-tabs button{flex:1;font-size:13px;font-weight:700;padding:8px 10px;white-space:nowrap}
+#lab-ef .ef-gen{grid-template-columns:repeat(4,minmax(0,1fr))}
+#lab-ef .ef-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#lab-ef .ef-btns .btn{font-size:11.5px;padding:5px 6px;min-height:30px}
+#lab-ef .ph-lbl small{color:var(--muted);font-weight:500;margin-left:4px}
+#lab-ef .ef-stage{display:flex;flex-direction:column}
+#lab-ef .cb-tools .btn{font-size:12px;padding:5px 10px;min-height:30px}
+#lab-ef .cb-tools .seg{width:auto}#lab-ef .cb-tools .seg button{white-space:nowrap;font-size:11.5px;padding:4px 9px}
+#lab-ef #efScene{width:100%;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#lab-ef .ef-lupa{display:grid;grid-template-columns:250px 200px minmax(0,1fr);gap:12px;align-items:start}
+#lab-ef #efPolar{width:250px;height:250px;display:block;border-radius:12px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#lab-ef .ef-polar-tools{display:flex;gap:6px;margin:6px 0 4px}#lab-ef .ef-polar-tools .btn{font-size:11.5px;padding:4px 8px;min-height:28px}
+#lab-ef #efDial{width:200px;height:200px;display:block}
+#lab-ef .ef-wv{min-width:0}#lab-ef #efWaves{width:100%;height:auto;max-height:196px;display:block;border:1px solid #1d3540;border-radius:10px}
+#lab-ef .ef-guide ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:13px}
+#lab-ef .ef-dsp{background:linear-gradient(180deg,#0a141b,#060d12);border:1px solid #23414e;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 0 1px rgba(63,240,255,.05)}
+#lab-ef .ds-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3540;padding-bottom:8px;margin-bottom:10px}
+#lab-ef .ds-brand{font:800 13px var(--mono);letter-spacing:2px;color:#3ff0ff;text-shadow:0 0 10px rgba(63,240,255,.6)}
+#lab-ef .ds-status{font:700 12px var(--mono);color:#5dff9a}
+#lab-ef .ds-hr{display:flex;align-items:center;gap:10px}#lab-ef .ds-sr{font:600 11px var(--mono);color:#9ab0c2;border:1px solid #23414e;border-radius:6px;padding:2px 6px}
+#lab-ef .ds-stop{background:#2a0e0e;border-color:#ff6b6b;color:#ff9b9b}#lab-ef .ds-stop:disabled{opacity:.35;cursor:default}
+#lab-ef .ds-warn{margin:0 0 10px;padding:8px 10px;border:1px solid #ff6b6b;border-radius:8px;color:#ffb3b3;font-size:12.5px;background:#2a0e0e}
+#lab-ef .ds-ovl{font:800 10px var(--mono);color:#4a2a2a;border:1px solid #4a2a2a;border-radius:5px;padding:1px 5px}#lab-ef .ds-ovl.on{color:#fff;background:#ff3b3b;border-color:#ff3b3b;box-shadow:0 0 10px rgba(255,60,60,.8)}
+#lab-ef .ds-phys{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 12px var(--mono);color:#e9f6ff}#lab-ef .ds-jack{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #e9f6ff;font-size:11px}#lab-ef .ds-jack.r{margin-left:14px}#lab-ef .ds-jack.l{border-color:#e9f6ff}
+#lab-ef .ds-gen,#lab-ef .ds-setup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-bottom:10px}
+#lab-ef .ds-play{min-width:150px;font-size:15px}#lab-ef .ds-play.on{background:#ff6b6b;border-color:#ff6b6b}
+#lab-ef .ds-f{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);min-width:0}
+#lab-ef .ds-f small{color:var(--muted)}
+#lab-ef .ds-f .el-input{width:150px;padding:5px 7px;font:600 13px var(--mono)}
+#lab-ef .ds-fb{display:flex;gap:4px}#lab-ef .ds-fb .btn{font-size:11px;padding:4px 8px;min-height:30px}
+#lab-ef .ds-l{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);min-width:180px}#lab-ef .ds-l b{color:var(--text)}
+#lab-ef .ds-setup .btn{font-size:11.5px;padding:5px 9px;min-height:30px}
+#lab-ef .ds-k{border:1px solid #38515b;background:#0b1821;color:var(--text);border-radius:8px;padding:6px 10px;font:700 11.5px system-ui;cursor:pointer;min-height:30px}
+#lab-ef .ds-k[aria-pressed=true]{background:#ffd28a;color:#1a1208;border-color:#ffd28a;box-shadow:0 0 10px rgba(255,210,138,.5)}
+#lab-ef #dsMute[aria-pressed=true],#lab-ef [id$=mute][aria-pressed=true]{background:#ff6b6b;border-color:#ff6b6b;color:#1a0505}
+#lab-ef .ds-strips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lab-ef .ds-strip{border:1px solid #23414e;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#071219}
+#lab-ef .ds-c0{border-color:rgba(63,240,255,.45);box-shadow:inset 0 0 18px rgba(63,240,255,.05)}#lab-ef .ds-c1{border-color:rgba(255,164,74,.5);box-shadow:inset 0 0 18px rgba(255,164,74,.05)}
+#lab-ef .ds-sh{display:flex;justify-content:space-between;align-items:center;font:800 13px var(--mono);letter-spacing:1.5px}
+#lab-ef .ds-c0 .ds-sh b{color:#3ff0ff}#lab-ef .ds-c1 .ds-sh b{color:#ffa44a}#lab-ef .ds-sh span{font-size:11px;color:#e9f6ff;border:1px solid #38515b;border-radius:6px;padding:2px 7px}
+#lab-ef .ds-gr{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center}#lab-ef .ds-gr .el-input{width:70px}
+#lab-ef .ds-keys{display:flex;gap:6px;flex-wrap:wrap}
+#lab-ef .ds-meter{display:flex;align-items:center;gap:8px}#lab-ef .ds-meter span{font:600 11px var(--mono);color:#9ab0c2;min-width:78px;text-align:right}
+#lab-ef .ds-bar{flex:1;height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,#0d1d25 0 6px,#071219 6px 8px);overflow:hidden;border:1px solid #1d3540}
+#lab-ef .ds-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd47a,#5dff9a 70%,#ffd28a 90%,#ff6b6b);box-shadow:0 0 8px rgba(93,255,154,.6);transition:width .05s linear}
+@media(max-width:980px){#lab-ef .ef-lupa{grid-template-columns:250px 200px}#lab-ef .ef-wv{grid-column:1/-1}}
+@media(max-width:900px){#lab-ef .ef-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#lab-ef .ef-lupa{grid-template-columns:1fr;justify-items:center}#lab-ef .ef-gen{grid-template-columns:1fr}#lab-ef .ds-strips{grid-template-columns:1fr}#lab-ef .ef-tabs button{font-size:11px;white-space:normal}}
+
+#lab-ef .ef-mode{width:auto}#lab-ef .ef-mode button{white-space:nowrap;font-size:12px;font-weight:700;padding:5px 12px}
+#lab-ef .ef-lis{flex-wrap:nowrap}#lab-ef .ef-lis button{flex:1;min-width:0;font-size:11px;padding:5px 3px;white-space:nowrap}
+#lab-ef .ef-gen{grid-template-columns:repeat(4,minmax(0,1fr))}
+#lab-ef .ef-ends{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+#lab-ef .ef-end{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:10px;border:1.5px solid #38515b;background:#081219;font-family:var(--mono);white-space:nowrap}
+#lab-ef .ef-end b{font-size:12px;letter-spacing:1px;color:#e9f6ff}#lab-ef .ef-end small{font-size:11px;color:#9ab0c2}#lab-ef .ef-end em{font-style:normal;font-weight:800;font-size:17px}
+#lab-ef .ef-end.sum{border-color:#5dff9a;box-shadow:0 0 14px rgba(93,255,154,.25)}#lab-ef .ef-end.sum em{color:#5dff9a;text-shadow:0 0 10px rgba(93,255,154,.6)}
+#lab-ef .ef-end.cancel{border-color:#ff6b6b;box-shadow:0 0 14px rgba(255,107,107,.25)}#lab-ef .ef-end.cancel em{color:#ff8b8b;text-shadow:0 0 10px rgba(255,107,107,.6)}
+#lab-ef .ef-end.part em{color:#ffd28a}
+#lab-ef .ef-say{text-align:center;font-size:14.5px;font-weight:700;color:#e9f6ff;min-height:20px}
+#lab-ef .ef-say.in{animation:efSayIn .45s ease}@keyframes efSayIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#lab-ef #efLong{width:100%;display:block;border:1px solid #1d3540;border-radius:10px}
+#lab-ef .ef-long-wrap{position:relative;isolation:isolate;border-radius:10px;overflow:hidden}
+#lab-ef .ef-neon-layer{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);display:block;pointer-events:none;overflow:hidden}
+#lab-ef #efLongHalo{-webkit-filter:blur(7px);filter:blur(7px);opacity:1;z-index:1} /* mismos valores que wvNeon y phWaves */
+#lab-ef #efLongBloom{-webkit-filter:blur(2.4px);filter:blur(2.4px);opacity:1;z-index:2}
+#lab-ef #efLongGlow{z-index:3}
+#lab-ef #efM1{display:flex;flex-direction:column;gap:6px}#lab-ef #efM1[hidden],#lab-ef #efM2[hidden],#lab-ef #efTopBox[hidden]{display:none}
+#lab-ef #efM2{display:flex;flex-direction:column;gap:8px}
+#lab-ef .ef-lupa{grid-template-columns:300px 200px minmax(0,1fr)}#lab-ef #efPolar{width:300px;height:300px}
+#lab-ef #efRecipeLine b{font-family:var(--mono)}
+@media(max-width:980px){#lab-ef .ef-lupa{grid-template-columns:300px 200px}}
+@media(max-width:720px){#lab-ef .ef-ends{grid-template-columns:1fr 1fr}#lab-ef .ef-say{grid-column:1/-1;grid-row:2}#lab-ef .ef-end{font-size:11px;padding:5px 8px}#lab-ef .ef-end em{font-size:14px}}
+@media(max-width:620px){#lab-ef .ef-lupa{grid-template-columns:1fr}#lab-ef #efPolar{width:min(300px,100%);height:auto}}
+
+@media(max-width:900px){#lab-ef .ef-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#lab-ef .ef-gen{grid-template-columns:1fr}#lab-ef .ef-end{white-space:normal;flex-wrap:wrap;gap:4px}#lab-ef .cb-head{flex-direction:column;align-items:stretch}}
+
+#lab-ef .ef-end{cursor:pointer;color:inherit}#lab-ef .ef-end:hover{filter:brightness(1.2)}
+#lab-ef .ef-end.sel{outline:2px solid #ffffff;outline-offset:2px}
+#lab-ef .ef-end small{font-size:11px}
+#lab-ef .ef-perm{margin:-2px 0 0;text-align:center;font-size:10.5px;color:#8fa6b4}
+#lab-ef .ef-lis button[aria-pressed=true]{background:#e9f6ff;color:#050b10}
+#lab-ef .ef-ovl{font-size:12px}
+
+/* End-fire · barras de animación y escucha */
+#lab-ef .ef-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 10px;border:1px solid #1d3540;border-radius:10px;background:#081219}
+#lab-ef .ef-bar-t{font:800 10.5px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:#8fa6b4;margin-right:2px}
+#lab-ef .ef-ic{border:1px solid #38515b;background:#0b1821;color:var(--text);border-radius:999px;padding:5px 12px;font:700 12px system-ui;cursor:pointer;min-height:30px;white-space:nowrap}
+#lab-ef .ef-ic:hover{border-color:var(--accent)}
+#lab-ef .ef-play{background:#3ff0ff;color:#04161b;border-color:#3ff0ff;padding:6px 16px;font-size:13px;box-shadow:0 0 12px rgba(63,240,255,.35)}
+#lab-ef .ef-play.on{background:#ff6b6b;border-color:#ff6b6b;color:#1a0505;box-shadow:0 0 12px rgba(255,107,107,.4)}
+#lab-ef .ef-bar .seg{width:auto;display:flex;padding:3px}#lab-ef .ef-bar .seg button{white-space:nowrap;padding:4px 10px;font-size:11.5px;min-height:26px;flex:none}
+#lab-ef .ef-bar .ph-lbl{font-size:12px}
+#lab-ef .ef-vol{display:flex;align-items:center;gap:6px;margin-left:auto}#lab-ef .ef-vol input{width:120px;margin:0}#lab-ef .ef-vol b{font:600 11.5px var(--mono);min-width:64px}
+#lab-ef .ef-vol.muted b{color:#ff6b6b}#lab-ef .ef-vol.muted input{opacity:.4}
+#lab-ef .ef-tr{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11px;color:var(--muted)}
+#lab-ef .ef-tr .el-input{width:110px;padding:3px 7px;font-size:12px}#lab-ef .ef-tr .ph-lbl{font-size:11px}
+/* End-fire · DSP en tres pasos */
+#lab-ef .ds-step{border-top:1px solid #1d3540;padding:10px 0 8px}
+#lab-ef .ds-step h5{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:800 12px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:#e9f6ff}
+#lab-ef .ds-step h5 i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3ff0ff;color:#050b10;font-size:12px;box-shadow:0 0 10px rgba(63,240,255,.5)}
+#lab-ef .ds-hint{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+#lab-ef .ds-outs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:6px}
+#lab-ef .ds-out{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #38515b;border-radius:12px;background:#071219;transition:box-shadow .2s,border-color .2s}
+#lab-ef .ds-out.ds-o0{border-color:rgba(63,240,255,.6)}#lab-ef .ds-out.ds-o1{border-color:rgba(255,164,74,.6)}
+#lab-ef .ds-out .ds-jack{width:36px;height:36px;font-size:15px;flex:none}
+#lab-ef .ds-who{flex:1;font:700 13.5px system-ui}#lab-ef .ds-o0 .ds-who{color:#3ff0ff}#lab-ef .ds-o1 .ds-who{color:#ffa44a}
+#lab-ef .ds-out.testing{border-color:#ffd28a;box-shadow:0 0 18px rgba(255,210,138,.45)}
+#lab-ef .ds-test{font-size:12.5px;padding:8px 12px}
+#lab-ef .ds-swap{font-size:12px}
+#lab-ef .ds-zero{border-color:#6b4a2a!important;color:#ffd28a!important}
+#lab-ef .ds-eff{font:700 11px var(--mono);color:#ffd28a}#lab-ef .ds-eff[hidden]{display:none}
+#lab-ef .ds-strips{margin-top:8px}
+#lab-ef .ds-demo{background:linear-gradient(180deg,rgba(63,240,255,.05),transparent 70%);border:1px solid #23414e;border-radius:12px;padding:10px 12px;margin-top:6px}
+#lab-ef .ds-demo-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:6px}
+#lab-ef .ds-grp{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+#lab-ef .ds-grp .seg{width:auto;display:flex;padding:3px}#lab-ef .ds-grp .seg button{white-space:nowrap;padding:6px 12px;font-size:12px;flex:none}
+#lab-ef .ds-demo .ds-l{min-width:200px}
+@media(max-width:720px){#lab-ef .ds-outs{grid-template-columns:1fr}#lab-ef .ef-vol{margin-left:0}}
+
+/* --- estilos de «Fase y suma» reutilizados en CES --- */
+/* ===== Fase y suma ===== */
+.ces-lab .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
+.ces-lab .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
+.ces-lab .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
+.ces-lab .ph-gen .ph-wide{grid-column:span 1}
+.ces-lab .ph-gen h4{grid-column:1/-1;margin:0;font-size:12px}
+.ces-lab .ph-ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ces-lab .ph-lbl{font-size:11.5px;color:var(--muted)}
+.ces-lab .ph-lbl b{color:var(--text)}
+.ces-lab .ph-pair{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:6px;align-items:center}
+.ces-lab .ph-pair input[type=range],.ces-lab .ph-ctl>input[type=range]{width:100%;margin:0}
+.ces-lab .el-input{width:100%;min-width:0;padding:5px 7px;font-size:13px}
+.ces-lab .ph-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.ces-lab .ph-presets button{min-width:0;min-height:30px;padding:3px;font-size:11px}
+.ces-lab .seg{display:flex;height:auto;min-height:0;padding:3px;margin:0;align-self:stretch}
+.ces-lab .seg button{flex:1;font-size:11.5px;padding:5px 6px;min-height:28px}
+.ces-lab .ph-out button{font-weight:800;min-width:0}
+.ces-lab .ph-out .oa{color:#3ff0ff}
+.ces-lab .ph-out .ob{color:#ffa44a}
+.ces-lab .ph-out .os{color:#5dff9a}
+.ces-lab .ph-out .oa[aria-pressed=true]{background:#3ff0ff;color:#04161b}
+.ces-lab .ph-out .ob[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+.ces-lab .ph-out .os[aria-pressed=true]{background:#5dff9a;color:#03180b}
+.ces-lab .ob{color:#ffa44a}
+.ces-lab .ph-stage{display:flex;flex-direction:column}
+.ces-lab .ph-head{display:flex;flex-direction:column;gap:6px}
+.ces-lab .ph-head h4{margin:0;font-size:14px}
+.ces-lab .ph-facts{margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ces-lab .ph-facts .fact{padding:6px 9px;min-width:0}
+.ces-lab .ph-facts .fact span{font-size:10px}
+.ces-lab .ph-facts .fact b{font-size:clamp(12px,1.25vw,16px)}
+.ces-lab .ph-facts .fact b small{font-size:10px;color:var(--muted);font-weight:500;display:block}
+.ces-lab .ph-facts .ph-b b{color:#ffa44a}
+.ces-lab .ph-facts .ph-s b{color:#5dff9a}
+.ces-lab .ph-body{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:12px;align-items:start}
+.ces-lab .ph-dial{display:flex;flex-direction:column;gap:4px}
+.ces-lab #phCircle{width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:50%;outline-offset:4px}
+.ces-lab #phCircle:active{cursor:grabbing}
+.ces-lab .ph-wavebox{min-width:0;display:flex;flex-direction:column;gap:6px}
+.ces-lab #phWaves{width:100%;height:auto;display:block;border:1px solid #1d3540;border-radius:10px;touch-action:none;cursor:ew-resize}
+.ces-lab .ph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ces-lab .ph-tools .btn{padding:5px 10px;font-size:12px;min-height:30px}
+.ces-lab .ph-chk{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+.ces-lab #phLvNote{margin:0 0 0 auto;color:#5dff9a}
+.ces-lab .el-note{font-size:11px;line-height:1.4;margin:0}
+.ces-lab .ph-volrow{display:flex;align-items:center;gap:8px}
+.ces-lab .ph-volrow input{flex:1;min-width:0;margin:0}
+.ces-lab .ph-mute{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #38515b;background:#0b1821;color:var(--accent);cursor:pointer;padding:0;transition:color .2s,border-color .2s,box-shadow .2s}
+.ces-lab .ph-mute:hover{border-color:var(--accent)}
+.ces-lab .ph-mute[aria-pressed=true]{color:#ff6b6b;border-color:#ff6b6b;box-shadow:0 0 8px rgba(255,90,90,.45)}
+.ces-lab .ph-vol.muted .ph-lbl b{color:#ff6b6b}
+.ces-lab .ph-vol.muted input[type=range]{opacity:.4}
+@media(max-width:900px){.ces-lab .ph-gen{grid-template-columns:repeat(2,minmax(0,1fr))}.ces-lab .ph-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.ces-lab .ph-body{grid-template-columns:1fr}.ces-lab .ph-dial{max-width:300px;margin:0 auto;width:100%}}
+@media(max-width:520px){.ces-lab .ph-gen{grid-template-columns:1fr}.ces-lab .ph-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== CES · Tema 3 · Localización (ITD y escucha binaural) ===== */
+.ces-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
+.ces-tabs a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);color:var(--text);text-decoration:none;font-weight:700;font-size:14px}
+.ces-tabs a b{font:800 11px var(--mono);color:var(--electro);letter-spacing:.06em}
+.ces-tabs a[aria-current=true]{background:#36e2e81c;border-color:var(--electro)}
+.ces-tabs a:hover{border-color:var(--electro)}
+.ces-lab .ces-ico{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.ces-lab .ces-gen .ces-play{min-height:36px;padding:0 14px;font-size:13px}
+.ces-lab .ces-gen .ces-play[data-on="1"]{background:#ff9f43;border-color:#ff9f43;color:#1d0f02}
+.ces-lab .ces-gen .ces-wide{grid-column:span 2}
+.ces-lab .ces-presets{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.ces-lab .ces-presets button{min-width:0;min-height:30px;padding:2px;font:700 11px var(--mono)}
+.ces-lab .ces-presets button[aria-pressed=true]{border-color:var(--electro);color:var(--electro);background:#36e2e814}
+.ces-lab .ces-off{opacity:.38;pointer-events:none}
+.ces-lab .ces-mirror{min-height:34px;padding:0 12px;font-size:12.5px;color:#d6a5ff;border-color:#6b4f86}
+.ces-lab .ces-mirror:hover{border-color:#d6a5ff}
+.ces-lab .ces-mode button[data-m]{white-space:nowrap}
+.ces-lab .ces-body{grid-template-columns:minmax(250px,330px) minmax(0,1fr)}
+.ces-lab .ces-scene{display:block;width:100%;height:auto;max-width:340px;margin:0 auto;touch-action:none;cursor:grab;border-radius:50%}
+.ces-lab .ces-scene:active{cursor:grabbing}
+.ces-lab .ces-scene:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ces-lab #itWaves,.ces-lab #biWaves{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #1b3341}
+.ces-lab .ces-l{color:#3ff0ff}.ces-lab .ces-r{color:#ffa44a}
+.ces-lab .ph-facts .fact b.ces-l,.ces-lab .ph-facts .fact b.ces-r{font:700 clamp(12px,1.25vw,16px) var(--mono)}
+.ces-lab .ph-facts .fact b small{white-space:normal;line-height:1.25;margin-top:2px}
+.ces-lab .ph-facts .ces-itd b{color:#e9f6ff}
+.ces-lab .ph-facts .ces-ild b{color:#ffd39d}
+.ces-lab .ph-facts .ces-warn{border-color:#8a6a2c;background:#2a210f}
+.ces-lab .ph-facts .ces-warn b{color:#ffd39d}
+.ces-lab .ph-facts .ces-dim b{color:var(--dim)}
+.ces-lab .ces-offtxt{color:#c59bf0!important}
+.ces-lab .ces-legend{font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.ces-lab .ces-legend i{font-style:normal}
+.ces-lab .ces-anal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;margin-top:2px}
+.ces-lab #biChart{display:block;width:100%;height:auto}
+.ces-lab .ces-meters{display:flex;flex-direction:column;gap:8px}
+.ces-lab .ces-meter{display:grid;grid-template-columns:14px minmax(0,1fr) 62px 62px;gap:8px;align-items:center;font:700 12px var(--mono)}
+.ces-lab .ces-meter em{font-style:normal;text-align:right;color:var(--text)}
+.ces-lab .ces-bar{position:relative;height:12px;border-radius:6px;background:#0a1620;border:1px solid #1f3442;overflow:hidden}
+.ces-lab .ces-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .12s}
+.ces-lab .ces-bar i.ces-l{background:linear-gradient(90deg,#0e5560,#3ff0ff);box-shadow:0 0 10px #3ff0ff88}
+.ces-lab .ces-bar i.ces-r{background:linear-gradient(90deg,#6a3a0e,#ffa44a);box-shadow:0 0 10px #ffa44a88}
+.ces-lab .ces-bar span{position:absolute;top:-2px;bottom:-2px;width:2px;background:#e9f6ff;opacity:.7}
+.ces-lab .ces-meters .el-note{margin:0}
+.ces-read .ces-readgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.ces-read .box2 p{margin:0;color:var(--muted);font-size:14px}
+.ces-reto .ces-ropt{gap:8px 12px;margin-bottom:10px}
+.ces-reto .ces-ropt .seg button{min-height:30px;font-size:12.5px;padding:0 12px}
+.ces-reto .ces-rbar{gap:8px;flex-wrap:wrap}
+.ces-reto .ces-rbar .btn{min-height:40px;font-size:13px}
+.ces-rgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ces-rgrid>.btn{flex:1 1 110px}
+.ces-rgrid .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;font:800 15px var(--mono);border-radius:14px}
+.ces-rgrid .btn small{font:600 11px var(--ui);color:var(--muted)}
+.ces-rgrid .btn.ok{border-color:var(--ok);background:#36e2e81a}
+.ces-rgrid .btn.bad{border-color:var(--bad);background:#ff7a7a1a}
+.ces-rgrid.ces-wait .btn{opacity:.5;pointer-events:none}
+.ces-rgrid.ces-wait .btn.ok,.ces-rgrid.ces-wait .btn.bad{opacity:1}
+.ces-compass{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:8px;width:100%;justify-content:center}
+.ces-chead{display:block;align-self:center;justify-self:center;width:46px;height:52px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 56%,#3a2c25,#140f0c 70%);box-shadow:-9px 0 0 -5px #c99073,9px 0 0 -5px #c99073,0 0 0 1px #000}
+.ces-rgrid .ces-rstat{flex-basis:100%;text-align:center;margin:2px 0 0}
+.ces-rmsg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.ces-ok{color:var(--ok);font-weight:700}.ces-bad{color:#ffb0a0;font-weight:600}
+.ces-next{display:flex;justify-content:flex-end;margin-top:4px}
+.ces-next .btn{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:900px){.ces-lab .ces-body{grid-template-columns:1fr}.ces-lab .ces-scene{max-width:320px}.ces-read .ces-readgrid{grid-template-columns:1fr}.ces-lab .ces-presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.ces-lab .ces-gen .ces-wide{grid-column:1/-1}.ces-lab .ces-anal{grid-template-columns:1fr}.ces-lab .ph-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ces-compass{grid-template-columns:repeat(3,minmax(0,1fr))}.ces-rgrid .btn{min-height:48px;font-size:13px}.ces-rgrid .btn small{font-size:10px}.ces-lab .ces-meter{grid-template-columns:14px minmax(0,1fr) 56px 58px;font-size:11px}}
+.ces-lab .how .in{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){.ces-lab .how .in{grid-template-columns:1fr}}
+.ces-reto .seg button{white-space:nowrap}
+/* revisión 2 */
+.ces-lab .ph-facts.ces-facts4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ces-lab .ph-facts .fact span{font-size:11.5px}
+.ces-lab .ph-facts .fact b small{font-size:11.5px}
+.ces-lab .ces-moderow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.ces-lab .ces-moderow .seg{flex:1 1 260px}
+.ces-lab .ces-moderow .ces-mirror{flex:0 0 auto}
+.ces-lab .ces-anal{grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ces-lab .ces-mtitle{margin:0 0 2px;font-size:12.5px;color:var(--muted);font-weight:700}
+.ces-lab .ces-meter{font-size:13px}
+.ces-lab .el-note{font-size:12.5px}
+.ces-rgrid .btn.mid{border-color:#e0b25a;background:#e0b25a1a}
+.ces-mid{color:#ffd39d;font-weight:700}
+.ces-exnote{margin:2px 0 6px}
+.ces-reto .gp-score{font:700 12.5px var(--mono);color:var(--accent);text-align:right}
+@media(max-width:900px){.ces-lab .ces-anal{grid-template-columns:1fr}}
+@media(max-width:720px){.ces-lab .ph-facts.ces-facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* revisión 3: comprobación de auriculares y aviso de audio */
+.ces-lab .ces-chk{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ces-lab .ces-chk .btn{min-height:30px;padding:0 10px;font-size:12px}
+.ces-lab .ces-chk .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.ces-chkled{display:inline-flex;align-items:center;gap:6px;font:800 12px var(--mono)}
+.ces-chkled i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #2c4b5a;opacity:.35;transition:all .15s}
+.ces-chkled em{font:600 12px var(--ui);font-style:normal;color:var(--text)}
+.ces-chkled.on-l .ces-l,.ces-chkled.on-lr .ces-l{opacity:1;border-color:#3ff0ff;box-shadow:0 0 10px #3ff0ffaa}
+.ces-chkled.on-r .ces-r,.ces-chkled.on-lr .ces-r{opacity:1;border-color:#ffa44a;box-shadow:0 0 10px #ffa44aaa}
+.ces-lab p.ces-warn{margin:6px 0 0;font-size:12px;color:#ffd39d}
+.ces-read .ces-readgrid.ces-read4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.ces-read .ces-readgrid.ces-read4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.ces-read .ces-readgrid.ces-read4{grid-template-columns:1fr}}
+/* revisión 4: guitarra, atajos de frecuencia, aviso de auriculares */
+.ces-lab .ces-fq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}
+.ces-lab .ces-fq button{min-height:28px;padding:2px;font:700 11px var(--mono)}
+.ces-lab .ces-fq button[aria-pressed=true]{border-color:var(--electro);color:var(--electro);background:#36e2e814}
+.ces-lab .ces-fnote{margin:5px 0 0;font-size:11.5px;color:var(--muted)}
+.ces-lab .ces-phones{margin:6px 0 0;font-size:11.5px;color:var(--warn);line-height:1.35}
+.ces-lab .ces-src button{white-space:nowrap}
+.ces-chkled:not(.on-l):not(.on-r):not(.on-lr){display:none}
+.ces-lab .ces-hidbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:7px 10px;margin-bottom:6px;border:1px solid #6b4f86;border-radius:12px;background:#d6a5ff12;color:#d6a5ff;font-size:12.5px;font-weight:700}
+.ces-lab .ces-hidbar[hidden]{display:none}
+.ces-lab .ces-hidbar .btn{min-height:30px;padding:0 10px;font-size:12px}
+.ces-lab .ces-mirnote{margin:6px 0 0;font-size:12.5px;color:#d6a5ff;line-height:1.4}
+</style></head><body><header class="top">
+<span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
+<a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
+<span class="school">IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos<b>Sergio Bernardos Sandoica</b></span>
+<span class="leds" aria-hidden="true"><i style="height:8px;background:#6ee7a8"></i><i style="height:12px;background:#6ee7a8"></i><i style="height:17px;background:#6ee7a8"></i><i style="height:14px;background:#6ee7a8"></i><i style="height:22px;background:#6ee7a8"></i><i style="height:27px;background:#6ee7a8"></i><i style="height:19px;background:#6ee7a8"></i><i style="height:30px;background:#6ee7a8"></i><i style="height:34px;background:#6ee7a8"></i><i style="height:25px;background:#6ee7a8"></i><i style="height:30px;background:#ffd166"></i><i style="height:23px;background:#ffd166"></i><i style="height:17px;background:#ffd166"></i><i style="height:22px;background:#ffd166"></i><i style="height:14px;background:#ff7a59"></i><i style="height:9px;background:#ff7a59"></i></span>
+</header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta" id="cesCrumbs"><a href="../../electroacustica/ud1/">Inicio</a><span>›</span><a href="../../electroacustica/ud1/#ces">Comunicación y Expresión Sonora</a><span>›</span><a href="../../electroacustica/ud1/#ces3">Tema 3 · El sonido, la percepción auditiva y la voz</a><span>›</span><span id="cesCrumbLab"></span></nav><section class="hero"><span class="kicker">01 / CES · TEMA 3</span><h1>El sonido, la percepción auditiva y la voz</h1><p>Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.</p></section><div id="cesContent"></div></main><script>
+'use strict';
+const $=id=>document.getElementById(id),TP=2*Math.PI,parse=s=>String(s).trim()===''?NaN:Number(String(s).replace(',','.')),rnd=a=>a[Math.floor(Math.random()*a.length)],fmt=(n,d=2)=>{const k=10**d,v=Math.trunc(n*k+(n>=0?1e-9:-1e-9))/k;return v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false})},fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function gpMake(prefix,tasks,onStart){
+ {const fb=$(prefix+'GuideFeedback'),rs=$(prefix+'GuideReset'),ls=$(prefix+'GuideList'),head=ls&&ls.parentElement.querySelector(':scope>.row');
+  if(fb&&head&&!head.contains(fb)){const h=head.querySelector('h3'),sc=head.querySelector('.gp-score');fb.classList.add('gp-inline');if(h)h.after(fb);if(rs&&sc){const old=rs.parentElement;sc.before(rs);if(old&&!old.children.length)old.remove()}}}
+ let done=new Set(),active=-1;const list=$(prefix+'GuideList'),score=$(prefix+'GuideScore'),feedback=$(prefix+'GuideFeedback');
+ function render(){const fa=document.activeElement,fi=fa&&list.contains(fa)?fa.dataset.gp:null;list.innerHTML=tasks.map((t,i)=>'<button class="gp-task'+(done.has(i)?' done':'')+'" data-gp="'+i+'" aria-pressed="'+(active===i)+'"><span class="n">'+(done.has(i)?'✓':i+1)+'</span><span>'+t.label+'</span></button>').join('');score.textContent=done.size+' / '+tasks.length;list.querySelectorAll('button').forEach(b=>b.onclick=()=>start(+b.dataset.gp));if(fi!=null){const b=list.querySelector('[data-gp="'+fi+'"]');if(b)b.focus()}}
+ function start(i){active=i;onStart(tasks[i]);feedback.textContent=tasks[i].hint;render()}
+ function check(state,context){if(active<0)return false;const t=tasks[active];if(!t.ok(state,context))return false;done.add(active);feedback.textContent='✓ '+t.result;active=-1;render();return true}
+ function clear(){active=-1;feedback.textContent='Exploración libre. Selecciona otro reto cuando quieras.';render()}
+ $(prefix+'GuideReset').onclick=()=>{done.clear();clear()};render();return {check,clear};
+}
+function exLab(p,LV,gen,tol=0.02){const S={lvl:0,done:new Set(),ex:null};
+ const mark=()=>{S.done.add(S.lvl);const b=$(p+'Lv').querySelectorAll('.lvl')[S.lvl];if(b)b.classList.add('done')};
+ const more=()=>`<div class="row" style="margin-top:8px"><button class="btn" data-more="again">Otro ejercicio de este nivel</button>${S.lvl<LV.length-1?'<button class="btn primary" data-more="next">Siguiente nivel →</button>':''}</div>`;
+ const hookMore=()=>{const a=$(p+'Msg').querySelector('[data-more=again]'),n=$(p+'Msg').querySelector('[data-more=next]');if(a)a.onclick=()=>{S.set(S.lvl);S.draw()};if(n)n.onclick=()=>{S.set(S.lvl+1);S.draw()}};
+ S.set=i=>{S.lvl=i;S.ex=gen(i)};
+ S.draw=()=>{const fa=document.activeElement,fl=fa&&$(p+'Lv').contains(fa)?fa.dataset.i:null;$(p+'Lv').innerHTML=LV.map((l,i)=>`<button class="lvl${S.done.has(i)?' done':''}" role="listitem" data-i="${i}" aria-current="${i===S.lvl}"><b>NIVEL ${i+1}</b><span>${l.name}</span><i>${l.hint}</i></button>`).join('');
+  $(p+'Lv').querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{S.set(+b.dataset.i);S.draw()});if(fl!=null){const b=$(p+'Lv').querySelector('[data-i="'+fl+'"]');if(b)b.focus()}
+  const ex=S.ex;$(p+'Title').textContent=`Nivel ${S.lvl+1} · ${LV[S.lvl].name}`;$(p+'St').innerHTML=ex.st;$(p+'Fig').innerHTML=ex.fig||'';$(p+'Msg').innerHTML='';
+  if(ex.opts){$(p+'Check').style.display='none';$(p+'Sol').style.display='none';
+   $(p+'In').innerHTML=`<div class="qopts" style="width:100%">${ex.opts.map((o,j)=>`<button class="qopt" data-j="${j}">${o}</button>`).join('')}</div>`;
+   $(p+'In').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{if(ex.answered)return;ex.answered=true;const ok=ex.opts[+b.dataset.j]===ex.ans;b.classList.add(ok?'ok':'bad');
+    $(p+'In').querySelectorAll('.qopt').forEach(x=>{if(ex.opts[+x.dataset.j]===ex.ans)x.classList.add('ok')});if(ok)mark();
+    $(p+'Msg').innerHTML=`<p class="msg ${ok?'ok':'bad'}">${ok?'¡Correcto! ':'No es esa: '+((ex.whyOpt&&ex.whyOpt[+b.dataset.j])||'')+' '}${ex.why}</p>`+more();hookMore()})}
+  else{$(p+'Check').style.display='';$(p+'Sol').style.display='';
+   $(p+'In').innerHTML=ex.a.map(([k,u],j)=>`<label for="${p}a${j}">${k} (${u})<input id="${p}a${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}};
+ $(p+'Check').onclick=()=>{const ex=S.ex;if(ex.opts)return;let ok=0;const why=[];ex.a.forEach(([k,u,v],j)=>{const x=parse($(p+'a'+j).value);const g=isFinite(x)&&Math.abs(x-v)<=Math.max(Math.abs(v)*tol,Math.min(0.011,Math.abs(v)*0.05));$(p+'a'+j).className=g?'ok':'bad';if(g)ok++;else{const w=exWhy(p,ex,j,x,v);if(w)why.push('<b>'+k+':</b> '+w)}});
+  if(ok===ex.a.length){mark();$(p+'Msg').innerHTML='<p class="msg ok">¡Correcto!</p>'+more();hookMore()}
+  else $(p+'Msg').innerHTML=`<p class="msg bad">${ok?'Hay '+(ex.a.length-ok)+' resultado'+(ex.a.length-ok>1?'s':'')+' en rojo. ':'Todavía no. '}${why.length?'':(ex.tip||'Revisa las unidades: las fórmulas usan segundos, metros y hercios.')}</p>`+(why.length?`<ul class="ln-why">${why.map(t=>'<li>'+t+'</li>').join('')}</ul>`:'')};
+ $(p+'Sol').onclick=()=>{$(p+'Msg').innerHTML=`<div class="formula">${S.ex.sol}</div>`+more();hookMore()};
+ $(p+'New').onclick=()=>{S.set(S.lvl);S.draw()};
+ return S}
+// por qué está mal un resultado: errores previstos del ejercicio (ex.alt) y errores típicos de unidades
+function exWhy(p,ex,j,x,v){if(!isFinite(x))return 'escribe un número (los decimales, con coma).';
+ const cl=(a,b,t=.03)=>Math.abs(a-b)<=Math.abs(b)*t;
+ for(const [jj,w,m] of (ex.alt||[]))if(jj===j&&isFinite(w)&&cl(x,w))return m;
+ if(!v)return '';const r=x/v,g=r>1?'más grande':'más pequeño';
+ if(cl(r,-1))return 'te sale con el signo cambiado.';
+ if(cl(r,1e3)||cl(r,1e-3))return `te sale 1.000 veces ${g}: revisa el paso de unidades (1 ms = 0,001 s · 1 kHz = 1.000 Hz).`;
+ return ''}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= Modelo acústico común (CES · Tema 3) =================
+   Cabeza esférica rígida, radio a = 8,75 cm; c = 340 m/s (la misma que en Electroacústica).
+   Ángulo de la fuente (az): 0° delante, +90° derecha, ±180° detrás, −90° izquierda (plano horizontal).
+   ITD (Woodworth, fuente lejana): Δd = a · (θ + sen θ), con θ = ángulo lateral (rad) = asen(sen az).
+     Signo: ITD = t_izq − t_der. Positivo: el sonido llega antes al oído derecho.
+   ILD (Brown y Duda, 1998): filtro de sombra de un polo y un cero por oído,
+     H(ω) = (1 + j·α·ω/(2ω0)) / (1 + j·ω/(2ω0)), ω0 = c/a, α(φ) = 1,05 + 0,95·cos(φ·180°/150°),
+     φ = ángulo entre la dirección de la fuente y el eje del oído. ILD = L_der − L_izq.
+   No hay HRTF: ni pabellón auricular, ni torso, ni elevación. */
+const CS=340,HA=.0875,DEG=Math.PI/180,SLOW=2500;
+const azWrap=a=>{a=((a+180)%360+360)%360-180;return a===-180?180:a};
+// sen(180°) en coma flotante no es 0: se redondea para que 0° y 180° den exactamente ITD = 0
+const sinAz=az=>{const v=Math.sin(az*DEG);return Math.abs(v)<1e-9?0:v};
+const latOf=az=>Math.asin(Math.max(-1,Math.min(1,sinAz(az))));
+const ddOf=az=>{const m=Math.abs(latOf(az));return HA*(m+Math.sin(m))};
+const itdOf=az=>Math.sign(latOf(az))*ddOf(az)/CS;
+const earAng=(az,e)=>Math.acos(Math.max(-1,Math.min(1,e*sinAz(az))))/DEG;
+const bdAlpha=phi=>1.05+.95*Math.cos(phi/150*180*DEG);
+const hMag=(f,phi)=>{const x=Math.PI*f*HA/CS,a=bdAlpha(phi);return Math.sqrt(1+a*a*x*x)/Math.sqrt(1+x*x)};
+const toDb=x=>20*Math.log10(x);
+const earDb=(az,f,e)=>toDb(hMag(f,earAng(az,e)));
+const ildOf=(az,f)=>earDb(az,f,1)-earDb(az,f,-1);
+const fr=(n,d=0)=>Number(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const frS=(n,d=0)=>(n>0&&Math.abs(n)>=.5*10**-d?'+':n<0&&Math.abs(n)>=.5*10**-d?'−':'')+fr(Math.abs(n),d);
+const us=s=>Math.round(s*1e6);
+function azName(az){az=azWrap(Math.round(az));const a=Math.abs(az);
+ if(a===0)return 'delante';if(a===180)return 'detrás';
+ const side=az>0?'derecha':'izquierda';if(a===90)return 'a la '+side;
+ return (a<90?'delante':'detrás')+', a la '+side}
+const azTxt=az=>{az=azWrap(Math.round(az));return (az>0?'+':az<0?'−':'')+Math.abs(az)+'°'};
+const C_L='#3ff0ff',C_R='#ffa44a';
+
+/* ---------- audio: fuente única → retardo por oído → (FIR de sombra) → canal L/R ---------- */
+const CES_ICO={play:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
+ stop:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+ pause:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>',
+ on:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+ off:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
+ phones:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="17" y="14" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity=".25"/></svg>'};
+let cesCtx=null;const cesNoise={},cesIR=new Map();
+function cesAudioCtx(){if(!cesCtx){cesCtx=new (window.AudioContext||window.webkitAudioContext)();try{cesCtx.addEventListener('statechange',()=>{document.dispatchEvent(new Event('cesaudiostate'))})}catch(e){}}
+ if(cesCtx.state!=='running'&&cesCtx.resume){try{const p=cesCtx.resume();if(p&&p.then)p.then(()=>document.dispatchEvent(new Event('cesaudiostate')),()=>document.dispatchEvent(new Event('cesaudiostate')))}catch(e){}}return cesCtx}
+// ruido de 6 s en bucle, valor eficaz 0,35 (el tono tiene pico 0,5 → eficaz 0,35): los tres suenan parecido.
+// Empalme del bucle: los últimos 10 ms se funden con los 10 ms iniciales y el bucle arranca en loopStart = 10 ms,
+// así la muestra que sigue al final del bucle es la continuación natural de la última.
+const CES_FADE=.01;
+function cesNoiseBuf(kind){const c=cesCtx,key=kind+c.sampleRate;if(cesNoise[key])return cesNoise[key];
+ const n=Math.round(c.sampleRate*6),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,s2=0;
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='white')d[i]=w;else{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926}}
+ let m=0;for(let i=0;i<n;i++)m+=d[i];m/=n;for(let i=0;i<n;i++){d[i]-=m;s2+=d[i]*d[i]}
+ const g=.35/Math.sqrt(s2/n),fade=Math.round(c.sampleRate*CES_FADE);for(let i=0;i<n;i++)d[i]*=g;
+ for(let i=0;i<fade;i++){const k=(i+1)/fade;d[n-fade+i]=d[n-fade+i]*(1-k)+d[i]*k}
+ return cesNoise[key]=b}
+// Guitarra acústica: stem real de AlbumDB (CC BY 4.0), 16 s en mono. Se normaliza a valor eficaz 0,25
+// (más pico que el ruido) y el bucle se empalma con un fundido cruzado de 80 ms, igual que el ruido.
+const CES_GTR_URL='audio/guitarra.mp3',CES_GTR_FADE=.08;let cesGtr=null,cesGtrP=null;
+function cesLoadGuitar(){if(cesGtr)return Promise.resolve(cesGtr);if(cesGtrP)return cesGtrP;const c=cesAudioCtx();
+ cesGtrP=fetch(CES_GTR_URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>{const p=c.decodeAudioData(ab,ok,ko);if(p&&p.then)p.then(ok,ko)})).then(src=>{
+  const n=src.length,sr=src.sampleRate,b=c.createBuffer(1,n,sr),d=b.getChannelData(0),x=src.getChannelData(0);let s2=0;
+  for(let i=0;i<n;i++){let v=0;for(let ch=0;ch<src.numberOfChannels;ch++)v+=src.getChannelData(ch)[i];d[i]=v/src.numberOfChannels;s2+=d[i]*d[i]}
+  const g=.25/Math.sqrt(s2/n),f=Math.round(sr*CES_GTR_FADE);for(let i=0;i<n;i++)d[i]*=g;
+  for(let i=0;i<f;i++){const k=(i+1)/f;d[n-f+i]=d[n-f+i]*Math.cos(k*Math.PI/2)+d[i]*Math.sin(k*Math.PI/2)}
+  return cesGtr=b}).catch(e=>{cesGtrP=null;throw e});return cesGtrP}
+// FIR de fase lineal (512 muestras) con la magnitud del filtro de sombra. Mismo retardo en los dos oídos,
+// así el «solo ILD» no añade ninguna diferencia de tiempo. phi = null → filtro plano (impulso centrado).
+const CES_N=512;let cesCos=null;
+function cesFir(phi){const c=cesCtx,sr=c.sampleRate,key=sr+'|'+(phi==null?'flat':phi.toFixed(1));if(cesIR.has(key))return cesIR.get(key);
+ const N=CES_N,b=c.createBuffer(1,N,sr),h=b.getChannelData(0);
+ if(phi==null)h[N/2]=1;else{if(!cesCos||cesCos.length!==N){cesCos=new Float64Array(N);for(let i=0;i<N;i++)cesCos[i]=Math.cos(2*Math.PI*i/N)}
+  const M=new Float64Array(N/2+1);for(let k=0;k<=N/2;k++)M[k]=hMag(k*sr/N,phi);
+  for(let n=0;n<N;n++){const m=n-N/2;let s=M[0]+M[N/2]*(m&1?-1:1);for(let k=1;k<N/2;k++)s+=2*M[k]*cesCos[((k*m)%N+N)%N];h[n]=s/N*(.5-.5*Math.cos(2*Math.PI*n/N))}}
+ cesIR.set(key,b);return b}
+// Motor: fuente única → retardo por oído → (FIR de sombra, dos convolvers por oído con fundido cruzado) → L/R.
+// Cada start() crea un grafo nuevo; stop() lo funde a cero, para las fuentes con el reloj del AudioContext
+// y desconecta todos sus nodos. Las actualizaciones de filtro pendientes van ligadas a su grafo.
+const CES_XF=.04;
+function cesEngine(useFir){
+ const E={on:false,src:'tone',f:500,vol:.15,mute:false};let G=null;
+ const out=()=>E.mute?0:E.vol*.35;
+ function build(){const c=cesAudioCtx(),g={c,bus:c.createGain(),dl:[],fir:[],m:c.createChannelMerger(2),master:c.createGain(),srcs:[],nodes:[],irWant:null,irTimer:0,dead:false};
+  g.nodes.push(g.bus,g.m,g.master);g.master.gain.value=0;g.m.connect(g.master);g.master.connect(c.destination);
+  for(let i=0;i<2;i++){const d=c.createDelay(.05);d.delayTime.value=0;g.bus.connect(d);g.dl.push(d);g.nodes.push(d);
+   if(useFir){const p={c:[c.createConvolver(),c.createConvolver()],g:[c.createGain(),c.createGain()],act:0,until:0};
+    p.c.forEach((cv,j)=>{cv.normalize=false;cv.buffer=cesFir(null);d.connect(cv);cv.connect(p.g[j]);p.g[j].gain.value=j?0:1;p.g[j].connect(g.m,0,i);g.nodes.push(cv,p.g[j])});g.fir.push(p)}
+   else d.connect(g.m,0,i)}
+  return g}
+ function addSrc(kind){const c=G.c;let s;
+  if(kind==='guitar'&&!cesGtr){const g0=G;cesLoadGuitar().then(()=>{if(G===g0&&E.on&&E.src==='guitar'&&!G.srcs.length)addSrc('guitar')},()=>{if(E.onError)E.onError('guitar')});return}
+  if(kind==='tone'){s=c.createOscillator();s.type='sine';s.frequency.value=E.f}
+  else if(kind==='guitar'){s=c.createBufferSource();s.buffer=cesGtr;s.loop=true;s.loopStart=CES_GTR_FADE;s.loopEnd=s.buffer.duration}
+  else{s=c.createBufferSource();s.buffer=cesNoiseBuf(kind);s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration}
+  const g=c.createGain();g.gain.value=0;s.connect(g);g.connect(G.bus);s.start();g.gain.setTargetAtTime(kind==='tone'?.5:1,c.currentTime,.02);G.srcs.push({s,g,kind})}
+ function killSrc(c,o,t){o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);try{o.s.stop(t+.2)}catch(e){}o.s.onended=()=>{try{o.s.disconnect();o.g.disconnect()}catch(e){}}}
+ E.start=()=>{if(E.on)return;try{G=build();addSrc(E.src);E.on=true;E.apply(true);G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)}catch(e){E.on=false;if(G){G.dead=true;G=null}}};
+ E.stop=()=>{if(!E.on||!G)return;const g=G;G=null;E.on=false;g.dead=true;if(g.irTimer){clearTimeout(g.irTimer);g.irTimer=0}g.irWant=null;
+  const t=g.c.currentTime;g.master.gain.cancelScheduledValues(t);g.master.gain.setTargetAtTime(0,t,.02);g.srcs.forEach(o=>killSrc(g.c,o,t));
+  setTimeout(()=>{g.nodes.forEach(n=>{try{n.disconnect()}catch(e){}})},350)};
+ E.setSrc=k=>{if(k===E.src)return;E.src=k;if(E.on&&G){const t=G.c.currentTime;G.srcs.forEach(o=>killSrc(G.c,o,t));G.srcs=[];addSrc(k)}};
+ E.setF=f=>{E.f=f;if(E.on&&G)G.srcs.forEach(o=>{if(o.kind==='tone')o.s.frequency.setTargetAtTime(f,G.c.currentTime,.015)})};
+ E.setVol=v=>{E.vol=v;if(E.on&&G)G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)};
+ E.setMute=m=>{E.mute=m;if(E.on&&G)G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)};
+ // retardos [izq, der] en segundos; filtros [φizq, φder] o null
+ E.want={dl:[0,0],phi:[null,null]};
+ // El DelayNode interpola linealmente los retardos fraccionarios y eso atenúa los agudos según la fracción.
+ // Para que el retardo no cree una diferencia de nivel falsa, se suma a los dos oídos una base común
+ // que deja sus fracciones simétricas respecto a media muestra (misma respuesta en magnitud en los dos).
+ E.apply=(now)=>{if(!E.on||!G)return;const g=G,t=g.c.currentTime,sr=g.c.sampleRate,w=E.want.dl,n=Math.abs(w[0]-w[1])*sr,base=(1-(n-Math.floor(n)))/2/sr;
+  g.dl.forEach((d,i)=>{const v=w[i]+base;if(now)d.delayTime.setValueAtTime(v,t);else d.delayTime.setTargetAtTime(v,t,.02)});
+  if(!useFir)return;g.irWant=E.want.phi.slice();
+  // un fundido no empieza hasta que el anterior ha terminado (CES_XF): nunca se reescribe un convolver que aún suena
+  const go=()=>{g.irTimer=0;if(g.dead||!g.irWant)return;const t2=g.c.currentTime,busy=Math.max(...g.fir.map(p=>p.until))-t2;
+   if(busy>0){g.irTimer=setTimeout(go,busy*1000+8);return}const w2=g.irWant;g.irWant=null;
+   g.fir.forEach((p,i)=>{const buf=cesFir(w2[i]==null?null:Math.round(w2[i]*2)/2);if(p.c[p.act].buffer===buf)return;const nx=1-p.act;
+    // el convolver nuevo arranca vacío: se espera a que su FIR se haya llenado (N muestras) antes de abrirlo
+    p.c[nx].buffer=buf;const t3=t2+CES_N/g.c.sampleRate+.003;[[nx,1],[p.act,0]].forEach(([j,v])=>{const gg=p.g[j].gain;gg.cancelScheduledValues(t2);gg.setValueAtTime(v?0:1,t2);gg.setValueAtTime(v?0:1,t3);gg.linearRampToValueAtTime(v,t3+CES_XF)});p.act=nx;p.until=t3+CES_XF})};
+  if(now){if(g.irTimer){clearTimeout(g.irTimer);g.irTimer=0}go()}else if(!g.irTimer)g.irTimer=setTimeout(go,0)};
+ E._graph=()=>G; // solo para pruebas automáticas
+ return E}
+
+/* ---------- escena cenital: cabeza, fuente arrastrable, frentes de onda ---------- */
+// Escala: radio de la cabeza 46 px = 8,75 cm. La fuente se dibuja en el anillo, pero el modelo es de fuente lejana
+// (frentes planos). Los frentes avanzan a cámara lenta: SLOW veces más despacio que el sonido real.
+const SC_C=160,SC_R=54,SC_RING=128,PX_M=SC_R/HA,V_VIS=CS*PX_M/SLOW,FRONT_EVERY=1.5;
+const scXY=(az,r)=>[SC_C+r*Math.sin(az*DEG),SC_C-r*Math.cos(az*DEG)];
+function scStatic(o){// o: {az, hidden, shadow (0..1 o null), mirror (bool)}
+ let g='<defs><radialGradient id="scBg" cx="50%" cy="48%" r="58%"><stop offset="0" stop-color="#0d2431"/><stop offset="1" stop-color="#040a0f"/></radialGradient>'+
+ '<radialGradient id="scHair" cx="46%" cy="58%" r="62%"><stop offset="0" stop-color="#4a3a30"/><stop offset=".55" stop-color="#2d221c"/><stop offset="1" stop-color="#140f0c"/></radialGradient>'+
+ '<linearGradient id="scSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b195"/><stop offset="1" stop-color="#a8735a"/></linearGradient>'+
+ '<radialGradient id="scSh" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1e3442"/><stop offset="1" stop-color="#0c1820"/></radialGradient>'+
+ '<filter id="scBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>'+
+ '<filter id="scSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>'+
+ '<linearGradient id="scShadowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#010407" stop-opacity="1"/><stop offset=".55" stop-color="#010407" stop-opacity=".8"/><stop offset="1" stop-color="#010407" stop-opacity="0"/></linearGradient>'+
+ '<clipPath id="scClip"><circle cx="'+SC_C+'" cy="'+SC_C+'" r="150"/></clipPath></defs>';
+ g+='<circle cx="'+SC_C+'" cy="'+SC_C+'" r="156" fill="url(#scBg)" stroke="#1f3a48"/>';
+ g+='<circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_RING+'" fill="none" stroke="#2c4b5a" stroke-width="1.2" stroke-dasharray="2 5"/>';
+ for(let d=0;d<360;d+=15){const big=d%90===0,[x1,y1]=scXY(d,SC_RING+(big?8:4)),[x2,y2]=scXY(d,SC_RING+(big?-8:-4));g+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+(big?'#7f98a8':'#33505e')+'" stroke-width="'+(big?1.5:1)+'"/>'}
+ const lab=(d,t,dy=4)=>{const [x,y]=scXY(d,SC_RING+19);return '<text x="'+x.toFixed(1)+'" y="'+(y+dy).toFixed(1)+'" text-anchor="middle" fill="#9fb6c6" font-size="10.5" font-family="JetBrains Mono,monospace">'+t+'</text>'};
+ g+=lab(0,'0°')+lab(90,'+90°')+lab(180,'180°')+lab(270,'−90°');
+ g+='<text x="'+SC_C+'" y="'+(SC_C-SC_RING+22)+'" text-anchor="middle" fill="#6f8796" font-size="8.5" letter-spacing="1.6">DELANTE</text><text x="'+SC_C+'" y="'+(SC_C+SC_RING-15)+'" text-anchor="middle" fill="#6f8796" font-size="8.5" letter-spacing="1.6">DETRÁS</text>';
+ if(o.mirror&&!o.hidden){const m=azWrap(180-o.az);if(Math.abs(azWrap(o.az-m))>2){const [ax,ay]=scXY(o.az,SC_RING),[bx,by]=scXY(m,SC_RING);
+  g+='<path d="M'+ax.toFixed(1)+' '+ay.toFixed(1)+'L'+bx.toFixed(1)+' '+by.toFixed(1)+'" stroke="#d6a5ff" stroke-opacity=".55" stroke-dasharray="4 5"/><circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="11" fill="none" stroke="#d6a5ff" stroke-opacity=".8" stroke-dasharray="3 3"/><text x="'+bx.toFixed(1)+'" y="'+(by+3.5).toFixed(1)+'" text-anchor="middle" fill="#d6a5ff" font-size="9" font-weight="700">?</text>'}}
+ // sombra acústica (laboratorio binaural): zona detrás de la cabeza respecto a la fuente
+ if(o.shadow!=null&&!o.hidden&&o.shadow>.01)g+='<g transform="rotate('+o.az.toFixed(2)+' '+SC_C+' '+SC_C+')" clip-path="url(#scClip)"><path d="M'+(SC_C-SC_R)+' '+SC_C+'L'+(SC_C-SC_R-14)+' 330L'+(SC_C+SC_R+14)+' 330L'+(SC_C+SC_R)+' '+SC_C+'Z" fill="url(#scShadowG)" opacity="'+(.75*o.shadow).toFixed(3)+'" filter="url(#scBlur)"/></g>';
+ // hombros, orejas y cabeza vista desde arriba (delante = arriba)
+ {const y=SC_C+10;g+='<g transform="translate('+SC_C+' '+SC_C+') scale('+(SC_R/46).toFixed(3)+') translate('+(-SC_C)+' '+(-SC_C)+')"><path d="M'+(SC_C-30)+' '+(y-22)+'C'+(SC_C-62)+' '+(y-26)+' '+(SC_C-98)+' '+(y-20)+' '+(SC_C-104)+' '+(y+2)+'C'+(SC_C-108)+' '+(y+20)+' '+(SC_C-92)+' '+(y+30)+' '+(SC_C-60)+' '+(y+31)+'L'+(SC_C+60)+' '+(y+31)+'C'+(SC_C+92)+' '+(y+30)+' '+(SC_C+108)+' '+(y+20)+' '+(SC_C+104)+' '+(y+2)+'C'+(SC_C+98)+' '+(y-20)+' '+(SC_C+62)+' '+(y-26)+' '+(SC_C+30)+' '+(y-22)+'Z" fill="url(#scSh)" stroke="#35566a" stroke-opacity=".8"/><path d="M'+(SC_C-96)+' '+(y-8)+'C'+(SC_C-70)+' '+(y-24)+' '+(SC_C-44)+' '+(y-22)+' '+(SC_C-30)+' '+(y-20)+'M'+(SC_C+96)+' '+(y-8)+'C'+(SC_C+70)+' '+(y-24)+' '+(SC_C+44)+' '+(y-22)+' '+(SC_C+30)+' '+(y-20)+'" fill="none" stroke="#5b7f94" stroke-opacity=".35" stroke-width="1.5"/></g>'}
+ g+='<ellipse cx="'+SC_C+'" cy="'+(SC_C+8)+'" rx="30" ry="22" fill="#0c1820" opacity=".7" filter="url(#scBlur)"/>';
+ for(const e of [-1,1]){const x=SC_C+e*SC_R;g+='<path d="M'+x+' '+(SC_C-11)+'C'+(x+e*9)+' '+(SC_C-12)+' '+(x+e*10)+' '+(SC_C+9)+' '+(x+e*1)+' '+(SC_C+12)+'Z" fill="url(#scSkin)" stroke="#6b4636" stroke-width=".8"/><path d="M'+(x+e*2)+' '+(SC_C-6)+'C'+(x+e*6)+' '+(SC_C-6)+' '+(x+e*6)+' '+(SC_C+5)+' '+(x+e*2)+' '+(SC_C+7)+'" fill="none" stroke="#7a4c3a" stroke-width="1.1" stroke-opacity=".8"/>'}
+ g+='<path d="M'+(SC_C-6)+' '+(SC_C-SC_R+3)+'Q'+SC_C+' '+(SC_C-SC_R-11)+' '+(SC_C+6)+' '+(SC_C-SC_R+3)+'Z" fill="url(#scSkin)" stroke="#6b4636" stroke-width=".8"/>';
+ g+='<circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_R+'" fill="url(#scSkin)"/><circle cx="'+SC_C+'" cy="'+(SC_C+5)+'" r="'+(SC_R-2.5)+'" fill="url(#scHair)"/><path d="M'+(SC_C-12)+' '+(SC_C-SC_R+3.5)+'Q'+SC_C+' '+(SC_C-SC_R+1)+' '+(SC_C+12)+' '+(SC_C-SC_R+3.5)+'" fill="none" stroke="#7a4c3a" stroke-opacity=".5" stroke-width=".8"/>';
+ g+='<path d="M'+(SC_C-1)+' '+(SC_C-SC_R+9)+'C'+(SC_C+3)+' '+(SC_C-20)+' '+(SC_C-2)+' '+(SC_C+8)+' '+(SC_C+3)+' '+(SC_C+30)+'" fill="none" stroke="#120d0a" stroke-opacity=".55" stroke-width="1.2"/>';
+ for(let i=0;i<9;i++){const a=(-60+i*15)*DEG,r1=12+i%3*4;g+='<path d="M'+(SC_C+r1*Math.sin(a)).toFixed(1)+' '+(SC_C+4-r1*Math.cos(a)).toFixed(1)+'Q'+(SC_C+(r1+14)*Math.sin(a+.25)).toFixed(1)+' '+(SC_C+4-(r1+14)*Math.cos(a+.25)).toFixed(1)+' '+(SC_C+(SC_R-5)*Math.sin(a+.12)).toFixed(1)+' '+(SC_C+3-(SC_R-5)*Math.cos(a+.12)).toFixed(1)+'" fill="none" stroke="#6b5444" stroke-opacity=".28" stroke-width=".9"/>'}
+ g+='<circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_R+'" fill="none" stroke="#000" stroke-opacity=".35"/>';
+ return g}
+// capa dinámica: frentes, onda que rodea la cabeza, destellos en los oídos y la fuente
+function scDynamic(o){// o: {az, tv, fronts:[t0...], hidden, shadowLevel 0..1, glowL, glowR, order:[eL,eR]}
+ let g='';const az=o.az;
+ if(!o.hidden){g+='<g transform="rotate('+az.toFixed(2)+' '+SC_C+' '+SC_C+')" clip-path="url(#scClip)">';
+  const lat=Math.abs(latOf(az)),sn=sinAz(az),sideX=-(sn>=0?1:-1)*(Math.cos(az*DEG)>=0?1:-1),farCol=sn>0?C_L:C_R; // en el marco girado, el punto rasante del lado de la oreja lejana está en x = sideX·a
+  const dimOp=o.shadowLevel==null?.22:Math.max(.08,.5*o.shadowLevel);
+  for(const t0 of o.fronts){const s=-SC_RING+V_VIS*(o.tv-t0);if(s<-SC_RING||s>150)continue;const y=SC_C+s,a=Math.max(0,Math.min(1,(150-s)/40))*Math.min(1,(s+SC_RING)/14);
+   const seg=(x1,x2,op,dash)=>'<path d="M'+x1.toFixed(1)+' '+y.toFixed(1)+'H'+x2.toFixed(1)+'" stroke="#bff8ff" stroke-opacity="'+(op*a).toFixed(3)+'" stroke-width="'+(dash?1.2:1.6)+'"'+(dash?' stroke-dasharray="3 4"':'')+'/>';
+   const L=SC_C-160,R=SC_C+160;
+   g+='<path d="M'+L+' '+y.toFixed(1)+'H'+R+'" stroke="#36e2e8" stroke-opacity="'+(.18*a).toFixed(3)+'" stroke-width="7" filter="url(#scBlur)"/>';
+   if(s<-SC_R)g+=seg(L,R,.75);
+   else if(s<0){const w=Math.sqrt(SC_R*SC_R-s*s);g+=seg(L,SC_C-w,.75)+seg(SC_C+w,R,.75)}
+   else{g+=seg(L,SC_C-SC_R,.75)+seg(SC_C+SC_R,R,.75)+seg(SC_C-SC_R,SC_C+SC_R,dimOp,true);
+    // la onda rodea la cabeza: recorre el arco desde el punto rasante hasta la oreja lejana (s = a·θ)
+    if(lat>1e-3&&s<=SC_R*lat+8){const b=Math.min(s/SC_R,lat),n=Math.max(2,Math.ceil(b/.05));let d='';for(let i=0;i<=n;i++){const q=b*i/n;d+=(i?'L':'M')+(SC_C+sideX*SC_R*Math.cos(q)).toFixed(1)+' '+(SC_C+SC_R*Math.sin(q)).toFixed(1)}
+     const col=farCol;g+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" filter="url(#scBlur)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round"/>'}}}
+  if(o.shadowDark>.01){const d=Math.min(1,o.shadowDark),x1=SC_C-SC_R,x2=SC_C+SC_R;g+='<path d="M'+x1+' '+SC_C+'A'+SC_R+' '+SC_R+' 0 0 0 '+x2+' '+SC_C+'L'+(x2+8)+' 330L'+(x1-8)+' 330Z" fill="url(#scShadowG)" opacity="'+(.85*d).toFixed(3)+'" filter="url(#scBlur)"/><path d="M'+x1+' '+SC_C+'L'+(x1-8)+' 320M'+x2+' '+SC_C+'L'+(x2+8)+' 320" stroke="#9fb6c6" stroke-opacity="'+(.45*d).toFixed(3)+'" stroke-dasharray="2 5"/>'}
+  g+='</g>'}
+ if(!o.hidden&&o.shadowDark>.01){const [x0,y0]=scXY(o.az+180,SC_R+40),x=x0,y=y0+(Math.abs(Math.cos(o.az*DEG))<.5?18:0);g+='<text x="'+x.toFixed(1)+'" y="'+(y+3).toFixed(1)+'" text-anchor="middle" fill="#8fa6b8" fill-opacity="'+(.35+.5*Math.min(1,o.shadowDark)).toFixed(2)+'" font-size="8.5" letter-spacing="1.4">SOMBRA</text>'}
+ // oídos (entrada del conducto) con destello al llegar el frente
+ for(const [e,col,gl0,ord] of [[-1,C_L,o.glowL,o.order[0]],[1,C_R,o.glowR,o.order[1]]]){const gl=o.hidden?0:gl0;const x=SC_C+e*(SC_R+3);
+  g+='<circle cx="'+x+'" cy="'+SC_C+'" r="'+(9+10*gl).toFixed(1)+'" fill="'+col+'" fill-opacity="'+(.15+.45*gl).toFixed(3)+'" filter="url(#scBlur)"/><circle cx="'+x+'" cy="'+SC_C+'" r="4.2" fill="'+col+'" stroke="#03090d" stroke-width="1"/>';
+  if(ord&&!o.hidden)g+='<text x="'+(x+e*14)+'" y="'+(SC_C+28)+'" text-anchor="middle" fill="'+col+'" font-size="10.5" font-weight="800" font-family="JetBrains Mono,monospace" stroke="#040a0f" stroke-width="3" paint-order="stroke">'+ord+'</text>'}
+ g+='<text x="'+(SC_C-SC_R-16)+'" y="'+(SC_C-14)+'" text-anchor="end" fill="'+C_L+'" font-size="10" font-weight="800">I</text><text x="'+(SC_C+SC_R+16)+'" y="'+(SC_C-14)+'" fill="'+C_R+'" font-size="10" font-weight="800">D</text>';
+ // fuente
+ if(o.hidden){g+='<g><circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_RING+'" fill="none" stroke="#d6a5ff" stroke-opacity=".35" stroke-width="10" filter="url(#scBlur)"/><text x="'+SC_C+'" y="'+(SC_C-SC_R-30)+'" text-anchor="middle" fill="#d6a5ff" font-size="12" font-weight="800">POSICIÓN OCULTA</text><text x="'+SC_C+'" y="'+(SC_C+SC_R+40)+'" text-anchor="middle" fill="#b8a3cc" font-size="10.5">Escucha y responde abajo</text></g>'}
+ else{const [x,y]=scXY(az,SC_RING),rot=az+180;
+  g+='<g class="sc-src" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><circle r="22" fill="#36e2e8" fill-opacity=".18" filter="url(#scSoft)"/><path d="M0 -4L5 4H-5Z" fill="#36e2e8" transform="rotate('+rot.toFixed(1)+') translate(0 -20)"/><circle r="15" fill="#0b1a22" stroke="#36e2e8" stroke-width="2"/>'+
+  '<path d="M-7.5 -3.2h3.6l4.6-4v14.4l-4.6-4h-3.6z" fill="#36e2e8"/><path d="M3.6 -3a4.6 4.6 0 0 1 0 6M6 -5.6a8 8 0 0 1 0 11.2" fill="none" stroke="#bff8ff" stroke-width="1.5" stroke-linecap="round"/></g>'}
+ return g}
+// arrastre de la fuente sobre la escena
+function scDrag(svg,get,set){let pid=null;
+ const ang=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*320-SC_C,y=(ev.clientY-r.top)/r.height*320-SC_C;return azWrap(Math.round(Math.atan2(x,-y)/DEG))};
+ svg.addEventListener('pointerdown',ev=>{if(get().hidden||pid!==null)return;ev.preventDefault();pid=ev.pointerId;try{svg.setPointerCapture(pid)}catch(e){}set(ang(ev),'drag')});
+ svg.addEventListener('pointermove',ev=>{if(ev.pointerId===pid)set(ang(ev),'drag')});
+ const end=ev=>{if(ev.pointerId===pid){pid=null;try{svg.releasePointerCapture(ev.pointerId)}catch(e){}}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svg.addEventListener(t,end));
+ // si la captura falla, se suelta al salir del todo de la ventana
+ window.addEventListener('blur',()=>{pid=null});
+ svg.addEventListener('keydown',ev=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[ev.key];if(!k||get().hidden)return;ev.preventDefault();set(azWrap(Math.round(get().az)+k*(ev.shiftKey?15:5)),'key')})}
+// frentes: se emite uno cada FRONT_EVERY segundos visuales; destello de cada oído al pasar el frente
+function scTimes(az){const lat=Math.abs(latOf(az)),sn=sinAz(az),sNear=-SC_R*Math.abs(Math.sin(lat)),sFar=SC_R*lat;
+ if(Math.abs(sn)<1e-9)return [0,0];return sn>0?[sFar,sNear]:[sNear,sFar]} // [izq, der] en px a lo largo del avance
+function scGlow(fronts,tv,sArr){let g=0;for(const t0 of fronts){const th=t0+(sArr+SC_RING)/V_VIS;if(tv>=th)g=Math.max(g,Math.exp(-(tv-th)/.45))}return g}
+
+/* ---------- señales en cada oído (neón, misma escala de tiempo) ---------- */
+// Ruido: suma determinista de 48 senoides (200 Hz–5 kHz) solo para dibujar; el audio usa ruido real.
+const NZ=(()=>{let s=12345;const r=()=>(s=(s*16807)%2147483647)/2147483647;const a=[];for(let i=0;i<48;i++){const f=200*Math.pow(25,r());a.push([f,r()*TP])}return a})();
+function nzVal(t,kind,g){let v=0;for(const [f,p] of NZ)v+=(kind==='pink'?Math.sqrt(1000/f):1)*(g?g(f):1)*Math.sin(TP*f*t+p);return v/(kind==='pink'?7.5:5.2)}
+function earWaves(svg,o){// o: {W, src, f, tau, dl:[s,s] (izq, der), gain(i,f) lineal por oído, itd, showItd, hidden}
+ const W=o.W,H=210,X0=34,x1=W-10,pw=x1-X0,lanes=[[62,'I',C_L,0],[152,'D',C_R,1]],AMP=34;
+ const span=o.src==='tone'?Math.max(.0015,Math.min(.008,2.5/o.f)):.003;
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const gf=[f=>o.gain(0,f),f=>o.gain(1,f)],val=(t,i)=>{const tt=t+o.tau-o.dl[i];return o.src==='tone'?gf[i](o.f)*Math.sin(TP*o.f*tt):nzVal(tt,o.src==='white'?'white':'pink',gf[i])};
+ const path=(i,yc)=>{let d='';const n=Math.max(300,Math.round(pw*(o.src==='tone'?1:2)));for(let k=0;k<=n;k++){const t=span*k/n;d+=(k?'L':'M')+(X0+pw*k/n).toFixed(1)+' '+(yc-AMP*Math.max(-1.6,Math.min(1.6,val(t,i)))).toFixed(1)}return d};
+ let g='<defs><filter id="ewW1" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="ewW2" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="'+W+'" height="'+H+'" fill="#050b10"/>';
+ for(let i=0;i<=8;i++){const x=X0+pw*i/8;g+='<path d="M'+x.toFixed(1)+' 14V'+(H-30)+'" stroke="'+(i%4===0?'#22404f':'#13262f')+'"/>'}
+ for(const [y,l,c] of lanes)g+='<path d="M'+X0+' '+y+'H'+x1+'" stroke="#2c4b5a"/><path d="M'+X0+' '+(y-AMP)+'H'+x1+'M'+X0+' '+(y+AMP)+'H'+x1+'" stroke="#13262f" stroke-dasharray="2 4"/><text x="'+(X0-10)+'" y="'+(y+4)+'" text-anchor="end" fill="'+c+'" font-size="12" font-weight="800">'+l+'</text>';
+ for(const [y,,c,i] of lanes){const d=path(i,y);g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".35" stroke-width="12" stroke-linecap="round" filter="url(#ewW2)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#ewW1)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#f2ffff" stroke-opacity=".9" stroke-width="1" stroke-linecap="round"/>'}
+ // marca del ITD: el mismo punto de la señal en los dos oídos (cruce por cero de subida en el tono; un pico en el ruido)
+ const it=o.itd;if(o.showItd&&!o.hidden&&Math.abs(it)>=5e-7){const lead=it>0?1:0,lag=1-lead,dt=Math.abs(it);let t0=null;
+  if(o.src==='tone'){const T=1/o.f;let ph=(o.tau-o.dl[lead])/T;let k=Math.ceil(ph-1e-9);let c=k*T-(o.tau-o.dl[lead]);while(c+dt>span&&c-T>=0)c-=T;while(c<0)c+=T;if(c+dt<=span)t0=c}
+  else{let best=-9,bt=0;const n=240;for(let k=0;k<=n;k++){const t=span*.05+span*.5*k/n,v=val(t,lead);if(v>best){best=v;bt=t}}if(bt+dt<=span)t0=bt}
+  if(t0!=null){const xa=X0+pw*t0/span,xb=X0+pw*(t0+dt)/span,ya=lanes[lead][0],yb=lanes[lag][0],yy=(lanes[0][0]+lanes[1][0])/2,cl=lanes[lag][2];
+   g+='<path d="M'+xa.toFixed(1)+' '+(ya-AMP)+'V'+(ya+AMP)+'" stroke="'+lanes[lead][2]+'" stroke-opacity=".8" stroke-dasharray="3 3"/><path d="M'+xb.toFixed(1)+' '+(yb-AMP)+'V'+(yb+AMP)+'" stroke="'+cl+'" stroke-opacity=".85" stroke-dasharray="3 3"/>';
+   g+='<path d="M'+xa.toFixed(1)+' '+yy+'H'+xb.toFixed(1)+'M'+xa.toFixed(1)+' '+(yy-4)+'v8M'+xb.toFixed(1)+' '+(yy-4)+'v8" stroke="#f1f3fc" stroke-width="1.5"/><text x="'+(Math.max(xa,xb)+178<W?Math.max(xa,xb)+7:Math.min(xa,xb)-7).toFixed(1)+'" text-anchor="'+(Math.max(xa,xb)+178<W?'start':'end')+'" y="'+(yy+4)+'" fill="#f1f3fc" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace" stroke="#050b10" stroke-width="3" paint-order="stroke">ITD '+us(dt)+' µs · '+(lead?'D':'I')+' primero</text>'}}
+ for(let i=0;i<=4;i++){const x=X0+pw*i/4;g+='<text x="'+x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#9ab0c2" font-size="10.5" font-family="JetBrains Mono,monospace">'+fr(span*i/4*1000,span<.004?2:1)+'</text>'}
+ g+='<text x="'+x1+'" y="'+(H-1)+'" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo real (ms)'+(o.src==='tone'?' · '+fr(span*o.f,1)+' ciclos':'')+'</text>';
+ if(o.hidden)g+='<rect width="'+W+'" height="'+H+'" fill="#050b10" fill-opacity="1"/><text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#b8a3cc" font-size="12" font-weight="700">Señales ocultas durante el reto</text>';
+ svg.innerHTML=g}
+
+/* ---------- retos de escucha (posición oculta) ---------- */
+function retoPanel(p,title,intro,extra){return '<div class="panel ces-reto" id="'+p+'Reto"><div class="row" style="justify-content:space-between;gap:10px"><h3 style="margin:0">'+title+'</h3><span class="gp-score" id="'+p+'RScore">0 / 0</span></div><p class="el-note" style="margin:6px 0 10px">'+intro+'</p>'+(extra||'')+
+ '<div class="row ces-rbar"><button class="btn primary ces-ico" id="'+p+'RNew">'+CES_ICO.phones+' Nuevo sonido oculto</button><button class="btn ghost ces-ico" id="'+p+'RRep" disabled>'+CES_ICO.play+' Escuchar otra vez</button><button class="btn ghost ces-ico" id="'+p+'RStop" disabled>'+CES_ICO.stop+' Parar</button></div>'+
+ '<div class="ces-rgrid" id="'+p+'RGrid"></div><p class="ces-rmsg" id="'+p+'RMsg" aria-live="polite"></p></div>'}
+
+/* ================= utilidades de la página ================= */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// pregunta de opciones: se barajan siempre, así la correcta no cae siempre en la misma posición
+const optsEx=(st,opts,ans,why,whyMap)=>{const o=shuf(opts);return {st,opts:o,ans,why,whyOpt:o.map(x=>(whyMap&&whyMap[x])||'')}};
+const howBox=(h,p)=>'<div class="box2"><h4>'+h+'</h4><p>'+p+'</p></div>';
+const HOW_ICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+const EX_HTML='<h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3><div class="panel"><div class="levels" id="u2Lv" role="list"></div></div><div class="panel"><div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otra pregunta</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><p class="el-note ces-exnote">Puedes comprobarlo en el simulador antes de responder.</p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la explicación</button></div><div id="u2Msg" aria-live="polite"></div></div>';
+const F_MIN=100,F_MAX=8000,fLg=v=>F_MIN*Math.pow(F_MAX/F_MIN,v/1000),fSl=f=>(1000*Math.log10(f/F_MIN)/Math.log10(F_MAX/F_MIN)).toFixed(1);
+const nearAz=(a,b)=>Math.abs(azWrap(a-b))<.5;
+const newHist=()=>({az:new Set(),f:new Set(),modes:new Set(),heard:new Set(),mirrorFrom:null,azAtF:new Set()});
+// «escuchado»: el contexto está sonando de verdad y la misma situación se ha mantenido al menos 1,2 s
+const isPlaying=E=>E.on&&!E.mute&&E.vol>0&&!!cesCtx&&cesCtx.state==='running';
+const LISTEN_MS=1200;
+function listenKey(S,k){if(S.lk!==k){S.lk=k;S.lkT=performance.now()}}
+function listenTick(S,E,check){if(S.hidden||!S.lk)return;if(!isPlaying(E)){S.lkT=performance.now();return}if(performance.now()-S.lkT>=LISTEN_MS&&!S.hist.heard.has(S.lk)){S.hist.heard.add(S.lk);check()}}
+const heardAny=(S,fn)=>[...S.hist.heard].some(k=>fn(k.split('|')));
+function genHTML(p,presets,extra,flabel){return `<div class="el-pane ph-gen ces-gen"><h4>01 · Generador y posición</h4>
+<div class="ph-ctl"><span class="ph-lbl">Auriculares</span><button class="btn primary ces-play ces-ico" id="${p}Play">${CES_ICO.play} Escuchar</button><div class="ces-chk"><button class="btn ghost ces-ico" id="${p}Chk" type="button">${CES_ICO.phones} Comprobar auriculares</button><span class="ces-chkled" id="${p}ChkLed" aria-live="polite"><i class="ces-l">I</i><i class="ces-r">D</i><em></em></span></div><p class="ces-phones">Utiliza auriculares. Con los altavoces del ordenador, el efecto de localización no es fiable.</p><p class="ces-warn" id="${p}AudioWarn" hidden>El navegador no ha activado el sonido. Pulsa otra vez «Escuchar».</p></div>
+<div class="ph-ctl"><span class="ph-lbl">Fuente</span><div class="seg ces-src" id="${p}Src" role="group" aria-label="Tipo de señal"><button data-s="guitar">Guitarra</button><button data-s="pink">Ruido rosa</button><button data-s="white">Ruido blanco</button><button data-s="tone">Tono puro</button></div></div>
+<div class="ph-ctl" id="${p}FBox"><label class="ph-lbl" for="${p}Fs">${flabel||'Frecuencia del tono (Hz)'}</label><div class="ph-pair"><input id="${p}Fs" type="range" min="0" max="1000" step="0.1" aria-label="Frecuencia"><input class="el-input" id="${p}Fn" type="text" inputmode="decimal" autocomplete="off" aria-label="Frecuencia en hercios"></div><div class="ces-fq" id="${p}Fq">${[250,500,1000,4000].map(f=>'<button class="btn ghost" data-f="'+f+'">'+fW(f)+'</button>').join('')}</div><p class="ces-fnote" id="${p}FNote" hidden>Con guitarra o ruido, esta frecuencia solo sirve para leer los datos y la gráfica. No cambia lo que suena.</p></div>
+<div class="ph-ctl ph-vol" id="${p}VolBox"><label class="ph-lbl" for="${p}Vol">Volumen <b id="${p}VolV"></b></label><div class="ph-volrow"><button class="ph-mute" id="${p}Mute" type="button" aria-pressed="false" aria-label="Silenciar" title="Silenciar"></button><input id="${p}Vol" type="range" min="0" max="100" step="1"></div></div>
+<div class="ph-ctl ces-wide"><span class="ph-lbl">Posiciones de la fuente</span><div class="ces-presets" id="${p}Pre">${presets.map(a=>'<button class="btn ghost" data-a="'+a+'">'+azTxt(a)+'</button>').join('')}</div></div>
+${extra||''}</div>`}
+function genWire(p,S,E,apply){
+ const setSrc=k=>{S.src=k;E.setSrc(k);$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));apply('src')};
+ $(p+'Src').querySelectorAll('button').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
+ const setF=(f,src)=>{S.f=Math.max(F_MIN,Math.min(F_MAX,f));E.setF(S.f);apply(src||'f')};
+ $(p+'Fs').oninput=()=>setF(Math.round(fLg(+$(p+'Fs').value)));
+ $(p+'Fq').querySelectorAll('button').forEach(b=>b.onclick=()=>setF(+b.dataset.f,'f'));
+ E.onError=()=>{const w=$(p+'AudioWarn');if(w){w.textContent='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';w.hidden=false}};
+ $(p+'Fn').oninput=()=>{const v=parse($(p+'Fn').value);if(isFinite(v)&&v>=F_MIN&&v<=F_MAX)setF(v)};$(p+'Fn').onchange=()=>{$(p+'Fn').value=fmt(S.f,1)};
+ $(p+'Pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.az=+b.dataset.a;apply('preset')});
+ const vol=()=>{$(p+'VolV').textContent=E.mute?'silenciado':Math.round(E.vol*100)+' %';$(p+'VolBox').classList.toggle('muted',E.mute);const m=$(p+'Mute');m.innerHTML=E.mute?CES_ICO.off:CES_ICO.on;m.setAttribute('aria-pressed',String(E.mute));m.title=E.mute?'Activar el sonido':'Silenciar';m.setAttribute('aria-label',m.title)};
+ $(p+'Vol').value=Math.round(E.vol*100);$(p+'Vol').oninput=()=>{E.setVol(+$(p+'Vol').value/100);if(E.mute)E.setMute(false);vol()};
+ $(p+'Mute').onclick=()=>{E.setMute(!E.mute);vol()};vol();
+ $(p+'Play').onclick=()=>{if(E.on)E.stop();else E.start();playUI(p,E);apply('play')};playUI(p,E);
+ $(p+'Chk').onclick=()=>cesCheck(p,E,apply);
+ return {setSrc,setF}}
+function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w)w.hidden=!(E.on&&cesCtx&&cesCtx.state!=='running')}
+function genSync(p,S){$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.src)));const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};set(p+'Fs',fSl(S.f));set(p+'Fn',fmt(S.f,1));
+ const fOff=S.src!=='tone'&&!S.fAnalysis;const fn=$(p+'FNote');if(fn)fn.hidden=S.src==='tone';$(p+'Fq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(S.f-+b.dataset.f)<.5)));$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
+ $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)))})}
+function sceneAria(id,S){const s=$(id);if(S.hidden){s.removeAttribute('aria-valuenow');s.setAttribute('aria-valuetext','Posición oculta');s.setAttribute('aria-disabled','true')}
+ else{s.setAttribute('aria-valuenow',String(Math.round(S.az)));s.setAttribute('aria-valuetext','Fuente a '+azTxt(S.az)+', '+azName(S.az));s.removeAttribute('aria-disabled')}}
+// animación: tiempo visual (cámara lenta) y deriva de las ondas; en pausa no se redibuja salvo que algo cambie
+const CES_30=matchMedia&&matchMedia('(pointer:coarse)').matches;
+function animStep(S,dt){if(S.paused)return false;if(CES_30){S.acc=(S.acc||0)+dt;if(S.acc<1/30){S.tvSkip=(S.tvSkip||0)+dt;return false}S.acc=0;dt+=S.tvSkip||0;S.tvSkip=0}S.tv+=dt;S.tau+=dt/SLOW;if(!S.fronts.length)S.fronts.push(S.tv-.2);
+ while(S.tv-S.fronts[S.fronts.length-1]>=FRONT_EVERY)S.fronts.push(S.fronts[S.fronts.length-1]+FRONT_EVERY);
+ S.fronts=S.fronts.filter(t0=>-SC_RING+V_VIS*(S.tv-t0)<160);return true}
+function pauseUI(id,S){const b=$(id);if(b){b.innerHTML=S.paused?CES_ICO.play+' Seguir':CES_ICO.pause+' Pausar';b.setAttribute('aria-pressed',String(S.paused))}}
+
+/* ================= comprobar auriculares: izquierdo, derecho y los dos ================= */
+let cesChk=null;
+function cesCheckStop(){if(!cesChk)return;const k=cesChk;cesChk=null;k.timers.forEach(clearTimeout);try{const t=k.c.currentTime;k.g.gain.cancelScheduledValues(t);k.g.gain.setTargetAtTime(0,t,.02);k.s.stop(t+.2)}catch(e){}setTimeout(()=>{try{k.m.disconnect()}catch(e){}},300);
+ const led=$(k.p+'ChkLed');if(led){led.className='ces-chkled';led.querySelector('em').textContent=''}const b=$(k.p+'Chk');if(b)b.setAttribute('aria-pressed','false')}
+function cesCheck(p,E,apply){if(cesChk){cesCheckStop();return}if(E.on){E.stop();playUI(p,E);apply('play')}
+ let c;try{c=cesAudioCtx()}catch(e){return}
+ const s=c.createBufferSource();s.buffer=cesNoiseBuf('pink');s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration;
+ const g=c.createGain(),gl=c.createGain(),gr=c.createGain(),m=c.createChannelMerger(2);g.gain.value=0;gl.gain.value=0;gr.gain.value=0;
+ s.connect(g);g.connect(gl);g.connect(gr);gl.connect(m,0,0);gr.connect(m,0,1);m.connect(c.destination);
+ const t0=c.currentTime+.08,lvl=E.vol*.35,steps=[[0,1,0,'Solo el oído izquierdo','l'],[1.5,0,1,'Solo el oído derecho','r'],[3,1,1,'Los dos oídos','lr']];
+ g.gain.setValueAtTime(0,t0);g.gain.setTargetAtTime(lvl,t0,.02);
+ steps.forEach(([t,l,r])=>{gl.gain.setTargetAtTime(l,t0+t,.015);gr.gain.setTargetAtTime(r,t0+t,.015);if(t<3){gl.gain.setTargetAtTime(0,t0+t+1.2,.015);gr.gain.setTargetAtTime(0,t0+t+1.2,.015)}});
+ g.gain.setTargetAtTime(0,t0+4.2,.03);s.start(t0);s.stop(t0+4.6);
+ const led=$(p+'ChkLed'),b=$(p+'Chk');b.setAttribute('aria-pressed','true');
+ cesChk={c,s,g,m,p,timers:[]};
+ steps.forEach(([t,,,txt,cls])=>cesChk.timers.push(setTimeout(()=>{if(!cesChk)return;led.className='ces-chkled on-'+cls;led.querySelector('em').textContent=txt},(t0-c.currentTime+t)*1000)));
+ steps.forEach(([t])=>{if(t<3)cesChk.timers.push(setTimeout(()=>{if(cesChk){led.className='ces-chkled';led.querySelector('em').textContent=''}},(t0-c.currentTime+t+1.2)*1000))});
+ cesChk.timers.push(setTimeout(cesCheckStop,(t0-c.currentTime+4.3)*1000))}
+
+/* ================= retos de escucha (común) ================= */
+function retoMake(p,S,E,o){
+ const R={n:0,ok:0,cur:null,answered:true,prev:null,timer:0,ready:false};
+ const score=()=>{$(p+'RScore').textContent=o.score(R)};
+ const grid=()=>{$(p+'RGrid').innerHTML=o.grid(R);$(p+'RGrid').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>answer(+b.dataset.r))};
+ const btns=()=>{$(p+'RRep').disabled=R.cur==null;$(p+'RStop').disabled=!E.on&&!R.timer;const wait=R.cur==null||R.answered||!R.ready;$(p+'RGrid').classList.toggle('ces-wait',wait);$(p+'RGrid').querySelectorAll('[data-r]').forEach(b=>{b.disabled=wait})};
+ // el sonido anterior termina de fundirse antes de que empiece el siguiente
+ // el contexto se desbloquea dentro de la propia pulsación (Safari/iOS lo exige); el sonido empieza 260 ms después
+ const play=()=>{try{cesAudioCtx()}catch(e){}E.stop();playUI(o.pp,E);R.ready=false;if(R.timer)clearTimeout(R.timer);R.timer=setTimeout(()=>{R.timer=0;E.start();playUI(o.pp,E);o.apply('reto');const go=()=>{R.ready=E.on&&cesCtx&&cesCtx.state==='running';if(!R.ready)$(p+'RMsg').textContent='El navegador no ha activado el sonido. Pulsa «Escuchar otra vez».';btns()};go();if(!R.ready&&cesCtx)setTimeout(go,400)},260);btns()};
+ function newOne(){let az;do az=rnd(o.positions);while(o.positions.length>1&&az===R.prev);R.prev=az;R.cur=az;R.answered=false;
+  R.busy=true;try{if(o.before)o.before();S.hidden=true;S.az=az;o.apply('reto')}finally{R.busy=false}play();$(p+'RMsg').textContent='Escucha con auriculares y elige de dónde viene.';grid();btns()}
+ function answer(a){if(R.cur==null||R.answered)return;R.answered=true;R.n++;const j=o.judge(a,R.cur);if(j.ok)R.ok++;
+  S.hidden=false;o.apply('reveal');$(p+'RMsg').innerHTML='<span class="'+(j.cls||(j.ok?'ces-ok':'ces-bad'))+'">'+j.msg+'</span>';
+  grid();$(p+'RGrid').querySelectorAll('[data-r]').forEach(b=>{const v=+b.dataset.r;if(nearAz(v,R.cur))b.classList.add('ok');else if(nearAz(v,a))b.classList.add(j.cls==='ces-mid'?'mid':'bad')});score();btns()}
+ $(p+'RNew').onclick=newOne;
+ $(p+'RRep').onclick=()=>{if(R.cur==null)return;if(!R.answered){S.hidden=true;S.az=R.cur;o.apply('reto')}play()};
+ $(p+'RStop').onclick=()=>{if(R.timer){clearTimeout(R.timer);R.timer=0}E.stop();playUI(o.pp,E);btns()};
+ R.leave=()=>{if(R.busy)return false;if(R.cur!=null&&!R.answered){if(R.timer){clearTimeout(R.timer);R.timer=0}S.hidden=false;R.answered=true;R.cur=null;$(p+'RMsg').textContent='Reto cancelado: has tocado el simulador. Pulsa «Nuevo sonido oculto» para otro.';grid();btns();return true}return false};
+ R.stop=()=>{if(R.timer){clearTimeout(R.timer);R.timer=0}};
+ R.btns=btns;grid();score();btns();return R}
+
+/* ================= preguntas sobre el tiempo de llegada ================= */
+function itEx(i){
+ if(i===0){const az=rnd([40,-70,120,-150,180,0,-25,100,90,-90]),u=us(itdOf(az)),A='El oído derecho',B='El oído izquierdo',Cc='Los dos a la vez',D='Depende de la frecuencia del tono';
+  return optsEx('La fuente está a '+azTxt(az)+' ('+azName(az)+'). ¿Qué oído recibe antes el sonido?',[A,B,Cc,D],u>0?A:u<0?B:Cc,
+   u===0?'En el plano medio, delante o detrás, los dos caminos miden lo mismo.':(Math.abs(az)>90?'Aunque esté detrás, sigue estando a la '+(az>0?'derecha':'izquierda')+'. ':'')+'Llega antes al oído que tiene más cerca.',
+   {[D]:'el tiempo de llegada depende de dónde está la fuente, no de la frecuencia.',[Cc]:'solo llega a la vez si la fuente está justo delante o justo detrás.',[A]:'la fuente no está a la derecha.',[B]:'la fuente no está a la izquierda.'})}
+ if(i===1){const sc=rnd([['La fuente pasa de 0° a +90°.','Aumenta hasta su valor máximo','A +90° la fuente está totalmente a un lado: es donde más se nota.'],['La fuente pasa de +90° a 180°.','Disminuye hasta llegar a cero','Al ir hacia detrás la fuente vuelve al plano medio y la diferencia desaparece.'],['Con la fuente quieta a +60°, cambias el tono de 300 Hz a 3.000 Hz.','No cambia','En este simulador, el ITD no cambia al modificar la frecuencia: solo depende de dónde está la fuente.'],['La fuente pasa de +30° a −30°.','Tiene el mismo tamaño, pero cambia de signo','Ahora llega antes al otro oído: el retardo es igual, pero del otro lado.']]);
+  return optsEx(sc[0]+' ¿Qué le pasa al ITD?',['Aumenta hasta su valor máximo','Disminuye hasta llegar a cero','No cambia','Tiene el mismo tamaño, pero cambia de signo'],sc[1],sc[2])}
+ if(i===2){const a=rnd([20,30,45,60,-20,-30,-45,-60]),m=azWrap(180-a),side=a>0?'derecha':'izquierda',o=azWrap(-a);
+  const A=azTxt(m)+', detrás y a la '+side,B=azTxt(o)+', delante y al otro lado',Cc=azTxt(a>0?90:-90)+', justo a la '+side,D='Ninguna: cada posición tiene su propio ITD';
+  return optsEx('La fuente está a '+azTxt(a)+', delante. ¿Qué otra posición da exactamente el mismo ITD?',[A,B,Cc,D],A,'Una posición delante y su simétrica detrás tienen la misma diferencia de recorrido. Compruébalo en el simulador con las dos posiciones.',
+   {[B]:'al otro lado el retardo es igual pero llega antes al otro oído: el ITD cambia de signo.',[Cc]:'a '+azTxt(a>0?90:-90)+' el ITD es el máximo, mayor que a '+azTxt(a)+'.',[D]:'hay otra posición con el mismo ITD: la simétrica detrás.'})}
+ const v=rnd([['+662','+90°, justo a la derecha'],['−662','−90°, justo a la izquierda'],['0','0° o 180°: delante o detrás'],['+263','+30° o +150°, a la derecha'],['−384','−45° o −135°, a la izquierda']]);
+ const pool=['+90°, justo a la derecha','−90°, justo a la izquierda','0° o 180°: delante o detrás','+30° o +150°, a la derecha','−30° o −150°, a la izquierda','−45° o −135°, a la izquierda','+45° o +135°, a la derecha'];
+ const opp={'+90°, justo a la derecha':'−90°, justo a la izquierda','−90°, justo a la izquierda':'+90°, justo a la derecha','0° o 180°: delante o detrás':'+30° o +150°, a la derecha','+30° o +150°, a la derecha':'−30° o −150°, a la izquierda','−45° o −135°, a la izquierda':'+45° o +135°, a la derecha'}[v[1]];
+ const rest=shuf(pool.filter(x=>x!==v[1]&&x!==opp)).slice(0,2);
+ return optsEx('El simulador marca un ITD de '+v[0]+' µs. ¿Dónde puede estar la fuente?',[v[1],opp,...rest],v[1],'Busca ese valor moviendo la fuente. El signo indica el lado y el valor ayuda a saber si la fuente está más o menos desplazada hacia ese lado. Delante y detrás dan el mismo valor.',{[opp]:v[0]==='0'?'con 0 µs el sonido llega a la vez: la fuente no está a un lado.':'el signo dice el lado: positivo, derecha; negativo, izquierda.'})}
+/* ================= 02 · Escucha binaural ================= */
+const BI={az:45,f:500,src:'guitar',mode:'both',paused:false,hidden:false,tv:0,tau:0,fronts:[],W:640,fAnalysis:true,dirty:true,hist:newHist(),mirror:false};
+const EB=cesEngine(true);let biRaf=0,biLast=0,biG=null,biR=null,biStaticKey='';
+const MODES={itd:'Solo ITD',ild:'Solo ILD',both:'ITD + ILD'};
+function biStop(){if(biRaf)cancelAnimationFrame(biRaf);biRaf=0;biLast=0;if(biR)biR.stop();EB.stop()}
+const biUseT=()=>BI.mode!=='ild',biUseL=()=>BI.mode!=='itd';
+// lo que realmente se aplica a cada auricular en el modo elegido
+const biGain=(e,f)=>biUseL()?hMag(f,earAng(BI.az,e)):1;
+const biItdA=()=>biUseT()?itdOf(BI.az):0,biIldA=f=>toDb(biGain(1,f))-toDb(biGain(-1,f));
+function biApply(src){
+ if(src!=='reto'&&src!=='reveal'&&src!=='init'&&biR&&BI.hidden&&biR.leave()){}
+ BI.az=azWrap(BI.az);const t=itdOf(BI.az);
+ EB.want.dl=biUseT()?[Math.max(0,t),Math.max(0,-t)]:[0,0];EB.want.phi=biUseL()?[earAng(BI.az,-1),earAng(BI.az,1)]:[null,null];EB.apply(false);
+ genSync('bi',BI);$('biMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===BI.mode)));$('biMirror').disabled=false;const hb=$('biHidBar');if(hb)hb.hidden=!BI.hidden;const mn=$('biMirNote');if(mn)mn.hidden=!(BI.mirror&&!BI.hidden&&Math.abs(sinAz(BI.az))<.999);
+ const k=BI.az+'|'+BI.hidden+'|'+BI.mirror;if(k!==biStaticKey){biStaticKey=k;$('biScene').querySelector('.sc-static').innerHTML=scStatic({az:BI.az,hidden:BI.hidden,shadow:null,mirror:BI.mirror})}
+ sceneAria('biScene',BI);biFacts();biMeters();biChart();BI.dirty=true;biDraw();
+ if(!BI.hidden){const h=BI.hist,a=Math.round(BI.az);h.az.add(a);h.modes.add(BI.mode);if(BI.src==='tone')h.f.add(Math.round(BI.f));h.azAtF.add(a+'|'+Math.round(BI.f)+'|'+BI.mode);
+}
+ listenKey(BI,BI.src+'|'+BI.mode+'|'+Math.round(BI.az)+'|'+(BI.src==='tone'?Math.round(BI.f):0));biCheck()}
+function biCheck(){if(biG&&!BI.hidden)biG.check({az:Math.round(BI.az),f:BI.f,src:BI.src,mode:BI.mode,on:isPlaying(EB)})}
+function biFacts(){const el=$('biFacts');if(!el)return;
+ if(BI.hidden){el.innerHTML=['Ángulo de incidencia','ITD aplicado','ILD aplicado','Lado que indican'].map(s=>'<div class="fact"><span>'+s+'</span><b>?</b></div>').join('');return}
+ const t=biItdA(),il=biIldA(BI.f),ut=us(t),il1=Math.round(il*10)/10,back=Math.abs(BI.az)>90?'aunque esté detrás':'delante o detrás';
+ const side=ut===0&&il1===0?'<b>Centro<small>delante o detrás</small></b>':(ut>0||(ut===0&&il1>0))?'<b class="ces-r">Derecha<small>'+back+'</small></b>':'<b class="ces-l">Izquierda<small>'+back+'</small></b>';
+ el.innerHTML='<div class="fact"><span>Ángulo de incidencia</span><b>'+azTxt(BI.az)+'<small>'+azName(BI.az)+'</small></b></div>'+
+ '<div class="fact ces-itd'+(biUseT()?'':' ces-dim')+'"><span>ITD aplicado</span><b>'+frS(ut)+' µs<small>'+(biUseT()?(ut===0?'llega a la vez':'llega antes al '+(ut>0?'derecho':'izquierdo')):'retardo desactivado en «Solo ILD»')+'</small></b></div>'+
+ '<div class="fact ces-ild'+(biUseL()?'':' ces-dim')+'"><span>ILD aplicado a '+fW(BI.f)+' Hz</span><b>'+frS(il1,1)+' dB<small>'+(biUseL()?(il1>0?'más nivel en el derecho':il1<0?'más nivel en el izquierdo':'mismo nivel'):'sombra desactivada en «Solo ITD»')+'</small></b></div>'+
+ '<div class="fact"><span>Lado que indican</span>'+side+'</div>'}
+function biMeters(){const el=$('biMeters');if(!el)return;const lo=-24,hi=8,pos=v=>((Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100).toFixed(1);
+ let h='<p class="ces-mtitle">Lo que llega a cada auricular a '+fW(BI.f)+' Hz</p>';for(const [e,n,c] of [[-1,'I','ces-l'],[1,'D','ces-r']]){const v=BI.hidden?null:toDb(biGain(e,BI.f)),dl=BI.hidden?null:EB.want.dl[e<0?0:1];
+  h+='<div class="ces-meter"><b class="'+c+'">'+n+'</b><div class="ces-bar"><i class="'+c+'" style="width:'+(v==null?0:pos(v))+'%"></i><span style="left:'+pos(0)+'%"></span></div><em>'+(v==null?'?':frS(Math.round(v*10)/10,1)+' dB')+'</em><em>'+(dl==null?'?':'+'+us(dl)+' µs')+'</em></div>'}
+ el.innerHTML=h+'<p class="el-note">Nivel y retraso de cada oído con «'+MODES[BI.mode]+'». 0 dB = el nivel sin la cabeza delante.</p>'}
+function biChart(){const svg=$('biChart');if(!svg)return;const W=560,H=184,X0=40,X1=548,Y0=26,Y1=144,lo=-16,hi=8,fx=f=>X0+(X1-X0)*Math.log10(f/100)/Math.log10(160),fy=v=>Y1-(Y1-Y0)*(v-lo)/(hi-lo);
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ let g='<defs><filter id="bcG" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><rect width="'+W+'" height="'+H+'" fill="#050b10" rx="8"/>';
+ g+='<text x="'+X0+'" y="16" fill="#7fb6c0" font-size="12">← graves</text><text x="'+X1+'" y="16" text-anchor="end" fill="#c8a57a" font-size="12">agudos →</text>';
+ for(const f of [100,200,500,1000,2000,5000,10000,16000]){const x=fx(f);g+='<path d="M'+x.toFixed(1)+' '+Y0+'V'+Y1+'" stroke="#13262f"/><text x="'+x.toFixed(1)+'" y="'+(Y1+15)+'" text-anchor="middle" fill="#9ab0c2" font-size="11.5" font-family="JetBrains Mono,monospace">'+(f>=1000?f/1000+'k':f)+'</text>'}
+ for(let v=lo;v<=hi;v+=8){const y=fy(v);g+='<path d="M'+X0+' '+y.toFixed(1)+'H'+X1+'" stroke="'+(v===0?'#2c4b5a':'#13262f')+'"/><text x="'+(X0-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#9ab0c2" font-size="11.5" font-family="JetBrains Mono,monospace">'+(v>0?'+':'')+v+'</text>'}
+ if(!BI.hidden){for(const [e,c] of [[-1,C_L],[1,C_R]]){let d='';for(let i=0;i<=160;i++){const f=100*Math.pow(160,i/160);d+=(i?'L':'M')+fx(f).toFixed(1)+' '+fy(toDb(biGain(e,f))).toFixed(1)}g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".4" stroke-width="6" filter="url(#bcG)"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2.2"/>'}
+  const x=fx(BI.f),yl=fy(toDb(biGain(-1,BI.f))),yr=fy(toDb(biGain(1,BI.f)));g+='<path d="M'+x.toFixed(1)+' '+Y0+'V'+Y1+'" stroke="#e9f6ff" stroke-opacity=".6" stroke-dasharray="4 3"/><path d="M'+(x+6).toFixed(1)+' '+yl.toFixed(1)+'V'+yr.toFixed(1)+'" stroke="#f1f3fc" stroke-width="1.8"/><circle cx="'+x.toFixed(1)+'" cy="'+yl.toFixed(1)+'" r="4" fill="'+C_L+'"/><circle cx="'+x.toFixed(1)+'" cy="'+yr.toFixed(1)+'" r="4" fill="'+C_R+'"/>';
+  if(!biUseL())g+='<text x="'+((X0+X1)/2)+'" y="'+(fy(0)-10).toFixed(1)+'" text-anchor="middle" fill="#c59bf0" font-size="12">Sombra desactivada: el mismo nivel en los dos oídos</text>'}
+ g+='<text x="'+X1+'" y="'+(H-4)+'" text-anchor="end" fill="#9ab0c2" font-size="11.5">frecuencia (Hz) · nivel en cada oído (dB)</text>';
+ svg.innerHTML=g}
+function biDraw(){const svg=$('biScene');if(!svg)return;const [sL,sR]=scTimes(BI.az),t=itdOf(BI.az),u=us(t),far=sinAz(BI.az)>=0?-1:1;
+ const sl=biUseL()?hMag(BI.f,earAng(BI.az,far)):1,gL=biGain(-1,BI.f),gR=biGain(1,BI.f),mx=Math.max(gL,gR);
+ const useT=biUseT(),gl=useT?[scGlow(BI.fronts,BI.tv,sL),scGlow(BI.fronts,BI.tv,sR)]:[scGlow(BI.fronts,BI.tv,0),scGlow(BI.fronts,BI.tv,0)];
+ svg.querySelector('.sc-dyn').innerHTML=scDynamic({az:BI.az,tv:BI.tv,fronts:BI.fronts,hidden:BI.hidden,shadowLevel:sl,shadowDark:biUseL()&&sinAz(BI.az)!==0?-toDb(sl)/12:0,glowL:gl[0]*gL/mx,glowR:gl[1]*gR/mx,order:!useT||u===0?['','']:u>0?['2.º','1.º']:['1.º','2.º']});
+ earWaves($('biWaves'),{W:BI.W,src:BI.src,f:BI.f,tau:BI.tau,dl:EB.want.dl,gain:(i,f)=>biGain(i?1:-1,f)/1.6,itd:biItdA(),showItd:useT,hidden:BI.hidden});BI.dirty=false}
+function biFrame(ts){if(!$('biScene')){biRaf=0;return}const dt=biLast?Math.min(.08,Math.max(0,(ts-biLast)/1000)):0;biLast=ts;
+ const w=Math.max(260,Math.round($('biWaves').clientWidth||640));if(w!==BI.W){BI.W=w;BI.dirty=true}if(animStep(BI,dt)||BI.dirty)biDraw();listenTick(BI,EB,biCheck);biRaf=requestAnimationFrame(biFrame)}
+function biEx(i){
+ if(i===0){const sc=rnd([['un tono de 300 Hz que viene de +90° (derecha)','Sobre todo la diferencia de tiempo (ITD)','Los graves rodean la cabeza casi sin perder nivel, así que la diferencia de nivel es muy pequeña.'],['un tono de 4.000 Hz que viene de −90° (izquierda)','Sobre todo la diferencia de nivel (ILD)','En agudos la cabeza hace sombra y el oído lejano recibe bastante menos nivel.'],['un ruido rosa que viene de +90° (derecha)','Las dos a la vez','El ruido tiene graves y agudos, así que las dos pistas funcionan.'],['un tono de 4.000 Hz que viene de 0° (justo delante)','Ninguna: las dos valen cero','Delante, el sonido llega a la vez y con el mismo nivel a los dos oídos.']]);
+  return optsEx('Escuchas '+sc[0]+' en «ITD + ILD». ¿Qué pista ayuda más a saber el lado?',['Sobre todo la diferencia de tiempo (ITD)','Sobre todo la diferencia de nivel (ILD)','Las dos a la vez','Ninguna: las dos valen cero'],sc[1],sc[2],{'Ninguna: las dos valen cero':'eso solo pasa si la fuente está justo delante o justo detrás.'})}
+ if(i===1){const sc=rnd([['La fuente está a +90° y subes el tono de 300 Hz a 4.000 Hz.','Aumenta','En agudos la sombra de la cabeza es mayor y el oído izquierdo recibe menos nivel.'],['La fuente está a −90° y bajas el tono de 4.000 Hz a 300 Hz.','Disminuye','En graves el sonido rodea la cabeza y los dos oídos reciben casi lo mismo.'],['La fuente está a 0° y subes el tono de 300 Hz a 4.000 Hz.','No cambia','Delante la sombra cae igual en los dos oídos: la diferencia sigue siendo cero.'],['Con un tono de 4.000 Hz, llevas la fuente de +60° a −60°.','No cambia','La separación es la misma; lo que cambia es el oído que recibe más nivel, que ahora es el izquierdo.']]);
+  return optsEx(sc[0]+' Con «Solo ILD» o «ITD + ILD», ¿qué pasa con la separación entre los niveles de los dos oídos, sin fijarte en el signo?',['Aumenta','Disminuye','No cambia','Cambia de lado'],sc[1],sc[2]+' Compruébalo en el simulador.')}
+ if(i===2){const a=rnd([30,45,60,-30,-45,-60,90,-90]),lat=Math.abs(a)===90;
+  const A='Cambia la posición; ITD e ILD no cambian',B='Cambian la posición, el ITD y el ILD',Cc='Cambian la posición y solo el ILD',D='No cambia nada: es la misma posición';
+  return optsEx('Pones la fuente a '+azTxt(a)+' y pulsas «Delante ↔ detrás». ¿Qué ocurre?',[A,B,Cc,D],lat?D:A,lat?'Como está justo a un lado, la fuente no cambia de posición.':'La fuente pasa a '+azTxt(azWrap(180-a))+'. Se conserva la misma diferencia de recorrido y la misma sombra, así que las dos pistas no cambian.',
+   {[B]:'en la posición simétrica la diferencia de recorrido es la misma.',[Cc]:'la sombra también es la misma en las dos posiciones.'})}
+ const s=rnd([1,-1]),lado=s>0?'derecha':'izquierda',otro=s>0?'izquierda':'derecha';
+ const A='A la '+lado+', delante o detrás',B='A la '+lado+' y solo delante',Cc='A la '+otro+', delante o detrás',D='Justo delante o justo detrás';
+ return optsEx('El simulador indica que el sonido llega antes al oído '+(s>0?'derecho':'izquierdo')+' y que en ese oído suena más fuerte. Sin mover la cabeza, ¿qué puedes decir de la fuente?',[A,B,Cc,D],A,'Las dos pistas apuntan al mismo lado, pero las mismas diferencias aparecen delante y detrás: es el cono de confusión.',
+  {[B]:'nada en el tiempo ni en el nivel distingue delante de detrás.',[Cc]:'llega antes y más fuerte al '+(s>0?'derecho':'izquierdo')+': la fuente está de ese lado.',[D]:'en el centro no habría diferencias entre los oídos.'})}
+function renderBinaural(){document.title='SoundLab · CES · Escucha binaural · ITD e ILD';BI.mirror=false;
+ $('cesContent').innerHTML=`<section class="lab on ces-lab" id="lab-binaural"><div class="labhead"><span class="kicker">PARTE 01 · OÍR EL ESPACIO</span><h2>Escucha binaural · ITD e ILD</h2><p>El oído usa dos pistas para saber de dónde viene un sonido: cuándo llega a cada oído y con qué nivel. Mueve la fuente alrededor de la cabeza, cambia la frecuencia y el modo de escucha, y fíjate en cuándo pesa más cada pista y dónde dejan de bastar.</p></div>
+<details class="how"><summary>${HOW_ICO}Qué vamos a observar</summary><div class="in">
+${howBox('Diferencia de tiempo (ITD)','Cuando una fuente está a un lado, el sonido llega antes al oído más cercano. Hasta el otro oído recorre unos centímetros más, porque tiene que rodear la cabeza: menos de un milisegundo de diferencia, y el cerebro es capaz de detectarla. En el simulador, el ITD es positivo cuando llega antes al oído derecho y negativo cuando llega antes al izquierdo.')}
+${howBox('Diferencia de nivel (ILD)','El cerebro también compara el nivel que recibe cada oído. En el simulador, el ILD es positivo cuando el oído derecho recibe más nivel y negativo cuando lo recibe el izquierdo.')}
+${howBox('Sombra acústica','La cabeza es un obstáculo para el sonido. Los graves, con longitudes de onda más largas, la rodean con facilidad. En los agudos la sombra es mayor y el oído más alejado recibe menos nivel.')}
+${howBox('Graves y agudos','La diferencia de tiempo ayuda sobre todo en los graves. La diferencia de nivel gana importancia en los agudos. Con algunas frecuencias de tono puro cuesta más localizar el sonido usando solo la diferencia de tiempo. Con la guitarra o con ruido se nota mejor.')}
+${howBox('Cono de confusión','Posiciones distintas pueden dar las mismas diferencias de tiempo y de nivel. El pabellón auricular y los movimientos de la cabeza nos ayudan a distinguirlas. El simulador no proporciona pistas suficientes para distinguir de forma fiable si la fuente está delante o detrás.')}
+${howBox('El simulador','Usa una cabeza esférica de 8,75 cm de radio. El tiempo se calcula con un modelo basado en Woodworth y la sombra con uno basado en Brown y Duda. Puedes escuchar por separado la diferencia de tiempo, la de nivel o las dos juntas. Con auriculares notarás que el sonido se desplaza hacia un lado, como si estuviera dentro de la cabeza.')}
+</div></details>
+<div class="panel guided-practice" id="biGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="biGuideScore">0 / 6</span></div><p class="gp-note"></p><div class="gp-list" id="biGuideList"></div><p class="gp-feedback" id="biGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="biGuideReset">Reiniciar prácticas</button></div></div>
+<div class="panel"><h3>Banco de simulación · Tiempo, nivel y sombra</h3><div class="el-bank">
+${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><span class="ph-lbl">Modo de escucha</span><div class="ces-moderow"><div class="seg ces-mode" id="biMode" role="group" aria-label="Modo de escucha"><button data-m="itd">Solo ITD</button><button data-m="ild">Solo ILD</button><button data-m="both">ITD + ILD</button></div><button class="btn ghost ces-mirror" id="biMirror" title="Cono de confusión">Delante ↔ detrás</button></div><p class="ces-mirnote" id="biMirNote" hidden>No vas a oír ninguna diferencia, y es lo esperado: delante y detrás dan el mismo tiempo y el mismo nivel en cada oído. Es el cono de confusión.</p></div>','Frecuencia (Hz)')}
+<div class="el-pane ph-stage"><div class="ph-head"><h4>02 · Escena, señales y niveles</h4><div class="wv-facts ph-facts ces-facts4" id="biFacts"></div></div>
+<div class="ph-body ces-body"><div class="ph-dial"><div class="ces-hidbar" id="biHidBar" hidden><span>Reto de escucha en curso</span><button class="btn ghost" id="biHidGo" type="button">Responder ↓</button><button class="btn ghost" id="biHidExit" type="button">Salir del reto</button></div><svg id="biScene" class="ces-scene" viewBox="0 0 320 320" tabindex="0" role="slider" aria-label="Posición de la fuente: arrastra el altavoz" aria-valuemin="-180" aria-valuemax="180"><g class="sc-static"></g><g class="sc-dyn"></g></svg><p class="el-note">Arrastra el altavoz o usa las flechas. Vista desde arriba: delante es arriba. La zona oscura es la sombra acústica y crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.</p></div>
+<div class="ph-wavebox"><svg id="biWaves" viewBox="0 0 640 210" role="img" aria-label="Señal en cada oído con el modo elegido"></svg>
+<div class="ph-tools"><button class="btn ghost ces-ico" id="biPause" aria-pressed="false">${CES_ICO.pause} Pausar</button><span class="ces-legend"><i class="ces-l">●</i> Oído izquierdo <i class="ces-r">●</i> Oído derecho</span></div>
+<p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con guitarra o ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos: lo que escuchas contiene todas sus frecuencias. Guitarra: grabación de AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), <a href="https://doi.org/10.5281/zenodo.19683001" target="_blank" rel="noopener">fuente y DOI</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adaptación: fragmento de 16 s de la guitarra acústica, en mono y en bucle.</p></div></div>
+<div class="ces-anal"><div class="ces-meters" id="biMeters"></div><svg id="biChart" viewBox="0 0 560 184" role="img" aria-label="Nivel que llega a cada oído según la frecuencia"></svg></div></div></div></div>
+<div class="panel ces-read"><h3>Cómo leer lo que ves</h3><div class="ces-readgrid ces-read4">
+${howBox('El primer destello','En «Solo ITD» o «ITD + ILD», fíjate en qué oído se ilumina primero cuando llega el frente de onda. El sonido tarda un poco más en llegar al otro oído porque tiene que rodear la cabeza (arco de color).')}
+${howBox('Graves frente a agudos','Con la fuente a un lado, mira la gráfica: al subir la frecuencia, las curvas de los dos oídos se separan cada vez más.')}
+${howBox('Los tres modos','«Solo ITD» cambia el momento de llegada. «Solo ILD» cambia el nivel. «ITD + ILD» junta las dos cosas.')}
+${howBox('Delante y detrás','Pulsa «Delante ↔ detrás». La fuente cambia de sitio, pero las diferencias entre los oídos no cambian.')}
+</div></div>
+${EX_HTML}
+${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.','<div class="row ces-ropt"><span class="ph-lbl">Modo</span><div class="seg" id="biRMode"><button data-m="both" aria-pressed="true">ITD + ILD</button><button data-m="itd" aria-pressed="false">Solo ITD</button><button data-m="ild" aria-pressed="false">Solo ILD</button></div><span class="ph-lbl">Sonido</span><div class="seg" id="biRSrc"><button data-s="guitar" aria-pressed="true">Guitarra</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 4 kHz</button></div></div>')}
+<p class="safety">Escucha segura: empieza con el volumen de los auriculares bajo. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.</p></section>`;
+ EB.src=BI.src;EB.f=BI.f;const gw=genWire('bi',BI,EB,biApply);
+ try{if(window.AudioContext||window.webkitAudioContext){cesLoadGuitar().catch(()=>{})}}catch(e){}
+ $('biMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{BI.mode=b.dataset.m;biApply('mode')});
+ $('biMirror').onclick=()=>{if(BI.hidden){biApply('leave');return}BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
+ scDrag($('biScene'),()=>({az:BI.az,hidden:false}),(a,s)=>{if(BI.hidden){biApply('leave');return}BI.mirror=false;BI.az=a;biApply(s)});
+ $('biHidGo').onclick=()=>{const r=$('biReto');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})};$('biHidExit').onclick=()=>biApply('leave');
+ $('biPause').onclick=()=>{BI.paused=!BI.paused;pauseUI('biPause',BI);BI.dirty=true};pauseUI('biPause',BI);
+ const H=()=>BI.hist,nf=(s,f)=>Math.abs(s.f-f)<1;
+ const lat=a=>Math.abs(sinAz(+a))>.5,hk=fn=>heardAny(BI,fn);
+ biG=gpMake('bi',[
+  {label:'«Solo ITD»: escucha la guitarra desplazándose de izquierda a derecha.',hint:'Pulsa Escuchar, elige guitarra y «Solo ITD». Escucha un momento con la fuente a la izquierda y otro a la derecha.',ok:()=>hk(k=>k[0]==='guitar'&&k[1]==='itd'&&sinAz(+k[2])<-.5)&&hk(k=>k[0]==='guitar'&&k[1]==='itd'&&sinAz(+k[2])>.5),result:'Solo cambia el momento de llegada y aun así la guitarra se va de un lado a otro.'},
+  {label:'«Solo ILD»: compara la sombra con tonos de 250 y 4.000 Hz.',hint:'Tono puro, «Solo ILD» y la fuente a un lado. Escucha a 250 Hz y luego a 4.000 Hz, y mira la sombra y las barras.',ok:()=>hk(k=>k[0]==='tone'&&k[1]==='ild'&&lat(k[2])&&k[3]==='250')&&hk(k=>k[0]==='tone'&&k[1]==='ild'&&lat(k[2])&&k[3]==='4000'),result:'A 250 Hz casi no hay sombra. A 4.000 Hz el oído lejano recibe bastante menos nivel.'},
+  {label:'«Solo ILD»: desplaza la guitarra de un lado al otro.',hint:'Guitarra y «Solo ILD». Escucha un momento a cada lado.',ok:()=>hk(k=>k[0]==='guitar'&&k[1]==='ild'&&sinAz(+k[2])<-.5)&&hk(k=>k[0]==='guitar'&&k[1]==='ild'&&sinAz(+k[2])>.5),result:'Ahora solo cambia el nivel. El efecto es más suave que con el tiempo: la guitarra tiene mucho grave, y ahí la sombra apenas actúa. Se nota sobre todo en el brillo.'},
+  {label:'Compara los tres modos con la guitarra y la fuente quieta.',hint:'Deja la guitarra a un lado, sin moverla, y escucha un momento cada modo.',ok:()=>[...BI.hist.az].some(a=>lat(a)&&['itd','ild','both'].every(m=>BI.hist.heard.has('guitar|'+m+'|'+a+'|0'))),result:'Compara: con las dos pistas juntas la guitarra suele quedar más clara hacia un lado.'},
+  {label:'«ITD + ILD»: compara un tono grave y uno agudo.',hint:'Tono puro, «ITD + ILD» y la fuente a un lado. Escucha a 250 o 500 Hz y luego a 4.000 Hz.',ok:()=>[...BI.hist.az].some(a=>lat(a)&&hk(k=>k[0]==='tone'&&k[1]==='both'&&k[2]===String(a)&&+k[3]<=500)&&hk(k=>k[0]==='tone'&&k[1]==='both'&&k[2]===String(a)&&+k[3]>=3000)),result:'Con un tono el lado cuesta más que con la guitarra, y en cada frecuencia ayuda más una pista.'},
+  {label:'Cono de confusión: pulsa «Delante ↔ detrás» y escucha las dos posiciones.',hint:'Con guitarra o ruido rosa y la fuente a un lado (no a ±90°), escucha, pulsa «Delante ↔ detrás» y vuelve a escuchar.',ok:s=>{const m=BI.hist.mirrorFrom;if(m==null||Math.abs(m)===90||Math.abs(m)===0||Math.abs(m)===180)return false;const b=azWrap(180-m);return['guitar','pink'].some(src=>hk(k=>k[0]===src&&k[2]===String(m))&&hk(k=>k[0]===src&&k[2]===String(b)))},result:'La fuente ha cambiado de sitio, pero suena igual: el tiempo y el nivel no distinguen delante de detrás.'}
+ ],()=>{BI.hist=newHist();const a=Math.round(BI.az);BI.hist.az.add(a);BI.hist.azAtF.add(a+'|'+Math.round(BI.f)+'|'+BI.mode)});
+ $('biGuideReset').addEventListener('click',()=>{BI.hist=newHist()});
+ const x=exLab('u2',[{name:'Tiempo y nivel',hint:'Qué oído y cuánto'},{name:'Graves y agudos',hint:'Qué pista ayuda'},{name:'Localización',hint:'Cono de confusión'}],i=>i===0?rnd([()=>itEx(0),()=>itEx(1)])():i===1?rnd([()=>biEx(0),()=>biEx(1)])():rnd([()=>biEx(2),()=>biEx(3),()=>itEx(2)])());x.set(0);x.draw();
+ let rMode='both',rSrc='guitar',side=0,fb=0;
+ $('biRMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{rMode=b.dataset.m;$('biRMode').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)))});
+ $('biRSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{rSrc=b.dataset.s;$('biRSrc').querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',String(z===b)))});
+ const sgn=a=>{const v=sinAz(a);return v>0?1:v<0?-1:0};
+ biR=retoMake('bi',BI,EB,{pp:'bi',positions:[0,45,90,135,180,-135,-90,-45],apply:biApply,
+  before:()=>{BI.mirror=false;BI.mode=rMode;gw.setSrc(rSrc);if(rSrc==='tone')gw.setF(4000,'reto')},
+  score:R=>'Exacta '+R.ok+' · lado '+side+' · delante/detrás '+fb+' (de '+R.n+')',
+  grid:()=>'<div class="ces-compass">'+[-45,0,45,-90,null,90,-135,180,135].map(a=>a==null?'<span class="ces-chead" aria-hidden="true"></span>':'<button class="btn ghost" data-r="'+a+'">'+azTxt(a)+'<small>'+azName(a)+'</small></button>').join('')+'</div>',
+  judge:(a,r)=>{const ok=nearAz(a,r),mir=!ok&&nearAz(a,azWrap(180-r)),sd=sgn(a)===sgn(r);if(sd)side++;if(mir)fb++;
+   if(ok)return {ok:true,msg:'Posición exacta: '+azTxt(r)+' ('+azName(r)+').'};
+   if(mir)return {ok:false,cls:'ces-mid',msg:'Era '+azTxt(r)+'. Has elegido su simétrica: suena exactamente igual, así que no es un fallo. Es el cono de confusión.'};
+   if(sd)return {ok:false,cls:'ces-mid',msg:'Lado acertado. Era '+azTxt(r)+' ('+azName(r)+').'};
+   return {ok:false,msg:'Era '+azTxt(r)+' ('+azName(r)+'). '+(sgn(a)===0?'No estaba en el centro: estaba a la '+(sgn(r)>0?'derecha':'izquierda')+'.':sgn(r)===0?'Estaba en el centro: llegaba igual a los dos oídos.':'Comprueba que el auricular I está en la oreja izquierda.')}}});
+ BI.W=Math.max(260,Math.round($('biWaves').clientWidth||640));biStaticKey='';biApply('init');biLast=0;if(!biRaf)biRaf=requestAnimationFrame(biFrame)}
+
+/* ================= enrutado ================= */
+// Un solo laboratorio. #itd (enlace antiguo) lleva al mismo sitio.
+function render(){biStop();cesCheckStop();if(location.hash!=='#binaural'){history.replaceState(null,'','#binaural')}
+ $('cesCrumbLab').textContent='Escucha binaural · ITD e ILD';renderBinaural();try{window.scrollTo(0,0)}catch(e){}}
+document.addEventListener('cesaudiostate',()=>{playUI('bi',EB)});
+window.addEventListener('hashchange',render);render();
+</script></body></html>
