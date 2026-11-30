@@ -1518,18 +1518,19 @@ document.querySelectorAll('.card[data-lab]').forEach(b=>b.onclick=()=>{location.
    En la vista previa (/beta/) y en local se ve todo. Para abrir un laboratorio, añade su clave aquí. */
 const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto','linea','caida','reto','resist','bobina','conden','filtros','lpad','orden'];
 const SL_UD2_OPEN=['wave','phase','comb','endfire'];
+const SL_CES_OPEN=['../../ces/ud3/#binaural','../../ces/ud3/mezcla.html'];
 const SL_ALL=location.protocol==='file:'||/\/beta\//.test(location.pathname);
 const slOk=k=>SL_ALL||SL_OPEN.includes(k);
 function slGate(){if(SL_ALL)return;
  const soon=el=>{el.classList.add('soon');el.setAttribute('aria-disabled','true');el.tabIndex=-1;const g=el.querySelector('.go');if(g)g.textContent='En preparación';el.onclick=e=>{e.preventDefault();e.stopImmediatePropagation()};if(el.tagName==='A')el.removeAttribute('href');if(el.tagName==='BUTTON')el.disabled=true};
  document.querySelectorAll('.card[data-lab]').forEach(b=>{if(!slOk(b.dataset.lab))soon(b)});
- document.querySelectorAll('a.card[href]').forEach(a=>{const h=a.getAttribute('href');if(h==='polimetro.html'&&slOk('polimetro'))return;if(h.startsWith('../ud2/#')&&SL_UD2_OPEN.includes(h.slice('../ud2/#'.length)))return;soon(a)});
+ document.querySelectorAll('a.card[href]').forEach(a=>{const h=a.getAttribute('href');if(h==='polimetro.html'&&slOk('polimetro'))return;if(h.startsWith('../ud2/#')&&SL_UD2_OPEN.includes(h.slice('../ud2/#'.length)))return;if(SL_CES_OPEN.includes(h))return;soon(a)});
  document.querySelectorAll('details.part').forEach(d=>{const cs=d.querySelectorAll('.card');if(cs.length&&[...cs].every(c=>c.classList.contains('soon')))d.querySelector('.ptitle strong').insertAdjacentHTML('beforeend','<span class="soonb">En preparación</span>')});
  const off=(sel,txt)=>document.querySelectorAll(sel).forEach(b=>{b.disabled=true;const st=b.querySelector('.st,.cnt');if(st)st.textContent=txt;const lk=b.querySelector('.lk');if(lk)lk.style.display='none'});
- const u2=document.querySelector('.ud[data-ud=ud2] .st');if(u2)u2.textContent=SL_UD2_OPEN.length+' laboratorios abiertos · Entrar →';off('.ud[data-ud=ces3]','En preparación');off('#toCes','En preparación');
+ const u2=document.querySelector('.ud[data-ud=ud2] .st');if(u2)u2.textContent=SL_UD2_OPEN.length+' laboratorios abiertos · Entrar →';const c3=document.querySelector('.ud[data-ud=ces3] .st');if(c3)c3.textContent=SL_CES_OPEN.length+' laboratorios abiertos · Entrar →';const ces=document.querySelector('#toCes .cnt');if(ces)ces.textContent='Tema 3 disponible · 2 laboratorios abiertos';
  const u1=document.querySelector('.ud[data-ud=ud1] .st');if(u1)u1.textContent=SL_OPEN.length+' laboratorios abiertos · Entrar →';
  const ec=document.querySelector('#toElectro .cnt');if(ec)ec.textContent='6 unidades didácticas · UD1 y UD2 disponibles'}
-function slGuard(k){if(SL_ALL)return false;if(labs[k]&&!slOk(k)){location.replace('#ud1');return true}if(k==='ces'||k==='ces3'){location.replace('#');return true}return false}
+function slGuard(k){if(SL_ALL)return false;if(labs[k]&&!slOk(k)){location.replace('#ud1');return true}return false}
 slGate();
 window.addEventListener('hashchange',route);
 
