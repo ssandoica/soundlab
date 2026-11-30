@@ -1074,12 +1074,22 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .ces-reto .gp-score{font:700 12.5px var(--mono);color:var(--accent);text-align:right}
 @media(max-width:900px){.ces-lab .ces-anal{grid-template-columns:1fr}}
 @media(max-width:720px){.ces-lab .ph-facts.ces-facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* revisión 3: comprobación de auriculares y aviso de audio */
+.ces-lab .ces-chk{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ces-lab .ces-chk .btn{min-height:30px;padding:0 10px;font-size:12px}
+.ces-lab .ces-chk .btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.ces-chkled{display:inline-flex;align-items:center;gap:6px;font:800 12px var(--mono)}
+.ces-chkled i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #2c4b5a;opacity:.35;transition:all .15s}
+.ces-chkled em{font:600 12px var(--ui);font-style:normal;color:var(--text)}
+.ces-chkled.on-l .ces-l,.ces-chkled.on-lr .ces-l{opacity:1;border-color:#3ff0ff;box-shadow:0 0 10px #3ff0ffaa}
+.ces-chkled.on-r .ces-r,.ces-chkled.on-lr .ces-r{opacity:1;border-color:#ffa44a;box-shadow:0 0 10px #ffa44aaa}
+.ces-lab p.ces-warn{margin:6px 0 0;font-size:12px;color:#ffd39d}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
 <a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
 <span class="school">IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos<b>Sergio Bernardos Sandoica</b></span>
 <span class="leds" aria-hidden="true"><i style="height:8px;background:#6ee7a8"></i><i style="height:12px;background:#6ee7a8"></i><i style="height:17px;background:#6ee7a8"></i><i style="height:14px;background:#6ee7a8"></i><i style="height:22px;background:#6ee7a8"></i><i style="height:27px;background:#6ee7a8"></i><i style="height:19px;background:#6ee7a8"></i><i style="height:30px;background:#6ee7a8"></i><i style="height:34px;background:#6ee7a8"></i><i style="height:25px;background:#6ee7a8"></i><i style="height:30px;background:#ffd166"></i><i style="height:23px;background:#ffd166"></i><i style="height:17px;background:#ffd166"></i><i style="height:22px;background:#ffd166"></i><i style="height:14px;background:#ff7a59"></i><i style="height:9px;background:#ff7a59"></i></span>
-</header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta"><a href="../../electroacustica/ud1/">Inicio</a> / <a href="../../electroacustica/ud1/#ces">Comunicación y Expresión Sonora</a> / <a href="../../electroacustica/ud1/#ces3">Tema 3 · El sonido, la percepción auditiva y la voz</a></nav><section class="hero"><span class="kicker">01 / CES · TEMA 3 · OÍR EL ESPACIO</span><h1>Localización sonora</h1><p>Cómo sabe el oído de dónde viene un sonido: diferencias de tiempo y de nivel entre los dos oídos. Necesitas auriculares.</p></section><nav class="ces-tabs" id="cesTabs" aria-label="Laboratorios"><a href="#itd"><b>01</b>ITD · Diferencia de tiempo</a><a href="#binaural"><b>02</b>Escucha binaural</a></nav><div id="cesContent"></div></main><script>
+</header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta" id="cesCrumbs"><a href="../../electroacustica/ud1/">Inicio</a><span>›</span><a href="../../electroacustica/ud1/#ces">Comunicación y Expresión Sonora</a><span>›</span><a href="../../electroacustica/ud1/#ces3">Tema 3 · El sonido, la percepción auditiva y la voz</a><span>›</span><span id="cesCrumbLab"></span></nav><section class="hero"><span class="kicker">01 / CES · TEMA 3</span><h1>El sonido, la percepción auditiva y la voz</h1><p>Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.</p></section><div id="cesContent"></div></main><script>
 'use strict';
 const $=id=>document.getElementById(id),TP=2*Math.PI,parse=s=>String(s).trim()===''?NaN:Number(String(s).replace(',','.')),rnd=a=>a[Math.floor(Math.random()*a.length)],fmt=(n,d=2)=>{const k=10**d,v=Math.trunc(n*k+(n>=0?1e-9:-1e-9))/k;return v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false})},fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function gpMake(prefix,tasks,onStart){
@@ -1164,8 +1174,8 @@ const CES_ICO={play:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden
  off:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>',
  phones:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity=".25"/><rect x="17" y="14" width="4" height="7" rx="1.5" fill="currentColor" fill-opacity=".25"/></svg>'};
 let cesCtx=null;const cesNoise={},cesIR=new Map();
-function cesAudioCtx(){if(!cesCtx)cesCtx=new (window.AudioContext||window.webkitAudioContext)();
- if(cesCtx.state!=='running'&&cesCtx.resume){try{const p=cesCtx.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}}return cesCtx}
+function cesAudioCtx(){if(!cesCtx){cesCtx=new (window.AudioContext||window.webkitAudioContext)();try{cesCtx.addEventListener('statechange',()=>{document.dispatchEvent(new Event('cesaudiostate'))})}catch(e){}}
+ if(cesCtx.state!=='running'&&cesCtx.resume){try{const p=cesCtx.resume();if(p&&p.then)p.then(()=>document.dispatchEvent(new Event('cesaudiostate')),()=>document.dispatchEvent(new Event('cesaudiostate')))}catch(e){}}return cesCtx}
 // ruido de 6 s en bucle, valor eficaz 0,2 (el tono tiene pico 0,28 → eficaz 0,2): los tres suenan parecido.
 // Empalme del bucle: los últimos 10 ms se funden con los 10 ms iniciales y el bucle arranca en loopStart = 10 ms,
 // así la muestra que sigue al final del bucle es la continuación natural de la última.
@@ -1294,11 +1304,14 @@ function scDynamic(o){// o: {az, tv, fronts:[t0...], hidden, shadowLevel 0..1, g
   '<path d="M-7.5 -3.2h3.6l4.6-4v14.4l-4.6-4h-3.6z" fill="#36e2e8"/><path d="M3.6 -3a4.6 4.6 0 0 1 0 6M6 -5.6a8 8 0 0 1 0 11.2" fill="none" stroke="#bff8ff" stroke-width="1.5" stroke-linecap="round"/></g>'}
  return g}
 // arrastre de la fuente sobre la escena
-function scDrag(svg,get,set){let on=false;
+function scDrag(svg,get,set){let pid=null;
  const ang=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*320-SC_C,y=(ev.clientY-r.top)/r.height*320-SC_C;return azWrap(Math.round(Math.atan2(x,-y)/DEG))};
- svg.addEventListener('pointerdown',ev=>{if(get().hidden)return;ev.preventDefault();on=true;try{svg.setPointerCapture(ev.pointerId)}catch(e){}set(ang(ev),'drag')});
- svg.addEventListener('pointermove',ev=>{if(on)set(ang(ev),'drag')});
- const end=()=>{on=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('pointerdown',ev=>{if(get().hidden||pid!==null)return;ev.preventDefault();pid=ev.pointerId;try{svg.setPointerCapture(pid)}catch(e){}set(ang(ev),'drag')});
+ svg.addEventListener('pointermove',ev=>{if(ev.pointerId===pid)set(ang(ev),'drag')});
+ const end=ev=>{if(ev.pointerId===pid){pid=null;try{svg.releasePointerCapture(ev.pointerId)}catch(e){}}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>svg.addEventListener(t,end));
+ // si la captura falla, se suelta al salir del todo de la ventana
+ window.addEventListener('blur',()=>{pid=null});
  svg.addEventListener('keydown',ev=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[ev.key];if(!k||get().hidden)return;ev.preventDefault();set(azWrap(Math.round(get().az)+k*(ev.shiftKey?15:5)),'key')})}
 // frentes: se emite uno cada FRONT_EVERY segundos visuales; destello de cada oído al pasar el frente
 function scTimes(az){const lat=Math.abs(latOf(az)),sn=sinAz(az),sNear=-SC_R*Math.abs(Math.sin(lat)),sFar=SC_R*lat;
@@ -1347,13 +1360,13 @@ const F_MIN=100,F_MAX=8000,fLg=v=>F_MIN*Math.pow(F_MAX/F_MIN,v/1000),fSl=f=>(100
 const nearAz=(a,b)=>Math.abs(azWrap(a-b))<.5;
 const newHist=()=>({az:new Set(),f:new Set(),modes:new Set(),heard:new Set(),mirrorFrom:null,azAtF:new Set()});
 // «escuchado»: el contexto está sonando de verdad y la misma situación se ha mantenido al menos 1,2 s
-const isPlaying=E=>E.on&&!!cesCtx&&cesCtx.state==='running';
+const isPlaying=E=>E.on&&!E.mute&&E.vol>0&&!!cesCtx&&cesCtx.state==='running';
 const LISTEN_MS=1200;
 function listenKey(S,k){if(S.lk!==k){S.lk=k;S.lkT=performance.now()}}
-function listenTick(S,E,check){if(S.hidden||!S.lk||!isPlaying(E))return;if(performance.now()-S.lkT>=LISTEN_MS&&!S.hist.heard.has(S.lk)){S.hist.heard.add(S.lk);check()}}
+function listenTick(S,E,check){if(S.hidden||!S.lk)return;if(!isPlaying(E)){S.lkT=performance.now();return}if(performance.now()-S.lkT>=LISTEN_MS&&!S.hist.heard.has(S.lk)){S.hist.heard.add(S.lk);check()}}
 const heardAny=(S,fn)=>[...S.hist.heard].some(k=>fn(k.split('|')));
 function genHTML(p,presets,extra,flabel){return `<div class="el-pane ph-gen ces-gen"><h4>01 · Generador y posición</h4>
-<div class="ph-ctl"><span class="ph-lbl">Auriculares</span><button class="btn primary ces-play ces-ico" id="${p}Play">${CES_ICO.play} Escuchar</button></div>
+<div class="ph-ctl"><span class="ph-lbl">Auriculares</span><button class="btn primary ces-play ces-ico" id="${p}Play">${CES_ICO.play} Escuchar</button><div class="ces-chk"><button class="btn ghost ces-ico" id="${p}Chk" type="button">${CES_ICO.phones} Comprobar auriculares</button><span class="ces-chkled" id="${p}ChkLed" aria-live="polite"><i class="ces-l">I</i><i class="ces-r">D</i><em></em></span></div><p class="ces-warn" id="${p}AudioWarn" hidden>El navegador no ha activado el sonido. Pulsa otra vez «Escuchar».</p></div>
 <div class="ph-ctl"><span class="ph-lbl">Fuente</span><div class="seg" id="${p}Src" role="group" aria-label="Tipo de señal"><button data-s="tone" aria-pressed="true">Tono puro</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="white" aria-pressed="false">Ruido blanco</button></div></div>
 <div class="ph-ctl" id="${p}FBox"><label class="ph-lbl" for="${p}Fs">${flabel||'Frecuencia del tono (Hz)'}</label><div class="ph-pair"><input id="${p}Fs" type="range" min="0" max="1000" step="0.1" aria-label="Frecuencia"><input class="el-input" id="${p}Fn" type="text" inputmode="decimal" autocomplete="off" aria-label="Frecuencia en hercios"></div></div>
 <div class="ph-ctl ph-vol" id="${p}VolBox"><label class="ph-lbl" for="${p}Vol">Volumen <b id="${p}VolV"></b></label><div class="ph-volrow"><button class="ph-mute" id="${p}Mute" type="button" aria-pressed="false" aria-label="Silenciar" title="Silenciar"></button><input id="${p}Vol" type="range" min="0" max="100" step="1"></div></div>
@@ -1370,18 +1383,39 @@ function genWire(p,S,E,apply){
  $(p+'Vol').value=Math.round(E.vol*100);$(p+'Vol').oninput=()=>{E.setVol(+$(p+'Vol').value/100);if(E.mute)E.setMute(false);vol()};
  $(p+'Mute').onclick=()=>{E.setMute(!E.mute);vol()};vol();
  $(p+'Play').onclick=()=>{if(E.on)E.stop();else E.start();playUI(p,E);apply('play')};playUI(p,E);
+ $(p+'Chk').onclick=()=>cesCheck(p,E,apply);
  return {setSrc,setF}}
-function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on))}
+function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w)w.hidden=!(E.on&&cesCtx&&cesCtx.state!=='running')}
 function genSync(p,S){const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};set(p+'Fs',fSl(S.f));set(p+'Fn',fmt(S.f,1));
  const fOff=S.src!=='tone'&&!S.fAnalysis;$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
  $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)));b.disabled=S.hidden})}
 function sceneAria(id,S){const s=$(id);if(S.hidden){s.removeAttribute('aria-valuenow');s.setAttribute('aria-valuetext','Posición oculta');s.setAttribute('aria-disabled','true')}
  else{s.setAttribute('aria-valuenow',String(Math.round(S.az)));s.setAttribute('aria-valuetext','Fuente a '+azTxt(S.az)+', '+azName(S.az));s.removeAttribute('aria-disabled')}}
 // animación: tiempo visual (cámara lenta) y deriva de las ondas; en pausa no se redibuja salvo que algo cambie
-function animStep(S,dt){if(S.paused)return false;S.tv+=dt;S.tau+=dt/SLOW;if(!S.fronts.length)S.fronts.push(S.tv-.2);
+const CES_30=matchMedia&&matchMedia('(pointer:coarse)').matches;
+function animStep(S,dt){if(S.paused)return false;if(CES_30){S.acc=(S.acc||0)+dt;if(S.acc<1/30){S.tvSkip=(S.tvSkip||0)+dt;return false}S.acc=0;dt+=S.tvSkip||0;S.tvSkip=0}S.tv+=dt;S.tau+=dt/SLOW;if(!S.fronts.length)S.fronts.push(S.tv-.2);
  while(S.tv-S.fronts[S.fronts.length-1]>=FRONT_EVERY)S.fronts.push(S.fronts[S.fronts.length-1]+FRONT_EVERY);
  S.fronts=S.fronts.filter(t0=>-SC_RING+V_VIS*(S.tv-t0)<160);return true}
 function pauseUI(id,S){const b=$(id);if(b){b.innerHTML=S.paused?CES_ICO.play+' Seguir':CES_ICO.pause+' Pausar';b.setAttribute('aria-pressed',String(S.paused))}}
+
+/* ================= comprobar auriculares: izquierdo, derecho y los dos ================= */
+let cesChk=null;
+function cesCheckStop(){if(!cesChk)return;const k=cesChk;cesChk=null;k.timers.forEach(clearTimeout);try{const t=k.c.currentTime;k.g.gain.cancelScheduledValues(t);k.g.gain.setTargetAtTime(0,t,.02);k.s.stop(t+.2)}catch(e){}setTimeout(()=>{try{k.m.disconnect()}catch(e){}},300);
+ const led=$(k.p+'ChkLed');if(led){led.className='ces-chkled';led.querySelector('em').textContent=''}const b=$(k.p+'Chk');if(b)b.setAttribute('aria-pressed','false')}
+function cesCheck(p,E,apply){if(cesChk){cesCheckStop();return}if(E.on){E.stop();playUI(p,E);apply('play')}
+ let c;try{c=cesAudioCtx()}catch(e){return}
+ const s=c.createBufferSource();s.buffer=cesNoiseBuf('pink');s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration;
+ const g=c.createGain(),gl=c.createGain(),gr=c.createGain(),m=c.createChannelMerger(2);g.gain.value=0;gl.gain.value=0;gr.gain.value=0;
+ s.connect(g);g.connect(gl);g.connect(gr);gl.connect(m,0,0);gr.connect(m,0,1);m.connect(c.destination);
+ const t0=c.currentTime+.08,lvl=E.vol*.35,steps=[[0,1,0,'Solo el oído izquierdo','l'],[1.5,0,1,'Solo el oído derecho','r'],[3,1,1,'Los dos oídos','lr']];
+ g.gain.setValueAtTime(0,t0);g.gain.setTargetAtTime(lvl,t0,.02);
+ steps.forEach(([t,l,r])=>{gl.gain.setTargetAtTime(l,t0+t,.015);gr.gain.setTargetAtTime(r,t0+t,.015);if(t<3){gl.gain.setTargetAtTime(0,t0+t+1.2,.015);gr.gain.setTargetAtTime(0,t0+t+1.2,.015)}});
+ g.gain.setTargetAtTime(0,t0+4.2,.03);s.start(t0);s.stop(t0+4.6);
+ const led=$(p+'ChkLed'),b=$(p+'Chk');b.setAttribute('aria-pressed','true');
+ cesChk={c,s,g,m,p,timers:[]};
+ steps.forEach(([t,,,txt,cls])=>cesChk.timers.push(setTimeout(()=>{if(!cesChk)return;led.className='ces-chkled on-'+cls;led.querySelector('em').textContent=txt},(t0-c.currentTime+t)*1000)));
+ steps.forEach(([t])=>{if(t<3)cesChk.timers.push(setTimeout(()=>{if(cesChk){led.className='ces-chkled';led.querySelector('em').textContent=''}},(t0-c.currentTime+t+1.2)*1000))});
+ cesChk.timers.push(setTimeout(cesCheckStop,(t0-c.currentTime+4.3)*1000))}
 
 /* ================= retos de escucha (común) ================= */
 function retoMake(p,S,E,o){
@@ -1391,7 +1425,7 @@ function retoMake(p,S,E,o){
  const btns=()=>{$(p+'RRep').disabled=R.cur==null;$(p+'RStop').disabled=!E.on&&!R.timer;const wait=R.cur==null||R.answered||!R.ready;$(p+'RGrid').classList.toggle('ces-wait',wait);$(p+'RGrid').querySelectorAll('[data-r]').forEach(b=>{b.disabled=wait})};
  // el sonido anterior termina de fundirse antes de que empiece el siguiente
  // el contexto se desbloquea dentro de la propia pulsación (Safari/iOS lo exige); el sonido empieza 260 ms después
- const play=()=>{try{cesAudioCtx()}catch(e){}E.stop();playUI(o.pp,E);R.ready=false;if(R.timer)clearTimeout(R.timer);R.timer=setTimeout(()=>{R.timer=0;E.start();playUI(o.pp,E);o.apply('reto');R.ready=E.on;if(!E.on)$(p+'RMsg').textContent='No se ha podido iniciar el audio. Pulsa «Escuchar otra vez».';btns()},260);btns()};
+ const play=()=>{try{cesAudioCtx()}catch(e){}E.stop();playUI(o.pp,E);R.ready=false;if(R.timer)clearTimeout(R.timer);R.timer=setTimeout(()=>{R.timer=0;E.start();playUI(o.pp,E);o.apply('reto');const go=()=>{R.ready=E.on&&cesCtx&&cesCtx.state==='running';if(!R.ready)$(p+'RMsg').textContent='El navegador no ha activado el sonido. Pulsa «Escuchar otra vez».';btns()};go();if(!R.ready&&cesCtx)setTimeout(go,400)},260);btns()};
  function newOne(){let az;do az=rnd(o.positions);while(o.positions.length>1&&az===R.prev);R.prev=az;R.cur=az;R.answered=false;
   if(o.before)o.before();S.hidden=true;S.az=az;o.apply('reto');play();$(p+'RMsg').textContent='Escucha con auriculares y elige de dónde viene.';grid();btns()}
  function answer(a){if(R.cur==null||R.answered)return;R.answered=true;R.n++;const j=o.judge(a,R.cur);if(j.ok)R.ok++;
@@ -1442,8 +1476,8 @@ function itEx(i){
  const rest=shuf(pool.filter(x=>x!==v[1]&&x!==opp)).slice(0,2);
  return optsEx('El simulador marca un ITD de '+v[0]+' µs. ¿Dónde puede estar la fuente?',[v[1],opp,...rest],v[1],'Busca ese valor moviendo la fuente. El signo indica el lado y el valor ayuda a saber si la fuente está más o menos desplazada hacia ese lado. Delante y detrás dan el mismo valor.',{[opp]:v[0]==='0'?'con 0 µs el sonido llega a la vez: la fuente no está a un lado.':'el signo dice el lado: positivo, derecha; negativo, izquierda.'})}
 function renderItd(){document.title='SoundLab · CES · ITD · Diferencia interaural de tiempo';
- $('cesContent').innerHTML=`<section class="lab on ces-lab" id="lab-itd"><div class="labhead"><span class="kicker">01 · OÍR EL ESPACIO · LOCALIZACIÓN</span><h2>ITD · Diferencia interaural de tiempo</h2><p>Si la fuente no está justo delante o detrás, el sonido llega antes a un oído que al otro. Mueve la fuente alrededor de la cabeza, mira qué oído recibe antes el sonido y escúchalo con auriculares.</p></div>
-<details class="how" open><summary>${HOW_ICO}Qué vamos a observar</summary><div class="in">
+ $('cesContent').innerHTML=`<section class="lab on ces-lab" id="lab-itd"><div class="labhead"><span class="kicker">PARTE 01 · OÍR EL ESPACIO</span><h2>ITD · Diferencia interaural de tiempo</h2><p>Si la fuente no está justo delante o detrás, el sonido llega antes a un oído que al otro. Mueve la fuente alrededor de la cabeza, mira qué oído recibe antes el sonido y escúchalo con auriculares.</p></div>
+<details class="how"><summary>${HOW_ICO}Qué vamos a observar</summary><div class="in">
 ${howBox('Diferencia interaural de tiempo','Cuando una fuente está a un lado de la cabeza, el sonido llega antes al oído más cercano. El cerebro usa esa pequeña diferencia de tiempo, el ITD, como pista para saber de dónde viene el sonido.')}
 ${howBox('Muy poco tiempo','Hasta el oído lejano el sonido recorre unos centímetros más, porque tiene que rodear la cabeza. Viaja a unos 340 m/s, así que la diferencia es de menos de un milisegundo. El cerebro es capaz de detectar esa pequeña diferencia.')}
 ${howBox('¿Qué oído recibe antes el sonido?','Si la fuente está a la derecha, el derecho. Si está a la izquierda, el izquierdo. Justo delante o justo detrás, los dos a la vez. En el simulador, el ITD es positivo cuando el sonido llega antes al oído derecho y negativo cuando llega antes al izquierdo.')}
@@ -1458,14 +1492,13 @@ ${genHTML('it',[-90,-60,-30,0,30,60,90,180])}
 <div class="ph-tools"><button class="btn ghost ces-ico" id="itPause" aria-pressed="false">${CES_ICO.pause} Pausar</button><span class="ces-legend"><i class="ces-l">●</i> Oído izquierdo <i class="ces-r">●</i> Oído derecho</span></div>
 <p class="el-note ph-foot">La escena va a cámara lenta: 1 s en pantalla son ${fr(1000/SLOW,1)} ms reales. Las ondas de la derecha están en tiempo real (ms). El audio usa el retardo real, sin exagerarlo, y el mismo nivel en los dos oídos. Con ruido, la onda dibujada es una señal de ejemplo, no la que suena.</p></div></div></div></div></div>
 <div class="panel ces-read"><h3>Cómo leer lo que ves</h3><div class="ces-readgrid">
-${howBox('El primer destello','Fíjate en qué oído se ilumina primero cuando llega el frente de onda. El otro espera a que el sonido rodee la cabeza por el arco de color.')}
+${howBox('El primer destello','Fíjate en qué oído se ilumina primero cuando llega el frente de onda. El sonido tarda un poco más en llegar al otro oído porque tiene que rodear la cabeza (arco de color).')}
 ${howBox('Las dos ondas','Los dos oídos reciben la misma señal, pero una llega antes que la otra. La marca blanca une el mismo punto en las dos: es la diferencia de tiempo.')}
 ${howBox('Delante y detrás','Algunas posiciones de delante y de detrás dan el mismo ITD. Con el tiempo de llegada solo no se pueden distinguir.')}
 </div></div>
 ${EX_HTML}
 ${retoPanel('it','Retos de escucha · ¿De dónde viene?','Ponte bien los auriculares (I en la oreja izquierda). La posición se oculta: escucha y elige. Lo importante es acertar el lado. El ángulo exacto es mucho más difícil de oír y solo sirve para practicar.','<div class="row ces-ropt"><span class="ph-lbl">Sonido del reto</span><div class="seg" id="itRSrc"><button data-s="pink" aria-pressed="true">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 500 Hz</button></div></div>')}
-<div class="ces-next"><a class="btn alt" href="#binaural">Siguiente: Escucha binaural →</a></div>
-<p class="safety">Escucha segura: empieza con el volumen físico bajo. Utiliza auriculares para percibir correctamente el efecto.</p></section>`;
+<p class="safety">Escucha segura: empieza con el volumen de los auriculares bajo. Utiliza auriculares para percibir correctamente el efecto.</p></section>`;
  const gw=genWire('it',IT,EI,itApply);
  scDrag($('itScene'),()=>IT,(a,s)=>{IT.az=a;itApply(s)});
  $('itPause').onclick=()=>{IT.paused=!IT.paused;pauseUI('itPause',IT);IT.dirty=true};pauseUI('itPause',IT);
@@ -1547,19 +1580,19 @@ function biFrame(ts){if(!$('biScene')){biRaf=0;return}const dt=biLast?Math.min(.
 function biEx(i){
  if(i===0){const sc=rnd([['un tono de 300 Hz que viene de +90° (derecha)','Sobre todo la diferencia de tiempo (ITD)','Los graves rodean la cabeza casi sin perder nivel, así que la diferencia de nivel es muy pequeña.'],['un tono de 4.000 Hz que viene de −90° (izquierda)','Sobre todo la diferencia de nivel (ILD)','En agudos la cabeza hace sombra y el oído lejano recibe bastante menos nivel.'],['un ruido rosa que viene de +90° (derecha)','Las dos a la vez','El ruido tiene graves y agudos, así que las dos pistas funcionan.'],['un tono de 4.000 Hz que viene de 0° (justo delante)','Ninguna: las dos valen cero','Delante, el sonido llega a la vez y con el mismo nivel a los dos oídos.']]);
   return optsEx('Escuchas '+sc[0]+' en «ITD + ILD». ¿Qué pista ayuda más a saber el lado?',['Sobre todo la diferencia de tiempo (ITD)','Sobre todo la diferencia de nivel (ILD)','Las dos a la vez','Ninguna: las dos valen cero'],sc[1],sc[2],{'Ninguna: las dos valen cero':'eso solo pasa si la fuente está justo delante o justo detrás.'})}
- if(i===1){const sc=rnd([['La fuente está a +90° y subes el tono de 300 Hz a 4.000 Hz.','Aumenta','En agudos la sombra de la cabeza es mayor y el oído izquierdo recibe menos nivel.'],['La fuente está a −90° y bajas el tono de 4.000 Hz a 300 Hz.','Disminuye','En graves el sonido rodea la cabeza y los dos oídos reciben casi lo mismo.'],['La fuente está a 0° y subes el tono de 300 Hz a 4.000 Hz.','No cambia','Delante la sombra cae igual en los dos oídos: la diferencia sigue siendo cero.'],['Con un tono de 4.000 Hz, llevas la fuente de +60° a −60°.','Cambia de lado','La sombra pasa al otro oído: ahora suena más fuerte el izquierdo.']]);
+ if(i===1){const sc=rnd([['La fuente está a +90° y subes el tono de 300 Hz a 4.000 Hz.','Aumenta','En agudos la sombra de la cabeza es mayor y el oído izquierdo recibe menos nivel.'],['La fuente está a −90° y bajas el tono de 4.000 Hz a 300 Hz.','Disminuye','En graves el sonido rodea la cabeza y los dos oídos reciben casi lo mismo.'],['La fuente está a 0° y subes el tono de 300 Hz a 4.000 Hz.','No cambia','Delante la sombra cae igual en los dos oídos: la diferencia sigue siendo cero.'],['Con un tono de 4.000 Hz, llevas la fuente de +60° a −60°.','No cambia','La separación es la misma; lo que cambia es el oído que recibe más nivel, que ahora es el izquierdo.']]);
   return optsEx(sc[0]+' Con «Solo ILD» o «ITD + ILD», ¿qué pasa con la separación entre los niveles de los dos oídos, sin fijarte en el signo?',['Aumenta','Disminuye','No cambia','Cambia de lado'],sc[1],sc[2]+' Compruébalo en el simulador.')}
  if(i===2){const a=rnd([30,45,60,-30,-45,-60,90,-90]),lat=Math.abs(a)===90;
   const A='Cambia la posición; ITD e ILD no cambian',B='Cambian la posición, el ITD y el ILD',Cc='Cambian la posición y solo el ILD',D='No cambia nada: es la misma posición';
-  return optsEx('Pones la fuente a '+azTxt(a)+' y pulsas «Delante ↔ detrás». ¿Qué ocurre?',[A,B,Cc,D],lat?D:A,lat?'A '+azTxt(a)+' la fuente está justo en el eje de los oídos: su simétrica es ella misma.':'La fuente pasa a '+azTxt(azWrap(180-a))+'. Se conserva la misma diferencia de recorrido y la misma sombra, así que las dos pistas no cambian.',
+  return optsEx('Pones la fuente a '+azTxt(a)+' y pulsas «Delante ↔ detrás». ¿Qué ocurre?',[A,B,Cc,D],lat?D:A,lat?'Como está justo a un lado, la fuente no cambia de posición.':'La fuente pasa a '+azTxt(azWrap(180-a))+'. Se conserva la misma diferencia de recorrido y la misma sombra, así que las dos pistas no cambian.',
    {[B]:'en la posición simétrica la diferencia de recorrido es la misma.',[Cc]:'la sombra también es la misma en las dos posiciones.'})}
  const s=rnd([1,-1]),lado=s>0?'derecha':'izquierda',otro=s>0?'izquierda':'derecha';
  const A='A la '+lado+', delante o detrás',B='A la '+lado+' y solo delante',Cc='A la '+otro+', delante o detrás',D='Justo delante o justo detrás';
  return optsEx('El simulador indica que el sonido llega antes al oído '+(s>0?'derecho':'izquierdo')+' y que en ese oído suena más fuerte. Sin mover la cabeza, ¿qué puedes decir de la fuente?',[A,B,Cc,D],A,'Las dos pistas apuntan al mismo lado, pero las mismas diferencias aparecen delante y detrás: es el cono de confusión.',
   {[B]:'nada en el tiempo ni en el nivel distingue delante de detrás.',[Cc]:'llega antes y más fuerte al '+(s>0?'derecho':'izquierdo')+': la fuente está de ese lado.',[D]:'en el centro no habría diferencias entre los oídos.'})}
 function renderBinaural(){document.title='SoundLab · CES · Escucha binaural · ITD e ILD';BI.mirror=false;
- $('cesContent').innerHTML=`<section class="lab on ces-lab" id="lab-binaural"><div class="labhead"><span class="kicker">02 · OÍR EL ESPACIO · LOCALIZACIÓN</span><h2>Escucha binaural · ITD e ILD</h2><p>El oído usa dos pistas: cuándo llega el sonido a cada oído y con qué nivel. Cambia la frecuencia y el modo de escucha, y fíjate en cuándo pesa más cada una y dónde dejan de bastar.</p></div>
-<details class="how" open><summary>${HOW_ICO}Qué vamos a observar</summary><div class="in">
+ $('cesContent').innerHTML=`<section class="lab on ces-lab" id="lab-binaural"><div class="labhead"><span class="kicker">PARTE 01 · OÍR EL ESPACIO</span><h2>Escucha binaural · ITD e ILD</h2><p>El oído usa dos pistas: cuándo llega el sonido a cada oído y con qué nivel. Cambia la frecuencia y el modo de escucha, y fíjate en cuándo pesa más cada una y dónde dejan de bastar.</p></div>
+<details class="how"><summary>${HOW_ICO}Qué vamos a observar</summary><div class="in">
 ${howBox('Dos pistas para localizar el sonido','El cerebro compara el tiempo de llegada (ITD) y el nivel que recibe cada oído (ILD). En el simulador, el ILD es positivo cuando el oído derecho recibe más nivel y negativo cuando lo recibe el izquierdo.')}
 ${howBox('Sombra acústica','La cabeza es un obstáculo para el sonido. Los graves, con longitudes de onda más largas, la rodean con facilidad. En los agudos la sombra es mayor y el oído más alejado recibe menos nivel.')}
 ${howBox('Graves y agudos','La diferencia de tiempo ayuda sobre todo en los graves. La diferencia de nivel gana importancia en los agudos.')}
@@ -1573,7 +1606,7 @@ ${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><spa
 <div class="ph-body ces-body"><div class="ph-dial"><svg id="biScene" class="ces-scene" viewBox="0 0 320 320" tabindex="0" role="slider" aria-label="Posición de la fuente: arrastra el altavoz" aria-valuemin="-180" aria-valuemax="180"><g class="sc-static"></g><g class="sc-dyn"></g></svg><p class="el-note">La zona oscura es la sombra acústica: crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.</p></div>
 <div class="ph-wavebox"><svg id="biWaves" viewBox="0 0 640 210" role="img" aria-label="Señal en cada oído con el modo elegido"></svg>
 <div class="ph-tools"><button class="btn ghost ces-ico" id="biPause" aria-pressed="false">${CES_ICO.pause} Pausar</button><span class="ces-legend"><i class="ces-l">●</i> Oído izquierdo <i class="ces-r">●</i> Oído derecho</span></div>
-<p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos: el audio lleva todo el ruido.</p></div></div>
+<p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos. Lo que escuchas contiene todas las frecuencias del ruido.</p></div></div>
 <div class="ces-anal"><div class="ces-meters" id="biMeters"></div><svg id="biChart" viewBox="0 0 560 184" role="img" aria-label="Nivel que llega a cada oído según la frecuencia"></svg></div></div></div></div>
 <div class="panel ces-read"><h3>Cómo leer lo que ves</h3><div class="ces-readgrid">
 ${howBox('Graves frente a agudos','Con la fuente a un lado, mira la gráfica: al subir la frecuencia, las curvas de los dos oídos se separan cada vez más.')}
@@ -1582,8 +1615,7 @@ ${howBox('Delante y detrás','Pulsa «Delante ↔ detrás». La fuente cambia de
 </div></div>
 ${EX_HTML}
 ${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.','<div class="row ces-ropt"><span class="ph-lbl">Modo</span><div class="seg" id="biRMode"><button data-m="both" aria-pressed="true">ITD + ILD</button><button data-m="itd" aria-pressed="false">Solo ITD</button><button data-m="ild" aria-pressed="false">Solo ILD</button></div><span class="ph-lbl">Sonido</span><div class="seg" id="biRSrc"><button data-s="pink" aria-pressed="true">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 4 kHz</button></div></div>')}
-<div class="ces-next"><a class="btn alt" href="#itd">← Volver a ITD</a></div>
-<p class="safety">Escucha segura: empieza con el volumen físico bajo y utiliza auriculares. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.</p></section>`;
+<p class="safety">Escucha segura: empieza con el volumen de los auriculares bajo. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.</p></section>`;
  const gw=genWire('bi',BI,EB,biApply);
  $('biMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{BI.mode=b.dataset.m;biApply('mode')});
  $('biMirror').onclick=()=>{if(BI.hidden)return;BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
@@ -1617,8 +1649,9 @@ ${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente
  BI.W=Math.max(260,Math.round($('biWaves').clientWidth||640));biStaticKey='';biApply('init');biLast=0;if(!biRaf)biRaf=requestAnimationFrame(biFrame)}
 
 /* ================= enrutado ================= */
-function render(){itStop();biStop();const k=location.hash.slice(1)||'itd';
- document.querySelectorAll('#cesTabs a').forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+(k==='binaural'?'binaural':'itd'))));
- if(k==='binaural')renderBinaural();else renderItd();try{window.scrollTo(0,0)}catch(e){}}
+function render(){itStop();biStop();cesCheckStop();const k=location.hash.slice(1)||'itd',bi=k==='binaural';
+ $('cesCrumbLab').textContent=bi?'Escucha binaural · ITD e ILD':'ITD · Diferencia interaural de tiempo';
+ if(bi)renderBinaural();else renderItd();try{window.scrollTo(0,0)}catch(e){}}
+document.addEventListener('cesaudiostate',()=>{playUI('it',EI);playUI('bi',EB)});
 window.addEventListener('hashchange',render);render();
 </script></body></html>
