@@ -1240,7 +1240,7 @@ function cesEngine(useFir){
   else{s=c.createBufferSource();s.buffer=cesNoiseBuf(kind);s.loop=true;s.loopStart=CES_FADE;s.loopEnd=s.buffer.duration}
   const g=c.createGain();g.gain.value=0;s.connect(g);g.connect(G.bus);s.start();g.gain.setTargetAtTime(kind==='tone'?.5:1,c.currentTime,.02);G.srcs.push({s,g,kind})}
  function killSrc(c,o,t){o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);try{o.s.stop(t+.2)}catch(e){}o.s.onended=()=>{try{o.s.disconnect();o.g.disconnect()}catch(e){}}}
- E.start=()=>{if(E.on)return;try{G=build();addSrc(E.src);E.on=true;E.apply(true);G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)}catch(e){E.on=false;if(G){G.dead=true;G=null}}};
+ E.start=()=>{if(E.on)return;E.error='';try{G=build();addSrc(E.src);E.on=true;E.apply(true);G.master.gain.setTargetAtTime(out(),G.c.currentTime,.03)}catch(e){E.on=false;E.error='No se ha podido iniciar el audio. Pulsa Escuchar de nuevo.';console.error('SoundLab audio',e);if(G){G.dead=true;G.nodes.forEach(n=>{try{n.disconnect()}catch(_){}});G=null}}};
  E.stop=()=>{if(!E.on||!G)return;const g=G;G=null;E.on=false;g.dead=true;if(g.irTimer){clearTimeout(g.irTimer);g.irTimer=0}g.irWant=null;
   const t=g.c.currentTime;g.master.gain.cancelScheduledValues(t);g.master.gain.setTargetAtTime(0,t,.02);g.srcs.forEach(o=>killSrc(g.c,o,t));
   setTimeout(()=>{g.nodes.forEach(n=>{try{n.disconnect()}catch(e){}})},350)};
@@ -1353,8 +1353,10 @@ function earWaves(svg,o){// o: {W, src, f, tau, dl:[s,s] (izq, der), gain(i,f) l
  const W=o.W,H=210,X0=34,x1=W-10,pw=x1-X0,lanes=[[62,'I',C_L,0],[152,'D',C_R,1]],AMP=34;
  const span=o.src==='tone'?Math.max(.0015,Math.min(.008,2.5/o.f)):.003;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
- const gf=[f=>o.gain(0,f),f=>o.gain(1,f)],val=(t,i)=>{const tt=t+o.tau-o.dl[i];return o.src==='tone'?gf[i](o.f)*Math.sin(TP*o.f*tt):nzVal(tt,o.src==='white'?'white':'pink',gf[i])};
- const path=(i,yc)=>{let d='';const n=Math.max(300,Math.round(pw*(o.src==='tone'?1:2)));for(let k=0;k<=n;k++){const t=span*k/n;d+=(k?'L':'M')+(X0+pw*k/n).toFixed(1)+' '+(yc-AMP*Math.max(-1.6,Math.min(1.6,val(t,i)))).toFixed(1)}return d};
+ if(o.hidden){svg.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#050b10"/><text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#b8a3cc" font-size="12" font-weight="700">Señales ocultas durante el reto</text>';return}
+ const tone=o.src==='tone',pink=o.src!=='white',weights=tone?null:[0,1].map(i=>NZ.map(([f])=>(pink?Math.sqrt(1000/f):1)*o.gain(i,f)/(pink?7.5:5.2))),tg=tone?[o.gain(0,o.f),o.gain(1,o.f)]:null;
+ const val=(t,i)=>{const tt=t+o.tau-o.dl[i];if(tone)return tg[i]*Math.sin(TP*o.f*tt);let v=0;for(let j=0;j<NZ.length;j++){const [f,p]=NZ[j];v+=weights[i][j]*Math.sin(TP*f*tt+p)}return v};
+ const path=(i,yc)=>{let d='';const n=Math.max(240,Math.min(640,Math.round(pw)));for(let k=0;k<=n;k++){const t=span*k/n;d+=(k?'L':'M')+(X0+pw*k/n).toFixed(1)+' '+(yc-AMP*Math.max(-1.6,Math.min(1.6,val(t,i)))).toFixed(1)}return d};
  let g='<defs><filter id="ewW1" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="ewW2" filterUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="'+W+'" height="'+H+'" fill="#050b10"/>';
  for(let i=0;i<=8;i++){const x=X0+pw*i/8;g+='<path d="M'+x.toFixed(1)+' 14V'+(H-30)+'" stroke="'+(i%4===0?'#22404f':'#13262f')+'"/>'}
  for(const [y,l,c] of lanes)g+='<path d="M'+X0+' '+y+'H'+x1+'" stroke="#2c4b5a"/><path d="M'+X0+' '+(y-AMP)+'H'+x1+'M'+X0+' '+(y+AMP)+'H'+x1+'" stroke="#13262f" stroke-dasharray="2 4"/><text x="'+(X0-10)+'" y="'+(y+4)+'" text-anchor="end" fill="'+c+'" font-size="12" font-weight="800">'+l+'</text>';
@@ -1400,28 +1402,28 @@ function genHTML(p,presets,extra,flabel){return `<div class="el-pane ph-gen ces-
 <div class="ph-ctl ces-wide"><span class="ph-lbl">Posiciones de la fuente</span><div class="ces-presets" id="${p}Pre">${presets.map(a=>'<button class="btn ghost" data-a="'+a+'">'+azTxt(a)+'</button>').join('')}</div></div>
 ${extra||''}</div>`}
 function genWire(p,S,E,apply){
- const setSrc=k=>{S.src=k;E.setSrc(k);$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));apply('src')};
+ const setSrc=k=>{E.error='';S.src=k;E.setSrc(k);playUI(p,E);$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));apply('src')};
  $(p+'Src').querySelectorAll('button').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
  const setF=(f,src)=>{S.f=Math.max(F_MIN,Math.min(F_MAX,f));E.setF(S.f);apply(src||'f')};
  $(p+'Fs').oninput=()=>setF(Math.round(fLg(+$(p+'Fs').value)));
  $(p+'Fq').querySelectorAll('button').forEach(b=>b.onclick=()=>setF(+b.dataset.f,'f'));
- E.onError=()=>{const w=$(p+'AudioWarn');if(w){w.textContent='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';w.hidden=false}};
+ E.onError=()=>{E.error='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';const w=$(p+'AudioWarn');if(w){w.textContent='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';w.hidden=false}};
  $(p+'Fn').oninput=()=>{const v=parse($(p+'Fn').value);if(isFinite(v)&&v>=F_MIN&&v<=F_MAX)setF(v)};$(p+'Fn').onchange=()=>{$(p+'Fn').value=fmt(S.f,1)};
  $(p+'Pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.az=+b.dataset.a;apply('preset')});
  const vol=()=>{$(p+'VolV').textContent=E.mute?'silenciado':Math.round(E.vol*100)+' %';$(p+'VolBox').classList.toggle('muted',E.mute);const m=$(p+'Mute');m.innerHTML=E.mute?CES_ICO.off:CES_ICO.on;m.setAttribute('aria-pressed',String(E.mute));m.title=E.mute?'Activar el sonido':'Silenciar';m.setAttribute('aria-label',m.title)};
  $(p+'Vol').value=Math.round(E.vol*100);$(p+'Vol').oninput=()=>{E.setVol(+$(p+'Vol').value/100);if(E.mute)E.setMute(false);vol()};
  $(p+'Mute').onclick=()=>{E.setMute(!E.mute);vol()};vol();
- $(p+'Play').onclick=()=>{if(E.on)E.stop();else E.start();playUI(p,E);apply('play')};playUI(p,E);
+ $(p+'Play').onclick=()=>{if(E.on&&cesCtx&&cesCtx.state!=='running'){cesAudioCtx()}else if(E.on)E.stop();else E.start();playUI(p,E);apply('play')};playUI(p,E);
  $(p+'Chk').onclick=()=>cesCheck(p,E,apply);
  return {setSrc,setF}}
-function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w)w.hidden=!(E.on&&cesCtx&&cesCtx.state!=='running')}
+function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w){w.textContent=E.error||'El navegador no ha activado el sonido. Pulsa otra vez «Escuchar».';w.hidden=!(E.error||(E.on&&cesCtx&&cesCtx.state!=='running'))}}
 function genSync(p,S){$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.src)));const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};set(p+'Fs',fSl(S.f));set(p+'Fn',fmt(S.f,1));
  const fOff=S.src!=='tone'&&!S.fAnalysis;const fn=$(p+'FNote');if(fn)fn.hidden=S.src==='tone';$(p+'Fq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(S.f-+b.dataset.f)<.5)));$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
  $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)))})}
 function sceneAria(id,S){const s=$(id);if(S.hidden){s.removeAttribute('aria-valuenow');s.setAttribute('aria-valuetext','Posición oculta');s.setAttribute('aria-disabled','true')}
  else{s.setAttribute('aria-valuenow',String(Math.round(S.az)));s.setAttribute('aria-valuetext','Fuente a '+azTxt(S.az)+', '+azName(S.az));s.removeAttribute('aria-disabled')}}
 // animación: tiempo visual (cámara lenta) y deriva de las ondas; en pausa no se redibuja salvo que algo cambie
-const CES_30=matchMedia&&matchMedia('(pointer:coarse)').matches;
+const CES_30=true;
 function animStep(S,dt){if(S.paused)return false;if(CES_30){S.acc=(S.acc||0)+dt;if(S.acc<1/30){S.tvSkip=(S.tvSkip||0)+dt;return false}S.acc=0;dt+=S.tvSkip||0;S.tvSkip=0}S.tv+=dt;S.tau+=dt/SLOW;if(!S.fronts.length)S.fronts.push(S.tv-.2);
  while(S.tv-S.fronts[S.fronts.length-1]>=FRONT_EVERY)S.fronts.push(S.fronts[S.fronts.length-1]+FRONT_EVERY);
  S.fronts=S.fronts.filter(t0=>-SC_RING+V_VIS*(S.tv-t0)<160);return true}
@@ -1533,7 +1535,7 @@ function biDraw(){const svg=$('biScene');if(!svg)return;const [sL,sR]=scTimes(BI
  svg.querySelector('.sc-dyn').innerHTML=scDynamic({az:BI.az,tv:BI.tv,fronts:BI.fronts,hidden:BI.hidden,shadowLevel:sl,shadowDark:biUseL()&&sinAz(BI.az)!==0?-toDb(sl)/12:0,glowL:gl[0]*gL/mx,glowR:gl[1]*gR/mx,order:!useT||u===0?['','']:u>0?['2.º','1.º']:['1.º','2.º']});
  earWaves($('biWaves'),{W:BI.W,src:BI.src,f:BI.f,tau:BI.tau,dl:EB.want.dl,gain:(i,f)=>biGain(i?1:-1,f)/1.6,itd:biItdA(),showItd:useT,hidden:BI.hidden});BI.dirty=false}
 function biFrame(ts){if(!$('biScene')){biRaf=0;return}const dt=biLast?Math.min(.08,Math.max(0,(ts-biLast)/1000)):0;biLast=ts;
- const w=Math.max(260,Math.round($('biWaves').clientWidth||640));if(w!==BI.W){BI.W=w;BI.dirty=true}if(animStep(BI,dt)||BI.dirty)biDraw();listenTick(BI,EB,biCheck);biRaf=requestAnimationFrame(biFrame)}
+ const w=Math.max(260,Math.round($('biWaves').clientWidth||640));if(w!==BI.W){BI.W=w;BI.dirty=true}if(!document.hidden){if(BI.hidden){if(BI.dirty)biDraw()}else if(animStep(BI,dt)||BI.dirty)biDraw();}listenTick(BI,EB,biCheck);biRaf=requestAnimationFrame(biFrame)}
 function biEx(i){
  if(i===0){const sc=rnd([['un tono de 300 Hz que viene de +90° (derecha)','Sobre todo la diferencia de tiempo (ITD)','Los graves rodean la cabeza casi sin perder nivel, así que la diferencia de nivel es muy pequeña.'],['un tono de 4.000 Hz que viene de −90° (izquierda)','Sobre todo la diferencia de nivel (ILD)','En agudos la cabeza hace sombra y el oído lejano recibe bastante menos nivel.'],['un ruido rosa que viene de +90° (derecha)','Las dos a la vez','El ruido tiene graves y agudos, así que las dos pistas funcionan.'],['un tono de 4.000 Hz que viene de 0° (justo delante)','Ninguna: las dos valen cero','Delante, el sonido llega a la vez y con el mismo nivel a los dos oídos.']]);
   return optsEx('Escuchas '+sc[0]+' en «ITD + ILD». ¿Qué pista ayuda más a saber el lado?',['Sobre todo la diferencia de tiempo (ITD)','Sobre todo la diferencia de nivel (ILD)','Las dos a la vez','Ninguna: las dos valen cero'],sc[1],sc[2],{'Ninguna: las dos valen cero':'eso solo pasa si la fuente está justo delante o justo detrás.'})}
@@ -1576,7 +1578,7 @@ ${EX_HTML}
 ${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.','<div class="row ces-ropt"><span class="ph-lbl">Modo</span><div class="seg" id="biRMode"><button data-m="both" aria-pressed="true">ITD + ILD</button><button data-m="itd" aria-pressed="false">Solo ITD</button><button data-m="ild" aria-pressed="false">Solo ILD</button></div><span class="ph-lbl">Sonido</span><div class="seg" id="biRSrc"><button data-s="guitar" aria-pressed="true">Guitarra</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="tone" aria-pressed="false">Tono de 4 kHz</button></div></div>')}
 <p class="safety">Escucha segura: empieza con el volumen de los auriculares bajo. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.</p></section>`;
  EB.src=BI.src;EB.f=BI.f;const gw=genWire('bi',BI,EB,biApply);
- try{if(window.AudioContext||window.webkitAudioContext){cesLoadGuitar().catch(()=>{})}}catch(e){}
+ // AudioContext se crea y activa exclusivamente desde una interacción del usuario.
  $('biMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{BI.mode=b.dataset.m;biApply('mode')});
  $('biMirror').onclick=()=>{if(BI.hidden){biApply('leave');return}BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
  scDrag($('biScene'),()=>({az:BI.az,hidden:false}),(a,s)=>{if(BI.hidden){biApply('leave');return}BI.mirror=false;BI.az=a;biApply(s)});
