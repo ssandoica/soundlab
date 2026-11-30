@@ -1093,6 +1093,10 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .ces-lab .ces-phones{margin:6px 0 0;font-size:11.5px;color:var(--warn);line-height:1.35}
 .ces-lab .ces-src button{white-space:nowrap}
 .ces-chkled:not(.on-l):not(.on-r):not(.on-lr){display:none}
+.ces-lab .ces-hidbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:7px 10px;margin-bottom:6px;border:1px solid #6b4f86;border-radius:12px;background:#d6a5ff12;color:#d6a5ff;font-size:12.5px;font-weight:700}
+.ces-lab .ces-hidbar[hidden]{display:none}
+.ces-lab .ces-hidbar .btn{min-height:30px;padding:0 10px;font-size:12px}
+.ces-lab .ces-mirnote{margin:6px 0 0;font-size:12.5px;color:#d6a5ff;line-height:1.4}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
 <a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
@@ -1321,7 +1325,7 @@ function scDynamic(o){// o: {az, tv, fronts:[t0...], hidden, shadowLevel 0..1, g
   if(ord&&!o.hidden)g+='<text x="'+(x+e*14)+'" y="'+(SC_C+28)+'" text-anchor="middle" fill="'+col+'" font-size="10.5" font-weight="800" font-family="JetBrains Mono,monospace" stroke="#040a0f" stroke-width="3" paint-order="stroke">'+ord+'</text>'}
  g+='<text x="'+(SC_C-SC_R-16)+'" y="'+(SC_C-14)+'" text-anchor="end" fill="'+C_L+'" font-size="10" font-weight="800">I</text><text x="'+(SC_C+SC_R+16)+'" y="'+(SC_C-14)+'" fill="'+C_R+'" font-size="10" font-weight="800">D</text>';
  // fuente
- if(o.hidden){g+='<g><circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_RING+'" fill="none" stroke="#d6a5ff" stroke-opacity=".35" stroke-width="10" filter="url(#scBlur)"/><text x="'+SC_C+'" y="'+(SC_C-SC_R-30)+'" text-anchor="middle" fill="#d6a5ff" font-size="12" font-weight="800">POSICIÓN OCULTA</text><text x="'+SC_C+'" y="'+(SC_C+SC_R+58)+'" text-anchor="middle" fill="#b8a3cc" font-size="10.5">Escucha y responde abajo</text></g>'}
+ if(o.hidden){g+='<g><circle cx="'+SC_C+'" cy="'+SC_C+'" r="'+SC_RING+'" fill="none" stroke="#d6a5ff" stroke-opacity=".35" stroke-width="10" filter="url(#scBlur)"/><text x="'+SC_C+'" y="'+(SC_C-SC_R-30)+'" text-anchor="middle" fill="#d6a5ff" font-size="12" font-weight="800">POSICIÓN OCULTA</text><text x="'+SC_C+'" y="'+(SC_C+SC_R+40)+'" text-anchor="middle" fill="#b8a3cc" font-size="10.5">Escucha y responde abajo</text></g>'}
  else{const [x,y]=scXY(az,SC_RING),rot=az+180;
   g+='<g class="sc-src" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><circle r="22" fill="#36e2e8" fill-opacity=".18" filter="url(#scSoft)"/><path d="M0 -4L5 4H-5Z" fill="#36e2e8" transform="rotate('+rot.toFixed(1)+') translate(0 -20)"/><circle r="15" fill="#0b1a22" stroke="#36e2e8" stroke-width="2"/>'+
   '<path d="M-7.5 -3.2h3.6l4.6-4v14.4l-4.6-4h-3.6z" fill="#36e2e8"/><path d="M3.6 -3a4.6 4.6 0 0 1 0 6M6 -5.6a8 8 0 0 1 0 11.2" fill="none" stroke="#bff8ff" stroke-width="1.5" stroke-linecap="round"/></g>'}
@@ -1364,7 +1368,7 @@ function earWaves(svg,o){// o: {W, src, f, tau, dl:[s,s] (izq, der), gain(i,f) l
    g+='<path d="M'+xa.toFixed(1)+' '+yy+'H'+xb.toFixed(1)+'M'+xa.toFixed(1)+' '+(yy-4)+'v8M'+xb.toFixed(1)+' '+(yy-4)+'v8" stroke="#f1f3fc" stroke-width="1.5"/><text x="'+(Math.max(xa,xb)+178<W?Math.max(xa,xb)+7:Math.min(xa,xb)-7).toFixed(1)+'" text-anchor="'+(Math.max(xa,xb)+178<W?'start':'end')+'" y="'+(yy+4)+'" fill="#f1f3fc" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace" stroke="#050b10" stroke-width="3" paint-order="stroke">ITD '+us(dt)+' µs · '+(lead?'D':'I')+' primero</text>'}}
  for(let i=0;i<=4;i++){const x=X0+pw*i/4;g+='<text x="'+x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" fill="#9ab0c2" font-size="10.5" font-family="JetBrains Mono,monospace">'+fr(span*i/4*1000,span<.004?2:1)+'</text>'}
  g+='<text x="'+x1+'" y="'+(H-1)+'" text-anchor="end" fill="#9ab0c2" font-size="10">tiempo real (ms)'+(o.src==='tone'?' · '+fr(span*o.f,1)+' ciclos':'')+'</text>';
- if(o.hidden)g+='<rect width="'+W+'" height="'+H+'" fill="#050b10" fill-opacity=".86"/><text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#b8a3cc" font-size="12" font-weight="700">Señales ocultas durante el reto</text>';
+ if(o.hidden)g+='<rect width="'+W+'" height="'+H+'" fill="#050b10" fill-opacity="1"/><text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#b8a3cc" font-size="12" font-weight="700">Señales ocultas durante el reto</text>';
  svg.innerHTML=g}
 
 /* ---------- retos de escucha (posición oculta) ---------- */
@@ -1403,7 +1407,7 @@ function genWire(p,S,E,apply){
  $(p+'Fq').querySelectorAll('button').forEach(b=>b.onclick=()=>setF(+b.dataset.f,'f'));
  E.onError=()=>{const w=$(p+'AudioWarn');if(w){w.textContent='No se ha podido cargar la guitarra. Elige otra fuente o recarga la página.';w.hidden=false}};
  $(p+'Fn').oninput=()=>{const v=parse($(p+'Fn').value);if(isFinite(v)&&v>=F_MIN&&v<=F_MAX)setF(v)};$(p+'Fn').onchange=()=>{$(p+'Fn').value=fmt(S.f,1)};
- $(p+'Pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(S.hidden)return;S.az=+b.dataset.a;apply('preset')});
+ $(p+'Pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.az=+b.dataset.a;apply('preset')});
  const vol=()=>{$(p+'VolV').textContent=E.mute?'silenciado':Math.round(E.vol*100)+' %';$(p+'VolBox').classList.toggle('muted',E.mute);const m=$(p+'Mute');m.innerHTML=E.mute?CES_ICO.off:CES_ICO.on;m.setAttribute('aria-pressed',String(E.mute));m.title=E.mute?'Activar el sonido':'Silenciar';m.setAttribute('aria-label',m.title)};
  $(p+'Vol').value=Math.round(E.vol*100);$(p+'Vol').oninput=()=>{E.setVol(+$(p+'Vol').value/100);if(E.mute)E.setMute(false);vol()};
  $(p+'Mute').onclick=()=>{E.setMute(!E.mute);vol()};vol();
@@ -1413,7 +1417,7 @@ function genWire(p,S,E,apply){
 function playUI(p,E){const b=$(p+'Play');if(!b)return;b.innerHTML=E.on?CES_ICO.stop+' Parar':CES_ICO.play+' Escuchar';b.dataset.on=E.on?'1':'0';b.setAttribute('aria-pressed',String(E.on));const w=$(p+'AudioWarn');if(w)w.hidden=!(E.on&&cesCtx&&cesCtx.state!=='running')}
 function genSync(p,S){$(p+'Src').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.src)));const a=document.activeElement,set=(id,v)=>{const e=$(id);if(e&&a!==e)e.value=v};set(p+'Fs',fSl(S.f));set(p+'Fn',fmt(S.f,1));
  const fOff=S.src!=='tone'&&!S.fAnalysis;const fn=$(p+'FNote');if(fn)fn.hidden=S.src==='tone';$(p+'Fq').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(S.f-+b.dataset.f)<.5)));$(p+'FBox').classList.toggle('ces-off',fOff);[p+'Fs',p+'Fn'].forEach(id=>{$(id).disabled=fOff});
- $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)));b.disabled=S.hidden})}
+ $(p+'Pre').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(!S.hidden&&nearAz(S.az,+b.dataset.a)))})}
 function sceneAria(id,S){const s=$(id);if(S.hidden){s.removeAttribute('aria-valuenow');s.setAttribute('aria-valuetext','Posición oculta');s.setAttribute('aria-disabled','true')}
  else{s.setAttribute('aria-valuenow',String(Math.round(S.az)));s.setAttribute('aria-valuetext','Fuente a '+azTxt(S.az)+', '+azName(S.az));s.removeAttribute('aria-disabled')}}
 // animación: tiempo visual (cámara lenta) y deriva de las ondas; en pausa no se redibuja salvo que algo cambie
@@ -1452,14 +1456,14 @@ function retoMake(p,S,E,o){
  // el contexto se desbloquea dentro de la propia pulsación (Safari/iOS lo exige); el sonido empieza 260 ms después
  const play=()=>{try{cesAudioCtx()}catch(e){}E.stop();playUI(o.pp,E);R.ready=false;if(R.timer)clearTimeout(R.timer);R.timer=setTimeout(()=>{R.timer=0;E.start();playUI(o.pp,E);o.apply('reto');const go=()=>{R.ready=E.on&&cesCtx&&cesCtx.state==='running';if(!R.ready)$(p+'RMsg').textContent='El navegador no ha activado el sonido. Pulsa «Escuchar otra vez».';btns()};go();if(!R.ready&&cesCtx)setTimeout(go,400)},260);btns()};
  function newOne(){let az;do az=rnd(o.positions);while(o.positions.length>1&&az===R.prev);R.prev=az;R.cur=az;R.answered=false;
-  if(o.before)o.before();S.hidden=true;S.az=az;o.apply('reto');play();$(p+'RMsg').textContent='Escucha con auriculares y elige de dónde viene.';grid();btns()}
+  R.busy=true;try{if(o.before)o.before();S.hidden=true;S.az=az;o.apply('reto')}finally{R.busy=false}play();$(p+'RMsg').textContent='Escucha con auriculares y elige de dónde viene.';grid();btns()}
  function answer(a){if(R.cur==null||R.answered)return;R.answered=true;R.n++;const j=o.judge(a,R.cur);if(j.ok)R.ok++;
   S.hidden=false;o.apply('reveal');$(p+'RMsg').innerHTML='<span class="'+(j.cls||(j.ok?'ces-ok':'ces-bad'))+'">'+j.msg+'</span>';
   grid();$(p+'RGrid').querySelectorAll('[data-r]').forEach(b=>{const v=+b.dataset.r;if(nearAz(v,R.cur))b.classList.add('ok');else if(nearAz(v,a))b.classList.add(j.cls==='ces-mid'?'mid':'bad')});score();btns()}
  $(p+'RNew').onclick=newOne;
  $(p+'RRep').onclick=()=>{if(R.cur==null)return;if(!R.answered){S.hidden=true;S.az=R.cur;o.apply('reto')}play()};
  $(p+'RStop').onclick=()=>{if(R.timer){clearTimeout(R.timer);R.timer=0}E.stop();playUI(o.pp,E);btns()};
- R.leave=()=>{if(R.cur!=null&&!R.answered){S.hidden=false;R.answered=true;R.cur=null;$(p+'RMsg').textContent='Reto cancelado.';grid();btns()}};
+ R.leave=()=>{if(R.busy)return false;if(R.cur!=null&&!R.answered){if(R.timer){clearTimeout(R.timer);R.timer=0}S.hidden=false;R.answered=true;R.cur=null;$(p+'RMsg').textContent='Reto cancelado: has tocado el simulador. Pulsa «Nuevo sonido oculto» para otro.';grid();btns();return true}return false};
  R.stop=()=>{if(R.timer){clearTimeout(R.timer);R.timer=0}};
  R.btns=btns;grid();score();btns();return R}
 
@@ -1490,10 +1494,10 @@ const biUseT=()=>BI.mode!=='ild',biUseL=()=>BI.mode!=='itd';
 const biGain=(e,f)=>biUseL()?hMag(f,earAng(BI.az,e)):1;
 const biItdA=()=>biUseT()?itdOf(BI.az):0,biIldA=f=>toDb(biGain(1,f))-toDb(biGain(-1,f));
 function biApply(src){
- if(src==='drag'||src==='key'||src==='preset'||src==='mirror')biR&&biR.leave();
+ if(src!=='reto'&&src!=='reveal'&&src!=='init'&&biR&&BI.hidden&&biR.leave()){}
  BI.az=azWrap(BI.az);const t=itdOf(BI.az);
  EB.want.dl=biUseT()?[Math.max(0,t),Math.max(0,-t)]:[0,0];EB.want.phi=biUseL()?[earAng(BI.az,-1),earAng(BI.az,1)]:[null,null];EB.apply(false);
- genSync('bi',BI);$('biMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===BI.mode)));$('biMirror').disabled=BI.hidden;
+ genSync('bi',BI);$('biMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===BI.mode)));$('biMirror').disabled=false;const hb=$('biHidBar');if(hb)hb.hidden=!BI.hidden;const mn=$('biMirNote');if(mn)mn.hidden=!(BI.mirror&&!BI.hidden&&Math.abs(sinAz(BI.az))<.999);
  const k=BI.az+'|'+BI.hidden+'|'+BI.mirror;if(k!==biStaticKey){biStaticKey=k;$('biScene').querySelector('.sc-static').innerHTML=scStatic({az:BI.az,hidden:BI.hidden,shadow:null,mirror:BI.mirror})}
  sceneAria('biScene',BI);biFacts();biMeters();biChart();BI.dirty=true;biDraw();
  if(!BI.hidden){const h=BI.hist,a=Math.round(BI.az);h.az.add(a);h.modes.add(BI.mode);if(BI.src==='tone')h.f.add(Math.round(BI.f));h.azAtF.add(a+'|'+Math.round(BI.f)+'|'+BI.mode);
@@ -1555,9 +1559,9 @@ ${howBox('El simulador','Usa una cabeza esférica de 8,75 cm de radio. El tiempo
 </div></details>
 <div class="panel guided-practice" id="biGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="biGuideScore">0 / 6</span></div><p class="gp-note"></p><div class="gp-list" id="biGuideList"></div><p class="gp-feedback" id="biGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="biGuideReset">Reiniciar prácticas</button></div></div>
 <div class="panel"><h3>Banco de simulación · Tiempo, nivel y sombra</h3><div class="el-bank">
-${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><span class="ph-lbl">Modo de escucha</span><div class="ces-moderow"><div class="seg ces-mode" id="biMode" role="group" aria-label="Modo de escucha"><button data-m="itd">Solo ITD</button><button data-m="ild">Solo ILD</button><button data-m="both">ITD + ILD</button></div><button class="btn ghost ces-mirror" id="biMirror" title="Cono de confusión">Delante ↔ detrás</button></div></div>','Frecuencia (Hz)')}
+${genHTML('bi',[0,45,90,135,180,-135,-90,-45],'<div class="ph-ctl ces-wide"><span class="ph-lbl">Modo de escucha</span><div class="ces-moderow"><div class="seg ces-mode" id="biMode" role="group" aria-label="Modo de escucha"><button data-m="itd">Solo ITD</button><button data-m="ild">Solo ILD</button><button data-m="both">ITD + ILD</button></div><button class="btn ghost ces-mirror" id="biMirror" title="Cono de confusión">Delante ↔ detrás</button></div><p class="ces-mirnote" id="biMirNote" hidden>No vas a oír ninguna diferencia, y es lo esperado: delante y detrás dan el mismo tiempo y el mismo nivel en cada oído. Es el cono de confusión.</p></div>','Frecuencia (Hz)')}
 <div class="el-pane ph-stage"><div class="ph-head"><h4>02 · Escena, señales y niveles</h4><div class="wv-facts ph-facts ces-facts4" id="biFacts"></div></div>
-<div class="ph-body ces-body"><div class="ph-dial"><svg id="biScene" class="ces-scene" viewBox="0 0 320 320" tabindex="0" role="slider" aria-label="Posición de la fuente: arrastra el altavoz" aria-valuemin="-180" aria-valuemax="180"><g class="sc-static"></g><g class="sc-dyn"></g></svg><p class="el-note">Arrastra el altavoz o usa las flechas. Vista desde arriba: delante es arriba. La zona oscura es la sombra acústica y crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.</p></div>
+<div class="ph-body ces-body"><div class="ph-dial"><div class="ces-hidbar" id="biHidBar" hidden><span>Reto de escucha en curso</span><button class="btn ghost" id="biHidGo" type="button">Responder ↓</button><button class="btn ghost" id="biHidExit" type="button">Salir del reto</button></div><svg id="biScene" class="ces-scene" viewBox="0 0 320 320" tabindex="0" role="slider" aria-label="Posición de la fuente: arrastra el altavoz" aria-valuemin="-180" aria-valuemax="180"><g class="sc-static"></g><g class="sc-dyn"></g></svg><p class="el-note">Arrastra el altavoz o usa las flechas. Vista desde arriba: delante es arriba. La zona oscura es la sombra acústica y crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.</p></div>
 <div class="ph-wavebox"><svg id="biWaves" viewBox="0 0 640 210" role="img" aria-label="Señal en cada oído con el modo elegido"></svg>
 <div class="ph-tools"><button class="btn ghost ces-ico" id="biPause" aria-pressed="false">${CES_ICO.pause} Pausar</button><span class="ces-legend"><i class="ces-l">●</i> Oído izquierdo <i class="ces-r">●</i> Oído derecho</span></div>
 <p class="el-note ph-foot">Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con guitarra o ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos: lo que escuchas contiene todas sus frecuencias. Guitarra: grabación de AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), <a href="https://doi.org/10.5281/zenodo.19683001" target="_blank" rel="noopener">fuente y DOI</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adaptación: fragmento de 16 s de la guitarra acústica, en mono y en bucle.</p></div></div>
@@ -1574,8 +1578,9 @@ ${retoPanel('bi','Retos de escucha · Delante, detrás y a los lados','La fuente
  EB.src=BI.src;EB.f=BI.f;const gw=genWire('bi',BI,EB,biApply);
  try{if(window.AudioContext||window.webkitAudioContext){cesLoadGuitar().catch(()=>{})}}catch(e){}
  $('biMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{BI.mode=b.dataset.m;biApply('mode')});
- $('biMirror').onclick=()=>{if(BI.hidden)return;BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
- scDrag($('biScene'),()=>BI,(a,s)=>{BI.mirror=false;BI.az=a;biApply(s)});
+ $('biMirror').onclick=()=>{if(BI.hidden){biApply('leave');return}BI.hist.mirrorFrom=Math.round(BI.az);BI.mirror=true;BI.az=azWrap(180-BI.az);biApply('mirror')};
+ scDrag($('biScene'),()=>({az:BI.az,hidden:false}),(a,s)=>{if(BI.hidden){biApply('leave');return}BI.mirror=false;BI.az=a;biApply(s)});
+ $('biHidGo').onclick=()=>{const r=$('biReto');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})};$('biHidExit').onclick=()=>biApply('leave');
  $('biPause').onclick=()=>{BI.paused=!BI.paused;pauseUI('biPause',BI);BI.dirty=true};pauseUI('biPause',BI);
  const H=()=>BI.hist,nf=(s,f)=>Math.abs(s.f-f)<1;
  const lat=a=>Math.abs(sinAz(+a))>.5,hk=fn=>heardAny(BI,fn);
