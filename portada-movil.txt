@@ -1,0 +1,102 @@
+ELECTROACÚSTICA · COMUNICACIÓN Y EXPRESIÓN SONORA
+SoundLab · Mini DSP
+
+Tres laboratorios de sonido en una sola aplicación · Sin instalación ni internet.
+
+01 · ITD / ILD
+02 · Banda completa
+03 · End-Fire
+ITD / ILD · Tono puro
+
+Auriculares estéreo. Escucha cómo cambia la lateralización al modificar tiempo y nivel.
+
+▶ Reproducir
+■ Detener
+Detenido
+Señal
+Tono senoidal
+Ruido blanco correlacionado L/R
+Frecuencia común del tono (Hz)
+Hz
+85 Hz
+250 Hz
+500 Hz
+1000 Hz
+4000 Hz
+8000 Hz
+Nivel general de pico: -30 dBFS
+
+Comienza con el volumen físico bajo. Evita tonos intensos y prolongados.
+
+Laboratorio binaural · ITD / ILD
+
+Usa auriculares estéreo (preferiblemente cableados), sin audio espacial ni mono. Los dos canales reciben la misma señal de origen. Signo positivo = pista hacia R; negativo = hacia L. Cada deslizador modifica únicamente su propia pista, y activa ambos canales en polaridad normal.
+
+ITD · diferencia temporal
+0,0 µs · centro
+← L · −700 µs
+0
++700 µs · R →
+Centrar ITD
+
+Se adelanta un oído respecto al otro retrasando el canal contrario.
+
+ILD · diferencia de nivel
+0,0 dB · centro
+← L · −20 dB
+0
++20 dB · R →
+Centrar ILD
+
+Se atenúa el canal contrario, sin aumentar la ganancia del canal dominante.
+
+Izquierda
+Centro
+Derecha
+ITD
+ILD
+
+El gráfico indica las pistas aplicadas, no predice un ángulo de escucha. Las pistas pueden competir y la percepción depende del estímulo y del oyente.
+
+Centro
+ITD ← L
+ITD → R
+ILD ← L
+ILD → R
+ITD L / ILD R
+ITD + ILD → R
+
+Presets: ITD de 500 µs y/o ILD de 6 dB. Conservan la frecuencia y el tipo de señal elegidos. Configuración activa: Centro.
+
+Retardo L / R
+0 / 0 µs
+Ganancia L / R
+0,0 / 0,0 dB
+Primer oído
+Simultáneos
+
+Un tono puro sostenido puede tener ambigüedad de fase, especialmente a frecuencias altas. Compara 250, 500, 1000 y 4000 Hz y prueba el ruido correlacionado.
+
+Señales eléctricas · comparación de fase del tono
+0,00 ms
+1,00 ms
+2,00 ms
+3,00 ms
+4,00 ms
+L
+R
+2 períodos · amplitud relativa al nivel general · representación teórica
+Retardo R − L
+0,000 ms
+Fase R respecto a L (±180°)
+0,0°
+Período del tono
+2,000 ms
+
+El retardo produce una fase dependiente de la frecuencia. La inversión de polaridad añade 180° a todas las frecuencias. Si un canal está silenciado, la fase relativa es solo la configurada.
+
+Exportar señal
+Duración (s)
+Guardar WAV estéreo
+
+PCM 16 bits · 48 kHz · aplica señal, frecuencia, nivel, mute, polaridad y retardo actuales. No incluye los cambios realizados durante la reproducción.

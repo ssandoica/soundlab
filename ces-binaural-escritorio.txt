@@ -1,0 +1,218 @@
+SoundLab/ Comunicación y Expresión Sonora
+Inicio
+IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos
+Sergio Bernardos Sandoica
+Inicio
+›
+Comunicación y Expresión Sonora
+›
+Tema 3 · El sonido, la percepción auditiva y la voz
+›
+Escucha binaural · ITD e ILD
+01 / CES · TEMA 3
+El sonido, la percepción auditiva y la voz
+
+Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.
+
+PARTE 01 · OÍR EL ESPACIO
+Escucha binaural · ITD e ILD
+
+El oído usa dos pistas para saber de dónde viene un sonido: cuándo llega a cada oído y con qué nivel. Mueve la fuente alrededor de la cabeza, cambia la frecuencia y el modo de escucha, y fíjate en cuándo pesa más cada pista y dónde dejan de bastar.
+
+Qué vamos a observar
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar prácticas
+0 / 6
+1
+«Solo ITD»: escucha la guitarra desplazándose de izquierda a derecha.
+2
+«Solo ILD»: compara la sombra con tonos de 250 y 4.000 Hz.
+3
+«Solo ILD»: desplaza la guitarra de un lado al otro.
+4
+Compara los tres modos con la guitarra y la fuente quieta.
+5
+«ITD + ILD»: compara un tono grave y uno agudo.
+6
+Cono de confusión: pulsa «Delante ↔ detrás» y escucha las dos posiciones.
+Banco de simulación · Tiempo, nivel y sombra
+01 · GENERADOR Y POSICIÓN
+Auriculares
+Escuchar
+Comprobar auriculares
+
+Utiliza auriculares. Con los altavoces del ordenador, el efecto de localización no es fiable.
+
+Fuente
+Guitarra
+Ruido rosa
+Ruido blanco
+Tono puro
+Frecuencia (Hz)
+250
+500
+1.000
+4.000
+
+Con guitarra o ruido, esta frecuencia solo sirve para leer los datos y la gráfica. No cambia lo que suena.
+
+Volumen 15 %
+Posiciones de la fuente
+0°
++45°
++90°
++135°
++180°
+−135°
+−90°
+−45°
+Modo de escucha
+Solo ITD
+Solo ILD
+ITD + ILD
+Delante ↔ detrás
+02 · ESCENA, SEÑALES Y NIVELES
+Ángulo de incidencia
++45°
+delante, a la derecha
+ITD aplicado
++384 µs
+llega antes al derecho
+ILD aplicado a 500 Hz
++1,5 dB
+más nivel en el derecho
+Lado que indican
+Derecha
+delante o detrás
+0°
++90°
+180°
+−90°
+DELANTE
+DETRÁS
+SOMBRA
+2.º
+1.º
+I
+D
+
+Arrastra el altavoz o usa las flechas. Vista desde arriba: delante es arriba. La zona oscura es la sombra acústica y crece al subir la frecuencia. Las líneas muestran cómo avanza el sonido; no son las crestas del tono.
+
+I
+D
+ITD 384 µs · D primero
+0,00
+0,75
+1,50
+2,25
+3,00
+tiempo real (ms)
+Pausar
+●
+Oído izquierdo
+●
+Oído derecho
+
+Escena a cámara lenta; ondas, niveles y audio en tiempo real, con lo que se aplica en el modo elegido. Con guitarra o ruido, la onda dibujada es una señal de ejemplo y la frecuencia elegida solo sirve para leer los datos: lo que escuchas contiene todas sus frecuencias. Guitarra: grabación de AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), fuente y DOI, licencia CC BY 4.0. Adaptación: fragmento de 16 s de la guitarra acústica, en mono y en bucle.
+
+Lo que llega a cada auricular a 500 Hz
+
+I
+−0,6 dB
++384 µs
+D
++0,9 dB
++0 µs
+
+Nivel y retraso de cada oído con «ITD + ILD». 0 dB = el nivel sin la cabeza delante.
+
+← graves
+agudos →
+100
+200
+500
+1k
+2k
+5k
+10k
+16k
+-16
+-8
+0
++8
+frecuencia (Hz) · nivel en cada oído (dB)
+Cómo leer lo que ves
+El primer destello
+
+En «Solo ITD» o «ITD + ILD», fíjate en qué oído se ilumina primero cuando llega el frente de onda. El sonido tarda un poco más en llegar al otro oído porque tiene que rodear la cabeza (arco de color).
+
+Graves frente a agudos
+
+Con la fuente a un lado, mira la gráfica: al subir la frecuencia, las curvas de los dos oídos se separan cada vez más.
+
+Los tres modos
+
+«Solo ITD» cambia el momento de llegada. «Solo ILD» cambia el nivel. «ITD + ILD» junta las dos cosas.
+
+Delante y detrás
+
+Pulsa «Delante ↔ detrás». La fuente cambia de sitio, pero las diferencias entre los oídos no cambian.
+
+EJERCICIOS
+NIVEL 1
+Tiempo y nivel
+Qué oído y cuánto
+NIVEL 2
+Graves y agudos
+Qué pista ayuda
+NIVEL 3
+Localización
+Cono de confusión
+Nivel 1 · Tiempo y nivel
+Otra pregunta
+
+La fuente pasa de +90° a 180°. ¿Qué le pasa al ITD?
+
+Puedes comprobarlo en el simulador antes de responder.
+
+Tiene el mismo tamaño, pero cambia de signo
+Aumenta hasta su valor máximo
+Disminuye hasta llegar a cero
+No cambia
+Retos de escucha · Delante, detrás y a los lados
+Exacta 0 · lado 0 · delante/detrás 0 (de 0)
+
+La fuente puede estar en ocho direcciones, también detrás. Elige el modo y escucha. Con estas pistas el lado se puede acertar; delante o detrás, no. Si eliges la posición simétrica no es un fallo de oído: suena exactamente igual.
+
+Modo
+ITD + ILD
+Solo ITD
+Solo ILD
+Sonido
+Guitarra
+Ruido rosa
+Tono de 4 kHz
+Nuevo sonido oculto
+Escuchar otra vez
+Parar
+−45°
+delante, a la izquierda
+0°
+delante
++45°
+delante, a la derecha
+−90°
+a la izquierda
++90°
+a la derecha
+−135°
+detrás, a la izquierda
++180°
+detrás
++135°
+detrás, a la derecha
+
+Escucha segura: empieza con el volumen de los auriculares bajo. Con la sombra activada, el oído cercano puede sonar hasta 6 dB más en agudos.

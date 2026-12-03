@@ -1,0 +1,90 @@
+SoundLab/ Electroacústica
+Inicio
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+Retardos y velocidad del sonido
+
+El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.
+
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 6
+1
+Con la torre sin retardo, pulsa «Golpe» y mira quién llega primero al oyente.
+2
+Ajusta el retardo de la torre hasta oír un solo golpe (20 °C).
+3
+Sin tocar el retardo, sube a 30 °C y mide con los cursores cuánto se separan.
+4
+La torre que nadie reajustó: «Ajuste de la mañana», sube a 30 °C y escucha el tono de 57 Hz.
+5
+Mide con los cursores el retraso entre los dos micros del tambor.
+6
+Retrasa el micro cercano para que los dos lleguen a la vez y compara con el tono.
+Banco de simulación
+Festival · torre
+Tambor · dos micros
+Temperatura
+°C
+c = 343 m/s
+Tiempo real
+Cámara lenta
+Arrastra el oyente o la torre
+▶ Golpe
+↻ Repetir
+Sin delay
+Con delay
+♪ Tono
+Hz
+Suma
+Solo PA
+Solo Torre
+VOL
+30 %
+
+Diferencia de llegada: 198,25 ms · llega tarde el PA. Más de 50 ms: en clase lo tomamos como un eco separado.
+
+AJUSTA
+Torre (m)
+Oyente (m)
+Retardo torre (ms)
+Ajuste de la mañana · 5 °C
+Torre a 68 m
+ANALIZADOR DE LLEGADAS
+Mide con los cursores cuándo llega cada sonido
+
+Modelo de clase: cada sistema llega al punto de escucha con el mismo nivel (en la realidad no es así) y todas las distancias van sobre el mismo eje.
+
+EJERCICIOS
+NIVEL 1
+Velocidad, tiempo y eco
+NIVEL 2
+Retardos y problemas al revés
+NIVEL 3
+Problemas de examen
+SIMULACRO
+Examen de 5 problemas
+Nivel 1 · Velocidad, tiempo y eco
+Otro ejercicio
+
+En un concierto al aire libre hay 38 °C. ¿A qué velocidad va el sonido?
+
+c
+(m/s)
+Comprobar
+Ver la resolución
+
+Escucha segura: empieza con el volumen físico bajo. Para los graves de 57 Hz hacen falta auriculares o altavoces que los reproduzcan.

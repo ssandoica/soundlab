@@ -1,0 +1,183 @@
+SoundLab/ Comunicación y Expresión Sonora
+Inicio
+Inicio
+›
+Comunicación y Expresión Sonora
+›
+Tema 3 · El sonido, la percepción auditiva y la voz
+›
+Mezcla y localización espacial
+01 / CES · TEMA 3
+El sonido, la percepción auditiva y la voz
+
+Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.
+
+PARTE 01 · OÍR EL ESPACIO
+Mezcla y localización espacial
+
+Seis instrumentos de una grabación real. Colócalos en el escenario y escucha qué pasa cuando los mueves con el nivel, con el tiempo, con los dos o con los dos en sentidos contrarios.
+
+Qué vamos a observar
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar prácticas
+0 / 6
+1
+Lleva la guitarra a la izquierda solo con el nivel.
+2
+Ahora llévala a la izquierda solo con el tiempo.
+3
+Usa los dos a la vez hacia la izquierda.
+4
+Tiempo a un lado y nivel al otro: ¿hacia dónde la oyes?
+5
+Cambia de modo con la mezcla sonando y compara los cuatro.
+6
+Construye una mezcla equilibrada.
+Banco de mezcla · Panoramización por tiempo y por nivel
+Reproducir mezcla
+00:00 / 00:20 · bucle
+Escuchar
+Sin panoramización
+Solo tiempo
+Solo nivel
+Tiempo + nivel
+
+Utiliza auriculares. Con los altavoces del ordenador, el efecto no es fiable.
+
+01 · ESCENARIO · ARRASTRA LOS INSTRUMENTOS
+
+20
+10
+C
+10
+20
+NIVEL · dB
+700
+350
+C
+350
+700
+TIEMPO · µs
+IZQUIERDA
+DERECHA
+OYENTE
+Guitarra acústica
+Guitarra acústica
+Nivel guardado C · aplicado C
+Tiempo guardado C · aplicado C
+Canal I −3,0 dB · canal D −3,0 dB
+Configuraciones
+Todo al centro
+Mezcla equilibrada
+Distribución aleatoria
+Quitar mutes
+Quitar solos
+Restablecer
+
+02 · MESA DE MEZCLA
+
+Voz
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+Guitarra acústica
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+Bajo
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+Violín
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+Viola
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+Violonchelo
+NIVEL
+C
+TIEMPO
+C
+0,0 dB
+M
+S
+MÁSTER
+50 %
+CLIP
+
+Mandos: arrastra hacia arriba o abajo, o usa las flechas. Doble clic (o tecla 0) para centrar. Las marcas finas sobre los arcos indican el valor exacto; si dos instrumentos coinciden, los iconos se separan un poco para que se vean.
+
+Cómo leer lo que ves
+Dos arcos
+
+El icono está en el arco de NIVEL y el disco pequeño, en el de TIEMPO. Si apuntan al mismo sitio, los dos mecanismos van de acuerdo.
+
+Guardado y aplicado
+
+Al elegir un modo, las marcas que no se aplican quedan huecas. Los ajustes no se borran: vuelven al cambiar de modo, sin parar la música.
+
+Medidores
+
+Cada canal muestra lo que sale de verdad por el auricular izquierdo y el derecho, después del fader, el nivel y el tiempo.
+
+EJERCICIOS
+NIVEL 1
+Nivel y tiempo
+Qué hace cada mando
+NIVEL 2
+Modos
+Guardado y aplicado
+NIVEL 3
+Volumen total
+Ley de panoramización
+Nivel 1 · Nivel y tiempo
+Otra pregunta
+
+Con «Tiempo + nivel», llevas el mando de TIEMPO de la guitarra hacia la izquierda. ¿Qué cambia en los auriculares?
+
+Puedes comprobarlo en el simulador antes de responder.
+
+La guitarra llega antes al canal izquierdo
+Nada: solo cambia el dibujo
+Las dos cosas a la vez
+El canal izquierdo suena más fuerte que el derecho
+Reto de escucha · ¿Qué instrumento ha cambiado de lado?
+0 / 0
+
+Monta una mezcla y pulsa el botón. El escenario se oculta y, a los pocos segundos, un instrumento pasa al lado contrario.
+
+Nuevo cambio secreto
+Voz
+Guitarra acústica
+Bajo
+Violín
+Viola
+Violonchelo
+
+Escucha segura: empieza con el volumen de los auriculares bajo.

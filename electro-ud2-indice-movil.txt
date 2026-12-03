@@ -1,0 +1,38 @@
+SoundLab/ Mini DSP
+Inicio
+Inicio
+›
+Electroacústica
+02 / ELECTRO
+Electroacústica
+
+Elige la unidad didáctica que quieres trabajar. Dentro de cada una, los laboratorios están ordenados por partes, de lo más sencillo a lo más completo.
+
+UD1
+Instalaciones eléctricas
+Electricidad, protecciones, reparto de cargas y cálculo de líneas.
+17 laboratorios abiertos · Entrar →
+UD2
+Señal de audio analógica y digital
+Tema 2.1: magnitudes de la onda, propagación, percepción y medida.
+En preparación
+UD3
+Amplificadores
+Tipos, potencia y conexión con los altavoces.
+En preparación
+UD4
+Altavoces y cajas acústicas
+Transductores, recintos y filtros de cruce.
+En preparación
+UD5
+Conexiones de equipos de audio
+Conectores y cableado analógico y digital.
+En preparación
+UD6
+Redes de audio
+Audio sobre red y sistemas distribuidos.
+En preparación
+
+Seguridad: estos laboratorios son simulaciones. En una instalación real, mide solo con el equipo adecuado (categoría CAT del polímetro), con formación y siguiendo las normas de prevención.
+
+SoundLab · Proyecto docente de Sergio Bernardos Sandoica · CFGS Sonido para Audiovisuales y Espectáculos · IES Puerta Bonita · Electroacústica

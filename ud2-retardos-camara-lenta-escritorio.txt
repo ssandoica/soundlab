@@ -1,0 +1,110 @@
+SoundLab/ Electroacústica
+Inicio
+IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos
+Sergio Bernardos Sandoica
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+Retardos y velocidad del sonido
+
+El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.
+
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 6
+1
+Con la torre sin retardo, pulsa «Golpe» y mira quién llega primero al oyente.
+2
+Ajusta el retardo de la torre hasta oír un solo golpe (20 °C).
+3
+Sin tocar el retardo, sube a 30 °C y mide con los cursores cuánto se separan.
+4
+La torre que nadie reajustó: «Ajuste de la mañana», sube a 30 °C y escucha el tono de 57 Hz.
+5
+Mide con los cursores el retraso entre los dos micros del tambor.
+6
+Retrasa el micro cercano para que los dos lleguen a la vez y compara con el tono.
+Banco de simulación
+Festival · torre
+Tambor · dos micros
+Temperatura
+°C
+c = 343 m/s
+Tiempo real
+Cámara lenta
+▶ Seguir
+Arrastra el oyente o la torre
+▶ Golpe
+↻ Repetir
+Sin delay
+Con delay
+♪ Tono
+Hz
+Suma
+Solo PA
+Solo Torre
+VOL
+30 %
+
+Diferencia de llegada: 198,25 ms · llega tarde el PA. Más de 50 ms: en clase lo tomamos como un eco separado.
+
+AJUSTA
+Torre (m)
+Oyente (m)
+Retardo torre (ms)
+Ajuste de la mañana · 5 °C
+Torre a 68 m
+ANALIZADOR DE LLEGADAS
+B − A = 198,25 ms
+−
++
+Entre cursores
+Ver todo
+50 ms/div
+▮ llega la señal eléctrica · ▲ sale tras el retardo · ● llega el sonido
+A 64,14 ms
+B 262,39 ms
+B − A 198,25 ms = 0,19825 s
+recorrido 68 m
+a 57 Hz: 108,1°
+
+Modelo de clase: cada sistema llega al punto de escucha con el mismo nivel (en la realidad no es así) y todas las distancias van sobre el mismo eje.
+
+EJERCICIOS
+NIVEL 1
+Velocidad, tiempo y eco
+Un paso o dos
+NIVEL 2
+Retardos y problemas al revés
+Torres, teatro, calle
+NIVEL 3
+Problemas de examen
+Varios apartados
+SIMULACRO
+Examen de 5 problemas
+Sin pistas hasta el final
+Nivel 1 · Velocidad, tiempo y eco
+Otro ejercicio
+
+Das una palmada en un pabellón vacío a 20 °C y oyes el eco de la pared del fondo 0,4 s después. ¿A qué distancia está la pared?
+
+c
+(m/s)
+d
+(m)
+Comprobar
+Ver la resolución
+
+Escucha segura: empieza con el volumen físico bajo. Para los graves de 57 Hz hacen falta auriculares o altavoces que los reproduzcan.
