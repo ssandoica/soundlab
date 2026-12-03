@@ -1981,7 +1981,7 @@ const DL={p:'torre',T:20,dT:68,dL:90,dly:0,m1:.10,m2:1.10,mdly:0,byp:false,f:57,
 let dlCtx=null,dlMaster=null,dlTn=null,dlRepT=0,dlRaf=0,dlGuide=null,dlFlags={golpe:false,moved:false,cmp:false,meas:false},dlBufC=null,dlDrag=null,dlAnaDrag=null;
 // en este laboratorio se redondea (como en el repaso de clase): 2,92 ms, 0,00292 s
 const dlR=(n,d)=>(Math.round(n*10**d+(n>=0?1e-9:-1e-9))/10**d).toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false}),dlMs=v=>dlR(v,2),dlS=v=>dlR(v/1000,5),dlM=v=>dlR(v,2);
-function dlTrue(){return DL.p==='torre'?DL.dT/DL_C(DL.T)*1000:(DL.m2-DL.m1)/DL_C(DL.T)*1000}
+function dlTrue(){return DL.p==='torre'?(DL.dL-Math.abs(DL.dL-DL.dT))/DL_C(DL.T)*1000:(DL.m2-DL.m1)/DL_C(DL.T)*1000}
 // canales: el naranja es siempre el que lleva el retardo del DSP
 function dlModel(){const c=DL_C(DL.T);
  if(DL.p==='torre'){const d=DL.byp?0:DL.dly;
@@ -2139,9 +2139,9 @@ function dlMeas(){const m=dlModel(),c=m.c,f=dlFreq();let s='',sum='';
  else s+='<span>Toca el analizador o arrastra A y B para medir.</span>';
  const e=$('dlMeas');if(e)e.innerHTML=s;const su=$('dlAnaSum');if(su)su.textContent=sum||'Mide con los cursores cuándo llega cada sonido'}
 function dlSay(){const m=dlModel(),d=dlMis(m),a=Math.abs(d),who=DL.p==='torre'?['la torre','el PA']:['el micro cercano','el micro lejano'],el=$('dlSay');if(!el)return;
- let t;if(a<.05)t='<span class="ok">Llegan a la vez</span>: '+(DL.p==='torre'?'se oye un solo golpe.':'los dos micros recogen el golpe al mismo tiempo.');
+ let t;if(a<.05)t='<span class="ok">Llegan a la vez</span>: '+(DL.p==='torre'?'se oye un solo golpe.':'las dos señales quedan alineadas en la mesa.');
  else{const late=d>0?who[0]:who[1];t='Diferencia de llegada: <b>'+dlMs(a)+' ms</b> · llega tarde '+late+'. '+(a>=50?'<span class="bad">Más de 50 ms: en clase lo tomamos como un eco separado.</span>':'<span class="warn">El golpe suena doble o «engordado».</span>')}
- if(DL.p==='torre'&&DL.dL<DL.dT)t+=' <span class="warn">El oyente está entre el escenario y la torre: ahí la torre no se puede alinear con retardo.</span>';
+ if(DL.p==='torre'&&dlTrue()<0)t+=' <span class="warn">En este punto no se pueden alinear las llegadas retrasando solo la torre: el PA llega antes incluso sin retardo.</span>';
  el.innerHTML=t;
  const f=dlFreq(),ph=((360*f*d/1000)%360+360)%360,amp=Math.abs(2*Math.cos(ph/360*Math.PI)),g=dlGains(),one=g[0]+g[1]<2,db=one?0:Math.max(-30,20*Math.log10(Math.max(amp,1e-6)));
  $('dlLvlF').style.width=((db+30)/36*100)+'%';$('dlLvlTxt').textContent=one?'una señal':'suma a '+fmt(f,1)+' Hz'}
@@ -2160,7 +2160,7 @@ function dlSync(skip){const v={dlTr:DL.T,dlTn:DL.T,dlDT:DL.dT,dlDL:DL.dL,dlDly:D
  document.querySelectorAll('#dlByp button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===DL.byp));
  document.querySelectorAll('#dlSpd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===DL.spd));
  const nm=DL.p==='torre'?['PA','Torre']:['Lejano','Cercano'];document.querySelectorAll('#dlOut button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===DL.out);if(b.dataset.o!=='S')b.textContent='Solo '+nm[+b.dataset.o]});
- $('dlToneB').innerHTML=DL.tone?'■ Parar':'♪ Tono';$('dlToneB').setAttribute('aria-pressed',DL.tone);$('dlRep').setAttribute('aria-pressed',DL.rep);
+ $('dlLvl').hidden=!DL.tone;$('dlToneB').innerHTML=DL.tone?'■ Parar':'♪ Tono';$('dlToneB').setAttribute('aria-pressed',DL.tone);$('dlRep').setAttribute('aria-pressed',DL.rep);
  $('dlPause').hidden=!DL.anim;dlHint()}
 function dlHint(){const e=$('dlHint');if(!e)return;const f=dlFlags;let t='';
  if(!f.moved)t=DL.p==='torre'?'Arrastra el oyente o la torre':'Arrastra los micros';else if(!f.golpe)t='Pulsa «Golpe» para escuchar las llegadas';else if(!f.cmp)t='Compara «Sin delay» y «Con delay»';else if(!f.meas)t='Abre el analizador y mide con los cursores';
@@ -2213,7 +2213,7 @@ function dlPred(t){const box=$('dlPred');if(!t.pred){box.className='dl-pred';box
   $('dlPredR').textContent=(ok?'Bien pensado. ':'No es eso. ')+t.pred.w+' Ahora compruébalo en el banco.'});delete box.dataset.done}
 function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad del sonido';
  $('ud2Content').innerHTML=`<section class="lab on" id="lab-dl"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Retardos y velocidad del sonido</h2><p>El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.</p></div>
-<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Velocidad y tiempo</h4><p class="f">c = 331 + 0,6 · T  ·  t = d / c</p><p>T en °C. Si no te dan la temperatura, c = 340 m/s. En un eco, el sonido va y vuelve: 2 · d.</p></div><div class="box2"><h4>Retardo de una torre</h4><p class="f">retardo = d(escenario → torre) / c</p><p>La señal eléctrica llega al instante. La torre espera lo que tarda el sonido del escenario en llegar hasta ella.</p></div><div class="box2"><h4>Del retardo al desfase</h4><p class="f">φ = 360 · f · Δt</p><p>Δt en segundos. Rueda de clase: 0° +6 dB · 90° +3 dB · 120° 0 dB · 150° ≈ −6 dB · 180° cancelación. Por encima de 180°, 360° − φ.</p></div></div></details>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Velocidad y tiempo</h4><p class="f">c = 331 + 0,6 · T  ·  t = d / c</p><p>T en °C. Si no te dan la temperatura, c = 340 m/s. En un eco, el sonido va y vuelve: 2 · d.</p></div><div class="box2"><h4>Retardo de una torre</h4><p class="f">retardo = (d(PA → oyente) − d(torre → oyente)) / c</p><p>Si el resultado es negativo, no basta con retrasar la torre. Detrás de la torre, la diferencia de distancias coincide con la distancia entre el escenario y la torre.</p></div><div class="box2"><h4>Del retardo al desfase</h4><p class="f">φ = 360 · f · Δt</p><p>Δt en segundos. Rueda de clase: 0° +6 dB · 90° +3 dB · 120° 0 dB · 150° ≈ −6 dB · 180° cancelación. Primero resta 360° tantas veces como sea necesario hasta quedar entre 0° y menos de 360°. Si el resultado supera 180°, aplica 360° − φ.</p></div></div></details>
 <div class="panel guided-practice" id="dlGuideP"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="dlGuideScore">0 / ${DL_TASKS.length}</span></div><p class="gp-note"></p><div class="gp-list" id="dlGuideList"></div><p class="gp-feedback" id="dlGuideFeedback" aria-live="polite">Elige una prueba.</p><div id="dlPred" class="dl-pred"></div><div class="row"><button class="btn ghost" id="dlGuideReset">Reiniciar retos</button></div></div>
 <div class="panel dl-panel"><div class="dl-top"><h3>Banco de simulación</h3><div class="dl-case" id="dlCase" role="group" aria-label="Caso"><button data-c="torre">Festival · torre</button><button data-c="micros">Tambor · dos micros</button></div></div>
 <div class="dl-strip"><div class="dl-tempc"><label for="dlTr">Temperatura</label><input id="dlTr" type="range" min="-5" max="40" step="1"><input class="dl-in" id="dlTn" inputmode="decimal" autocomplete="off" aria-label="Temperatura en °C"><span>°C</span><small id="dlC"></small></div>
@@ -2224,7 +2224,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
 <span class="dl-sep" aria-hidden="true"></span><button class="dl-ic" id="dlToneB" aria-pressed="false">♪ Tono</button><label class="dl-hz"><input class="dl-in" id="dlF" inputmode="decimal" autocomplete="off" aria-label="Frecuencia del tono en Hz"> Hz</label>
 <div class="dl-seg" id="dlOut" role="group" aria-label="Qué escuchar"><button data-o="S" class="os">Suma</button><button data-o="0" class="oa">Solo A</button><button data-o="1" class="ob">Solo B</button></div>
 <div class="dl-vol"><span aria-hidden="true">VOL</span><input id="dlVol" type="range" min="0" max="100" step="1" aria-label="Volumen"><b id="dlVolV"></b></div></div>
-<div class="dl-res"><p class="dl-say" id="dlSay" aria-live="polite"></p><div class="dl-lvl" title="Nivel del tono en el punto de escucha"><span>tono</span><div class="tr"><div class="fl" id="dlLvlF"></div><i class="mk" style="left:${30/36*100}%"></i></div><span id="dlLvlTxt"></span></div></div>
+<div class="dl-res"><p class="dl-say" id="dlSay" aria-live="polite"></p><div class="dl-lvl" id="dlLvl" hidden title="Nivel del tono en el punto de escucha"><span>Nivel resultante</span><div class="tr"><div class="fl" id="dlLvlF"></div><i class="mk" style="left:${30/36*100}%"></i></div><span id="dlLvlTxt"></span></div></div>
 <div class="dl-adj"><span class="dl-k">Ajusta</span>
 <label class="dl-f" data-p="torre">Torre (m)<input class="dl-in" id="dlDT" inputmode="decimal" autocomplete="off"></label>
 <label class="dl-f" data-p="torre">Oyente (m)<input class="dl-in" id="dlDL" inputmode="decimal" autocomplete="off"></label>
