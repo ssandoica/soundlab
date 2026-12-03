@@ -10,7 +10,7 @@ Uso local:  python tools/capturas.py [carpeta_salida]
 import asyncio, http.server, socketserver, threading, os, sys, json, functools, datetime
 from playwright.async_api import async_playwright
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('SOUNDLAB_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'capturas-out'))
 PORT = 8765
 
@@ -26,6 +26,14 @@ CASOS = [
   'js2': "document.getElementById('dlPause').click();const m=dlModel();DL.ca=m.ch[1].arr;DL.cb=m.ch[0].arr;DL.caS=DL.cbS=true;DL.anaHot='cb';dlAna(dlNow())"},
  {'id': 'ud2-retardos-micros', 'url': 'electroacustica/ud2/#delay', 'titulo': 'UD2 · Retardos · tambor con dos micros',
   'scroll': '#lab-dl .dl-panel', 'js': "document.querySelector('#dlCase button[data-c=micros]').click()"},
+ {'id': 'ud2-retardos-oyente-entre-alineable', 'url': 'electroacustica/ud2/#delay', 'titulo': 'UD2 · Retardos · oyente a 50 m, entre escenario y torre (68 m), retardo 93,29 ms',
+  'scroll': '#lab-dl .dl-panel', 'js': "DL.dL=50;DL.dly=+(32/343*1000).toFixed(2);dlSync();dlCommit();dlOpenAna(false);dlAna(null)"},
+ {'id': 'ud2-retardos-oyente-no-alineable', 'url': 'electroacustica/ud2/#delay', 'titulo': 'UD2 · Retardos · oyente a 20 m: no se puede alinear retrasando la torre',
+  'scroll': '#lab-dl .dl-panel', 'js': "DL.dL=20;DL.dly=0;dlSync();dlCommit();dlOpenAna(false);dlAna(null)"},
+ {'id': 'ud2-retardos-micros-alineados', 'url': 'electroacustica/ud2/#delay', 'titulo': 'UD2 · Retardos · tambor con las dos señales alineadas en la mesa',
+  'scroll': '#lab-dl .dl-panel', 'js': "document.querySelector('#dlCase button[data-c=micros]').click();DL.mdly=+(1/343*1000).toFixed(4);dlSync();dlCommit();dlOpenAna(false);dlAna(null)"},
+ {'id': 'ud2-retardos-tono-activo', 'url': 'electroacustica/ud2/#delay', 'titulo': 'UD2 · Retardos · tono de 57 Hz sonando, torre de la mañana a 30 °C',
+  'scroll': '#lab-dl .dl-panel', 'js': "document.getElementById('dlMorning').click();DL.T=30;dlSync();dlCommit();document.getElementById('dlToneB').click()", 'wait': 900},
  {'id': 'ud2-endfire', 'url': 'electroacustica/ud2/#endfire', 'titulo': 'UD2 · End-fire'},
  {'id': 'ud2-fase', 'url': 'electroacustica/ud2/#phase', 'titulo': 'UD2 · Fase y suma'},
  {'id': 'ces-binaural', 'url': 'ces/ud3/#binaural', 'titulo': 'CES · Escucha binaural'},
