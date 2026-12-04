@@ -1031,6 +1031,21 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-dl .dx-simb{border-style:dashed}
 @media(max-width:620px){#lab-dl .dx-step{grid-template-columns:1fr;gap:2px}}
 @media(max-width:620px){#lab-dl #dxLv{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#lab-dl #dxLv .lvl{padding:7px 9px;min-height:0;min-width:0}#lab-dl #dxLv .lvl i{display:none}#lab-dl #dxLv .lvl span{font-size:12px;line-height:1.25}#lab-dl #dxLv .lvl b{font-size:10px}}
+
+/* Retardos: banco de medida sobrio; el color de canal se reserva para las señales. */
+#lab-dl .dl-go{box-shadow:none;border:1px solid #65c6ca;border-radius:8px;background:#48b9bf}
+#lab-dl .dl-go:hover{box-shadow:none;background:#76d1d4}
+#lab-dl .dl-hint{box-shadow:none;border-radius:6px;border-color:#637985;background:#16232dec;color:#e0e9ed}
+#lab-dl .dl-act,#lab-dl .dl-adj,#lab-dl .dl-meas{background:#15212b;border-color:#344653}
+#lab-dl .dl-ic,#lab-dl .dl-seg button,#lab-dl .dl-case button{border-radius:6px}
+#lab-dl .dl-seg,#lab-dl .dl-case{border-radius:8px;background:#101922}
+#lab-dl .dl-in{background:#0d151e;border-color:#40515e}
+#lab-dl .dl-k{color:#b4c3ce}
+#lab-dl .dl-canvas#dlScene{border-color:#40515e}
+#lab-dl .dl-anabox{border-color:#40515e;background:#101922}
+#lab-dl .dl-in:focus-visible,#lab-dl button:focus-visible,#lab-dl summary:focus-visible{outline:2px solid #8ad9dc;outline-offset:2px}
+@media(max-width:620px){#lab-dl .dl-say{min-width:0}#lab-dl .dl-tempc input[type=range]{min-width:65px}#lab-dl .dx-in{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}}
+
 #lab-dl .dl-case{flex-wrap:wrap}
 #lab-dl .dlm-card{border:1px solid var(--line);border-left:3px solid #ffa44a;border-radius:12px;background:var(--inset);padding:9px 12px;display:flex;flex-direction:column;gap:6px}
 #lab-dl .dlm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -2116,12 +2131,12 @@ function dlBubble(x,cx,y,txt,col){x.save();x.font='700 11px JetBrains Mono,monos
 function dlCota(x,X1,X2,y,txt,col){if(Math.abs(X2-X1)<4)return;x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.globalAlpha=.85;x.beginPath();x.moveTo(X1,y);x.lineTo(X2,y);x.moveTo(X1,y-4);x.lineTo(X1,y+4);x.moveTo(X2,y-4);x.lineTo(X2,y+4);x.stroke();
  x.font='600 10.5px JetBrains Mono,monospace';x.textAlign='center';const tw=x.measureText(txt).width+8,mx=(X1+X2)/2;x.fillStyle='#050b10';x.fillRect(mx-tw/2,y-7,tw,14);x.fillStyle=col;x.fillText(txt,mx,y+4);x.restore()}
 function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{X,ey,gy,S}=G,m=dlModel(),c=m.c,nar=w<520,pulse=dlPulse();x.clearRect(0,0,w,h);
- const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#071420');bg.addColorStop(.75,'#040a10');bg.addColorStop(1,'#03070b');x.fillStyle=bg;x.fillRect(0,0,w,h);
+ const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#263541');bg.addColorStop(.75,'#17242e');bg.addColorStop(1,'#111a22');x.fillStyle=bg;x.fillRect(0,0,w,h);
  const span=S.x1-S.x0,ppm=(w-2*G.pad)/span,stp=dlLb().grid.find(s=>s*ppm>=40)||dlLb().grid[2];x.font='600 9.5px JetBrains Mono,monospace';x.textAlign='center';
- const hidG=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){const px=X(v);x.strokeStyle='#0d1f29';x.lineWidth=1;x.beginPath();x.moveTo(px,16);x.lineTo(px,gy);x.stroke();x.fillStyle='#4f6a78';if(v>=-1e-9)x.fillText(stp>=1?Math.round(v)+' m':fmt(v,1)+' m',px,11)}
+ const hidG=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){const px=X(v);x.strokeStyle='#354653';x.lineWidth=1;x.beginPath();x.moveTo(px,16);x.lineTo(px,gy);x.stroke();x.fillStyle='#a1b0ba';if(v>=-1e-9)x.fillText(stp>=1?Math.round(v)+' m':fmt(v,1)+' m',px,11)}
  // suelo
- const gg=x.createLinearGradient(0,gy,0,h);gg.addColorStop(0,'#0c1d27');gg.addColorStop(1,'#050b10');x.fillStyle=gg;x.fillRect(0,gy,w,h-gy);x.strokeStyle='#24495a';x.lineWidth=1.5;x.beginPath();x.moveTo(0,gy);x.lineTo(w,gy);x.stroke();
- x.setLineDash([2,5]);x.strokeStyle='#17313d';x.lineWidth=1;x.beginPath();x.moveTo(X(S.x0),ey);x.lineTo(X(S.x1),ey);x.stroke();x.setLineDash([]);
+ const gg=x.createLinearGradient(0,gy,0,h);gg.addColorStop(0,'#293943');gg.addColorStop(1,'#15212a');x.fillStyle=gg;x.fillRect(0,gy,w,h-gy);x.strokeStyle='#657985';x.lineWidth=1.5;x.beginPath();x.moveTo(0,gy);x.lineTo(w,gy);x.stroke();
+ x.setLineDash([2,5]);x.strokeStyle='#52646f';x.lineWidth=1;x.beginPath();x.moveTo(X(S.x0),ey);x.lineTo(X(S.x1),ey);x.stroke();x.setLineDash([]);
  const big=Math.max(m.ch[0].arr,m.ch[1].arr,1),fl=t0=>ts!=null&&ts>=t0&&ts<=t0+big*.07;
  const front=(cx,te,col,tone)=>{if(ts==null||ts<te)return;x.save();x.beginPath();x.rect(0,16,w,gy-16);x.clip();x.strokeStyle=col;x.shadowColor=col;
   const r0=(ts-te)/1000*c*ppm;
