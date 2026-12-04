@@ -2499,12 +2499,16 @@ const DL_MIS=[
   ask:{k:'Distancia a la pared',u:'m'},
   check(v){const d=DL.dW;if(!isFinite(v))return {ok:false,m:'Escribe la distancia (los decimales, con coma).'};if(Math.abs(v-d)<=.3)return {ok:true,m:'Correcto: la pared está a '+dlM(d)+' m.'};if(Math.abs(v-2*d)<=.6)return {ok:false,m:'Te sale el doble: en el tiempo del eco el sonido va hasta la pared y vuelve.'};if(Math.abs(v-d*340/DL_C(DL.T))<=.3)return {ok:false,m:'Casi: con la temperatura dada no se usa 340 m/s.'};return {ok:false,m:'No es esa distancia. Revisa el tiempo que has medido y la velocidad del sonido.'}}},
  {id:'m4',t:'¿Qué temperatura hace?',c:'medida',
-  setup(){DL.T=DLM_R(-5,40,1);DL.dM=DLM_R(40,100,5);DL.out='1'},
+  // T lejos de 0 °C: así «olvidar dividir entre 0,6» (0,6 · T) nunca cae dentro de la tolerancia de la respuesta buena
+  setup(){do{DL.T=DLM_R(-5,40,1)}while(Math.abs(DL.T)<3);DL.dM=DLM_R(40,100,5);DL.out='1'},
   story:()=>`El termómetro se ha roto y necesitas la temperatura para calcular retardos. Tienes un micro de medida a ${DL.dM} m del altavoz.`,
   goal:'Mide cuánto tarda el golpe en llegar al micro y deduce la temperatura.',
   tip:'Abre el analizador: A en la referencia y B en la llegada al micro. Con d y t sale c; de c = 331 + 0,6 · T, la temperatura.',hide:{},hideT:true,lock:true,
   ask:{k:'Temperatura',u:'°C'},
-  check(v){const T=DL.T,c=DL_C(T);if(!isFinite(v))return {ok:false,m:'Escribe la temperatura (los decimales, con coma).'};if(Math.abs(v-T)<=.5)return {ok:true,m:'Correcto: hay '+dxF(T,2)+' °C, y el sonido va a '+dxF(c,2)+' m/s.'};
+  check(v){const T=DL.T,c=DL_C(T);if(!isFinite(v))return {ok:false,m:'Escribe la temperatura (los decimales, con coma).'};
+   // los errores típicos se miran antes que la aceptación
+   if(Math.abs(v-(c-331))<=.4&&Math.abs(v-(c-331))<Math.abs(v-T))return {ok:false,m:'Casi: después de restar 331 hay que dividir entre 0,6.'};
+   if(Math.abs(v-T)<=.5)return {ok:true,m:'Correcto: hay '+dxF(T,2)+' °C, y el sonido va a '+dxF(c,2)+' m/s.'};
    if(Math.abs(v-c)<=1.5)return {ok:false,m:'Eso es la velocidad del sonido. Te falta despejar T de c = 331 + 0,6 · T.'};if(Math.abs(v-(c-331))<=1)return {ok:false,m:'Casi: después de restar 331 hay que dividir entre 0,6.'};return {ok:false,m:'No es esa temperatura. Revisa el tiempo medido (en segundos) y la velocidad que sale.'}}},
  {id:'m5',t:'Alguien ha tocado el DSP',c:'calle',
   setup(){const C=DL.cl;C.s=[20,25,30][Math.floor(Math.random()*3)];DL.T=DLM_R(12,30,1);const c=DL_C(DL.T);C.ok=[1,2,3].map(i=>i*C.s/c*1000);C.w=Math.floor(Math.random()*3);C.err=(Math.random()<.5?-1:1)*DLM_R(4,15,.5);C.del=C.ok.map((v,i)=>+(v+(i===C.w?C.err:0)).toFixed(2));C.k=0;dlCalleZone(0);DL.byp=false;DL.out='S'},
