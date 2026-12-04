@@ -1,0 +1,127 @@
+SoundLab/ Electroacústica
+Inicio
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+Retardos y velocidad del sonido
+
+El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.
+
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 6
+1
+Con la torre sin retardo, pulsa «Golpe» y mira quién llega primero al oyente.
+2
+Ajusta el retardo de la torre hasta oír un solo golpe (20 °C).
+3
+Sin tocar el retardo, sube a 30 °C y mide con los cursores cuánto se separan.
+4
+La torre que nadie reajustó: «Ajuste de la mañana», sube a 30 °C y escucha el tono de 57 Hz.
+5
+Mide con los cursores el retraso entre los dos micros del tambor.
+6
+Retrasa el micro cercano para que los dos lleguen a la vez y compara con el tono.
+Reto · misiones técnicas
+0 / 6
+
+Una situación real, un objetivo y las herramientas del banco. Cada misión cambia los datos cada vez.
+
+01
+El sonido llega dos veces
+02
+La torre que nadie reajustó
+03
+Mide sin cinta métrica
+04
+¿Qué temperatura hace?
+05
+Alguien ha tocado el DSP
+06
+Dos micros, un tambor
+Banco de simulación
+Festival
+Teatro
+Eco
+Dos micros
+Temperatura
+°C
+c = 343 m/s
+Tiempo real
+Cámara lenta
+▶ Seguir
+Arrastra el oyente o la torre
+▶ Golpe
+↻ Repetir
+Sin delay
+Con delay
+♪ Tono
+Hz
+Suma
+Solo PA
+Solo Torre
+VOL
+30 %
+
+Diferencia de llegada: 198,25 ms · llega tarde el PA. 50 ms o más: en clase lo tomamos como un eco separado.
+
+AJUSTA
+Torre (m)
+Oyente (m)
+Retardo torre (ms)
+Ajuste de la mañana · 5 °C
+Torre a 68 m
+ANALIZADOR DE LLEGADAS
+B − A = 198,25 ms
+−
++
+Entre cursores
+Ver todo
+50 ms/div
+▮ llega la señal eléctrica · ▲ sale tras el retardo · ● llega el sonido
+A 64,14 ms
+B 262,39 ms
+B − A 198,25 ms = 0,19825 s
+recorrido 68 m
+a 57 Hz: 108,1°
+
+Modelo de clase: cada sistema llega al punto de escucha con el mismo nivel (en la realidad no es así) y todas las distancias van sobre el mismo eje.
+
+EJERCICIOS
+NIVEL 1
+Velocidad, tiempo y eco
+NIVEL 2
+Retardos y problemas al revés
+NIVEL 3
+Problemas de examen
+SIMULACRO
+Examen de 5 problemas
+Nivel 1 · Velocidad, tiempo y eco
+Otro ejercicio
+
+Con un micrófono para grabar bajo el agua captamos un tono de 2.000 Hz. En el agua el sonido va a unos 1.480 m/s. ¿Qué frecuencia graba? ¿Cuánto mide la onda en el agua y en el aire (340 m/s)?
+
+En retardos usamos la precisión del repaso: velocidad con 2 decimales, s con 5, ms con 2, distancias con 2, λ con 4, frecuencias con 2, desfases con 2 y temperatura con 2. Por dentro no se redondea nada, y vale tu camino si redondeas así en cada paso.
+
+f en el agua
+(Hz · 2 dec.)
+λ en el agua
+(m · 4 dec.)
+λ en el aire
+(m · 4 dec.)
+Comprobar
+Ver la resolución
+
+Escucha segura: empieza con el volumen físico bajo. Para los graves de 57 Hz hacen falta auriculares o altavoces que los reproduzcan.

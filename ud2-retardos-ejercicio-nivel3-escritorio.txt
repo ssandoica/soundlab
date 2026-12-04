@@ -1,0 +1,156 @@
+SoundLab/ Electroacústica
+Inicio
+IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos
+Sergio Bernardos Sandoica
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+Retardos y velocidad del sonido
+
+El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.
+
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 6
+1
+Con la torre sin retardo, pulsa «Golpe» y mira quién llega primero al oyente.
+2
+Ajusta el retardo de la torre hasta oír un solo golpe (20 °C).
+3
+Sin tocar el retardo, sube a 30 °C y mide con los cursores cuánto se separan.
+4
+La torre que nadie reajustó: «Ajuste de la mañana», sube a 30 °C y escucha el tono de 57 Hz.
+5
+Mide con los cursores el retraso entre los dos micros del tambor.
+6
+Retrasa el micro cercano para que los dos lleguen a la vez y compara con el tono.
+Reto · misiones técnicas
+0 / 6
+
+Una situación real, un objetivo y las herramientas del banco. Cada misión cambia los datos cada vez.
+
+01
+El sonido llega dos veces
+02
+La torre que nadie reajustó
+03
+Mide sin cinta métrica
+04
+¿Qué temperatura hace?
+05
+Alguien ha tocado el DSP
+06
+Dos micros, un tambor
+Banco de simulación
+Festival
+Teatro
+Eco
+Dos micros
+Temperatura
+°C
+c = 343 m/s
+Tiempo real
+Cámara lenta
+Arrastra el oyente o la torre
+▶ Golpe
+↻ Repetir
+Sin delay
+Con delay
+♪ Tono
+Hz
+Suma
+Solo PA
+Solo Torre
+VOL
+30 %
+
+Diferencia de llegada: 198,25 ms · llega tarde el PA. 50 ms o más: en clase lo tomamos como un eco separado.
+
+AJUSTA
+Torre (m)
+Oyente (m)
+Retardo torre (ms)
+Ajuste de la mañana · 5 °C
+Torre a 68 m
+ANALIZADOR DE LLEGADAS
+Mide con los cursores cuándo llega cada sonido
+
+Modelo de clase: cada sistema llega al punto de escucha con el mismo nivel (en la realidad no es así) y todas las distancias van sobre el mismo eje.
+
+EJERCICIOS
+NIVEL 1
+Velocidad, tiempo y eco
+Un paso o dos
+NIVEL 2
+Retardos y problemas al revés
+Torres, teatro, calle
+NIVEL 3
+Problemas de examen
+Varios apartados
+SIMULACRO
+Examen de 5 problemas
+Sin pistas hasta el final
+Nivel 3 · Problemas de examen
+Otro ejercicio
+
+En un pódcast, el micro del locutor A también capta la voz de B, que le queda más lejos que su propio micro. La diferencia de distancia es de 0,17 m y las dos señales llegan con el mismo nivel, 85 dB cada una (340 m/s). a) ¿Con qué retraso llega la del micro de A? b) ¿Qué desfase hay a 500 Hz, 1.000 Hz, 1.500 Hz? c) ¿Qué nivel resulta en cada frecuencia al sumarlas?
+
+En retardos usamos la precisión del repaso: velocidad con 2 decimales, s con 5, ms con 2, distancias con 2, λ con 4, frecuencias con 2, desfases con 2 y temperatura con 2. Por dentro no se redondea nada, y vale tu camino si redondeas así en cada paso.
+
+a) Retraso
+(ms · 2 dec.)
+b) Desfase a 500 Hz
+(° · 2 dec.)
+b) Desfase a 1.000 Hz
+(° · 2 dec.)
+b) Desfase a 1.500 Hz
+(° · 2 dec.)
+c) Nivel resultante a 500 Hz
+—
+91 dB (+6 dB, en fase)
+88 dB (+3 dB)
+85 dB (se queda igual)
+unos 79 dB (baja unos 6 dB)
+Se cancela (contrafase)
+c) Nivel resultante a 1.000 Hz
+—
+91 dB (+6 dB, en fase)
+88 dB (+3 dB)
+85 dB (se queda igual)
+unos 79 dB (baja unos 6 dB)
+Se cancela (contrafase)
+c) Nivel resultante a 1.500 Hz
+—
+91 dB (+6 dB, en fase)
+88 dB (+3 dB)
+85 dB (se queda igual)
+unos 79 dB (baja unos 6 dB)
+Se cancela (contrafase)
+Comprobar
+Ver la resolución
+FÓRMULA
+Δt = Δd / c · φ = 360 · Δt / T (o φ = 360 · f · Δt) · rueda de clase
+SUSTITUIMOS
+Δt = 0,17 / 340 = 0,00050 s
+500 Hz (T = 2,00 ms): φ = 360 · Δt / T = 360 · 0,50 / 2,00 = 90°
+1.000 Hz (T = 1,00 ms): φ = 360 · Δt / T = 360 · 0,50 / 1,00 = 180°
+1.500 Hz: φ = 360 · f · Δt = 360 · 1.500 · 0,00050 s = 270° → 360° − 270° = 90°
+RESULTADO
+500 Hz: 88 dB (+3 dB) · 1.000 Hz: Se cancela (contrafase) · 1.500 Hz: 88 dB (+3 dB)
+¿POR QUÉ ASÍ?
+El mismo retraso da un desfase distinto en cada frecuencia: unas se refuerzan y otras se cancelan.
+Otro ejercicio de este nivel
+
+Escucha segura: empieza con el volumen físico bajo. Para los graves de 57 Hz hacen falta auriculares o altavoces que los reproduzcan.

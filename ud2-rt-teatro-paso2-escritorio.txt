@@ -1,0 +1,59 @@
+SoundLab/ Electroacústica
+Inicio
+IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos
+Sergio Bernardos Sandoica
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+03Teatro
+Aprender
+Reto
+01 · Escucha
+02 · Mide y calcula
+03 · Corrige
+◉ Ver cómo viaja
+▶ Escuchar
+Los dos
+Solo voz
+Solo altavoz
+Vol
+¿Cuánto se adelanta el altavoz?
+
+Pulsa «Escuchar» para que el analizador registre las llegadas. Pon A sobre la llegada del altavoz y B sobre la de la voz: B − A es lo que hay que retrasar el altavoz. Después compruébalo con el cálculo.
+
+Analizador de llegadas
+Δt = B − A = 23,32 ms = 0,02332 s
+−+Ver todo
+
+Escala: 10 ms por división.
+
+Calcula
+Temperatura
+20,00 °C
+Actor → espectador
+13,00 m
+Altavoz → espectador
+5,00 m
+
+Fórmula c = 331 + 0,6 · T · t = d / c · retardo = t(voz) − t(altavoz)
+
+En retardos usamos la precisión del repaso: velocidad con 2 decimales, s con 5, ms con 2, distancias con 2. Por dentro no se redondea nada, y vale tu camino si redondeas así en cada paso.
+
+c
+(m/s · 2 decimales)
+t(voz directa)
+(ms · 2 decimales)
+t(altavoz)
+(ms · 2 decimales)
+Retardo del altavoz
+(ms · 2 decimales)
+Comprobar el cálculo
+Ver la resolución
+Siguiente: corrige y comprueba →

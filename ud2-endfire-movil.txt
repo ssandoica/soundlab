@@ -1,0 +1,104 @@
+SoundLab/ Electroacústica
+Inicio
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+End-fire
+
+Dos subgraves en fila, separados λ/4 y con el delantero retrasado: suman hacia el público y se cancelan hacia el escenario.
+
+01 · Simulador acústico
+02 · DSP estéreo · experimento real
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 7
+1
+Pon el montaje de clase a 85 Hz y comprueba la receta.
+2
+Con el montaje de clase, lleva al oyente al público.
+3
+Ahora llévalo al escenario.
+4
+Quita el retardo del delantero y mira el escenario.
+5
+Retrasa el trasero en vez del delantero y mira el público.
+6
+Con el montaje de 85 Hz, prueba 42,5 Hz o 170 Hz y mira el escenario.
+7
+Diseña un end-fire para 50 Hz.
+Banco de simulación · Dos subgraves en fila
+01 · MONTAJE
+Frecuencia (Hz)
+Separación de frente a frente (m)
+Retardo del delantero (ms) = 0,002941176 s
+Atajos
+Clase · 85 Hz
+Aplicar receta λ/4
+Retardo del trasero (ms)
+= 0 s
+normalmente 0: en el end-fire se retrasa el delantero
+02 · SIMULACIÓN
+Propagación y suma
+Análisis polar
+ANIMACIÓN
+⏸ Pausar
+↺ Reiniciar
+Lenta
+Muy lenta
+Superponer ondas
+← ESCENARIO
+desfase 180°
+Cancelación
+La onda del trasero recorre la separación.
++6 dB
+desfase 0°
+PÚBLICO →
+
+Resultado en régimen permanente · pulsa un extremo para escuchar ahí
+
+ESCUCHA
+▶ Escuchar
+Suma
+Trasero
+Delantero
+en
+Público
+Escenario
+15 %
+
+λ = c / f = 4 m · λ / 4 = 1 m · retardo de la receta = λ/4 / c = 0,002941176 s · montaje: d = 1 m, delantero 2,941176 ms, trasero 0 ms
+
+Las curvas representan la presión del aire en cada punto del eje: el sonido no se mueve de lado, se propaga hacia delante y hacia atrás.
+
+EJERCICIOS
+NIVEL 1
+Separación
+d = λ / 4
+NIVEL 2
+Retardo
+Δt = d / c
+NIVEL 3
+Diseño completo
+λ, d, Δt y φ atrás
+Nivel 1 · Separación
+Otro ejercicio
+
+Quieres un end-fire a 100 Hz. ¿Qué separación pones entre los dos subs? (c = 340 m/s)
+
+d (m)
+Comprobar
+Ver la resolución
+
+Escucha segura: empieza con el volumen físico bajo. A 85 Hz hacen falta auriculares o altavoces con graves.

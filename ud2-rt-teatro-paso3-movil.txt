@@ -1,0 +1,41 @@
+SoundLab/ Electroacústica
+Inicio
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+03Teatro
+Aprender
+Reto
+01 · Escucha
+02 · Mide y calcula
+03 · Corrige
+◉ Ver cómo viaja
+▶ Escuchar
+Los dos
+Solo voz
+Solo altavoz
+Vol
+Ajusta el procesador
+
+Pon en el DSP el retardo que has calculado. Escucha con y sin BYPASS: con el retardo bien puesto se oye un solo golpe.
+
+SOUND LAB
+DIGITAL DELAY PROCESSOR
+IN 1 · micro del actor → OUT 1 · altavoz de refuerzo
+OUT 1 · DELAY
+ms
+−1
+−0,01
++0,01
++1
+BYPASS
+Comprobar
+
+✓ Ajustado. Desviación: 0,00 ms. La voz llega una sola vez al espectador.

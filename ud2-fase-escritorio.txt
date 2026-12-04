@@ -1,0 +1,119 @@
+SoundLab/ Electroacústica
+Inicio
+IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos
+Sergio Bernardos Sandoica
+Inicio
+/
+Electroacústica
+/
+UD2 · Sonido y medida
+02 / ELECTRO · UD2 · TEMA 2.1
+Sonido y medida
+
+Explora, calcula y comprueba. La misma estructura de trabajo que en la UD1.
+
+PARTE 01 · SEÑAL Y ONDA
+Fase y suma
+
+Dos señales iguales, A y B. B llega con un retardo. Gira B en el círculo y mira y escucha cómo cambia la suma.
+
+Las fórmulas
+Práctica guiada
+
+Elige una prueba.
+
+Reiniciar retos
+0 / 8
+1
+Pon A y B en fase usando el círculo.
+2
+Consigue una suma de +3 dB.
+3
+Consigue que la suma se cancele.
+4
+Encuentra otra posición del círculo que también dé +3 dB.
+5
+Da una vuelta completa: lleva B hasta 360°.
+6
+Pon 100 Hz y consigue 90° escribiendo el retardo.
+7
+Con «se mantiene el retardo», sube a 200 Hz.
+8
+Con «se mantiene el desfase» en 90°, cambia la frecuencia.
+Banco de simulación · Dos señales
+01 · GENERADOR
+Escuchar
+A
+B
+A+B
+Frecuencia (Hz) · 20 a 2.000
+Desfase φ (°)
+Retardo de B · Δt (ms)
+Atajos de desfase
+0°
+90°
+180°
+270°
+360°
+Al cambiar la frecuencia se mantiene
+el desfase
+el retardo
+Volumen 15 %
+02 · FASE Y SUMA
+Frecuencia
+100 Hz
+Periodo T
+0,01 s
+Retardo de B · Δt
+1,666667 ms
+= 0,001666667 s
+Desfase · φ
+60°
+Suma frente a una señal
++4,77 dB
+0° / 360°
+90°
+180°
+270°
+B
+A
+
+Arrastra B. A es la referencia. El retraso gira en el sentido de las agujas del reloj.
+
+A
+B
+A+B
+Δt
+0
+8,782
+17,56
+26,35
+35,13
+tiempo (ms) · 3,5 ciclos
+⏸ Pausar
+Superponer A y B
+Ver la suma en el círculo
+Valor intermedio: lo calcula el simulador.
+
+Misma escala para las tres: la pista A+B es el doble de alta. Arrastra la línea blanca para comparar valores. Escala temporal adaptativa · cámara lenta ilustrativa · audio a frecuencia real.
+
+EJERCICIOS
+NIVEL 1
+Grados a tiempo
+Δt = φ / 360 · T
+NIVEL 2
+Tiempo a grados
+φ = 360 · f · Δt
+NIVEL 3
+Suma de ondas
+0°, 90° y 180°
+Nivel 1 · Grados a tiempo
+Otro ejercicio
+
+Un tono de 200 Hz llega con 270° de retraso de fase. ¿Cuánto tiempo de retardo es, en segundos?
+
+Δt (s)
+Comprobar
+Ver la resolución
+
+Escucha segura: empieza con el volumen físico bajo. A 180° la suma se cancela: no subas el volumen para «encontrarla».
