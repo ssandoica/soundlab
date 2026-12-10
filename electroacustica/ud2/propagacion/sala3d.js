@@ -8,7 +8,7 @@ import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiquet
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
-import {MotorAudio, CREDITO} from './audio.js';
+import {MotorAudio, DESPLAZAMIENTO, CREDITO_VOZ} from './audio.js';
 
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
@@ -60,7 +60,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
       <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="voz" aria-pressed="true">Voz</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
       <div class="pg-seg dc-modo" id="dcModo" role="group" aria-label="Qué escuchar"><button data-m="ambos" aria-pressed="true">Directo + sala</button><button data-m="directo" aria-pressed="false">Solo directo</button><button data-m="reverberante" aria-pressed="false">Solo sala</button></div>
-      <label class="pg-range">Volumen de escucha <b id="pgVolV">+12 dB</b><input type="range" id="pgVol" min="-12" max="30" step="1" value="12"></label>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="0" step="1" value="0"></label>
       <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
     </div>
   </aside>
@@ -74,7 +74,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
 <h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
 <div id="dcEx"></div>
 <p class="safety">Escucha segura: empieza con el volumen físico bajo, sobre todo con el ruido rosa.</p>
-<p class="pg-credit">${CREDITO} Reverberación: respuesta al impulso sintética con el TR orientativo de cada acondicionamiento.</p>
+<p class="pg-credit">${CREDITO_VOZ} Reverberación: respuesta al impulso sintética con el TR orientativo de cada acondicionamiento.</p>
 </section>`;
 
 export function crearSala(raiz) {
@@ -340,14 +340,14 @@ const alRedimensionar = () => { if (has3D) v.ajustar(); dibujar(); };
 window.addEventListener('resize', alRedimensionar);
 
 // ---------- Audio: voz seca, directo y reverberante con las mismas reglas de nivel ----------
-const audio = new MotorAudio({offsetDb: 104, fuente: 'voz', conSala: true, escuchaDb: 12});
+const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
 audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr);
 $('pgPlay').addEventListener('click', async () => {
   const b = $('pgPlay');
   if (audio.sonando) { audio.stop(); b.textContent = '▶ Escuchar'; b.setAttribute('aria-pressed', 'false'); return; }
   b.textContent = 'Cargando…';
-  try { await audio.play(); audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr); actualizar(); b.textContent = '■ Parar'; b.setAttribute('aria-pressed', 'true'); }
-  catch (e) { b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
+  try { const ok = await audio.play(); if (!b.isConnected) return; actualizar(); b.textContent = ok ? '■ Parar' : '▶ Escuchar'; b.setAttribute('aria-pressed', String(ok)); }
+  catch (e) { if (!b.isConnected) return; b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
 });
 seg('pgFuente', 'f', x => audio.fuente(x));
 seg('dcModo', 'm', x => audio.modoEscucha(x));

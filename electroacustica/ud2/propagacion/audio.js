@@ -7,17 +7,24 @@
    - Reverberante: convolución con una respuesta al impulso sintética (ruido que cae 60 dB en el TR),
      de energía 1 (Σh² = 1) y con ConvolverNode.normalize = false. Así su salida tiene el mismo valor
      eficaz que la entrada y el nivel reverberante lo fija solo su ganancia.
-   - Volumen de escucha: una ganancia global, igual para todo, que nunca cambia con la posición. */
+   - Volumen de escucha: una ganancia global, igual para todo, que nunca cambia con la posición. Solo
+     atenúa (máximo 0 dB) y el desplazamiento de cada laboratorio deja al menos 3 dB de margen hasta
+     0 dBFS en el peor caso (posición más cercana, máxima ganancia y la señal con más picos). */
 
 const REF_RMS = 0.1;                     // −20 dBFS eficaces: deja ~17 dB de margen a la voz
 const dB = x => 10 ** (x / 20);
 const SR_DESTINO = 48000;
+// Nivel del modelo que suena a −20 dBFS eficaces con el volumen de escucha al máximo (0 dB).
+// Elegidos para que el peor caso de cada laboratorio quede al menos 3 dB por debajo de 0 dBFS de pico
+// (lo comprueba pruebas/audio.html): festival 120 dB a 1 m; sala 104 dB de directo a 0,5 m con +12 dB de ganancia.
+export const DESPLAZAMIENTO = {festival: 121, sala: 105};
 const FUENTES = {
-  voz: {nombre: 'Voz', archivos: ['../../../ces/ud3/audio/mezcla/voz.mp3']},
+  voz: {nombre: 'Voz hablada', archivos: ['./audio/voz_hablada.mp3']},
   musica: {nombre: 'Música', archivos: ['../../../ces/ud3/audio/mezcla/voz.mp3', '../../../ces/ud3/audio/mezcla/guitarra.mp3', '../../../ces/ud3/audio/mezcla/bajo.mp3']},
   rosa: {nombre: 'Ruido rosa', archivos: []},
 };
-export const CREDITO = 'Voz, guitarra y bajo: AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), CC BY 4.0 (doi.org/10.5281/zenodo.19683001). Adaptación: mezcla en mono y en bucle.';
+export const CREDITO_MUSICA = 'Música (voz, guitarra y bajo): AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), CC BY 4.0 (doi.org/10.5281/zenodo.19683001). Adaptación: mezcla en mono y en bucle.';
+export const CREDITO_VOZ = 'Voz hablada: LibriSpeech 3436-172162-0000, «The Age of Chivalry» leído por Anders Lankford (openslr.org/12, vía github.com/librosa/data), CC BY 4.0. Adaptación: silencios recortados, mono, en bucle.';
 const BASE = new URL('./', import.meta.url);
 
 function rms(a) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / a.length); }
@@ -58,7 +65,7 @@ export class MotorAudio {
   // offsetDb: nivel del modelo que corresponde a REF_RMS con el volumen de escucha en 0 dB
   // contexto: solo para las pruebas (OfflineAudioContext); en la página se crea al pulsar Escuchar.
   constructor({offsetDb, fuente = 'voz', conSala = false, contexto = null, escuchaDb = 0}) {
-    Object.assign(this, {offsetDb, fuenteSel: fuente, conSala, ctx: null, contextoFijo: contexto, sonando: false, buffers: {}, modo: 'ambos',
+    Object.assign(this, {offsetDb, fuenteSel: fuente, conSala, ctx: null, contextoFijo: contexto, _ficha: 0, cerrado: false, sonando: false, buffers: {}, modo: 'ambos',
       niv: {directo: -Infinity, reverberante: -Infinity}, escuchaDb, tr: 1, avisoPico: null});
   }
   async _ctx() {
@@ -89,15 +96,19 @@ export class MotorAudio {
     return (this.buffers[nombre] = out);
   }
   async play() {
-    const ctx = await this._ctx();
-    const buf = await this._buffer(this.fuenteSel);
+    // Cada llamada lleva una ficha: si mientras se carga se pide otra fuente o se sale del laboratorio,
+    // esta llamada se abandona sin tocar nada (no quedan fuentes sonando ni nodos colgados).
+    const ficha = ++this._ficha;
+    const ctx = await this._ctx(); if (ficha !== this._ficha || this.cerrado) return false;
+    const buf = await this._buffer(this.fuenteSel); if (ficha !== this._ficha || this.cerrado) return false;
     this._pararFuente();
     const src = this.src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.connect(this.gDir); if (this.conSala) for (const k of this.conv) src.connect(k.c);
     if (this.conSala) await this._calibrar();
-    src.start(); this.sonando = true; this._aplicar(true); this._vigilar();
+    if (ficha !== this._ficha || this.cerrado) { src.disconnect(); return false; }
+    src.start(); this.sonando = true; this._aplicar(true); this._vigilar(); return true;
   }
-  stop() { this._pararFuente(); this.sonando = false; }
+  stop() { this._ficha++; this._pararFuente(); this.sonando = false; }
   _pararFuente() { if (this.src) { try { this.src.stop(); } catch (e) {} this.src.disconnect(); this.src = null; } }
   async fuente(nombre) { this.fuenteSel = nombre; if (this.sonando) await this.play(); else if (this.ctx && this.conSala) { await this._calibrar(); this._aplicar(); } }
   niveles(directo, reverberante = -Infinity) { this.niv = {directo, reverberante}; this._aplicar(); }
@@ -110,7 +121,7 @@ export class MotorAudio {
     this.conv[libre].c.buffer = respuestaImpulso(this.ctx, tr, semillaTR(tr));
     this.conv[libre].g.gain.setTargetAtTime(1, t, 0.08); this.conv[this.activo].g.gain.setTargetAtTime(0, t, 0.08);
     this.activo = libre;
-    this._calibrar().then(() => this._aplicar());
+    this._calibrar().then(() => { if (!this.cerrado) this._aplicar(); });
   }
   // Calibración de la reverberación con la señal que suena: una respuesta al impulso aleatoria no tiene
   // exactamente ganancia 1 para cada espectro (con ruido rosa se desvía hasta ~0,5 dB). Se mide una vez,
@@ -143,6 +154,6 @@ export class MotorAudio {
     if (this._vig || this.contextoFijo) return; const a = new Float32Array(this.analizador.fftSize);
     this._vig = setInterval(() => { if (!this.sonando) return; this.analizador.getFloatTimeDomainData(a); const p = pico(a); if (this.avisoPico) this.avisoPico(p); }, 120);
   }
-  async cerrar() { this.stop(); clearInterval(this._vig); this._vig = null; if (this.ctx && !this.contextoFijo) { try { await this.ctx.close(); } catch (e) {} this.ctx = null; } }
+  async cerrar() { this.cerrado = true; this.stop(); clearInterval(this._vig); this._vig = null; if (this.ctx && !this.contextoFijo) { try { await this.ctx.close(); } catch (e) {} this.ctx = null; } }
 }
 export {FUENTES, REF_RMS};
