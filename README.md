@@ -1,4 +1,4 @@
-# Capturas · propagación y distancia crítica (beta bfa34cb)
+# Capturas · propagación y distancia crítica (beta eacbc39)
 
 Chromium sin GPU (SwiftShader), Playwright. Sin errores de consola.
 
@@ -14,3 +14,9 @@ Chromium sin GPU (SwiftShader), Playwright. Sin errores de consola.
 | Festival, encuadre móvil | ![](fest-m.png) |
 | Ejercicios integrados (festival, nivel intermedio) | ![](ex-fest.png) |
 | Escenario de cerca | ![](stage.png) |
+| Texturas: festival | ![](t-fest.png) |
+| Texturas: escenario | ![](t-stage.png) |
+| Texturas: sala sin tratar (sin mapa) | ![](t-sala.png) |
+| Texturas: cortinas | ![](t-cort.png) |
+| Texturas: paneles de cerca | ![](t-trat-close.png) |
+| Hoja de texturas repetidas 2 × 2 | ![](texturas.png) |
