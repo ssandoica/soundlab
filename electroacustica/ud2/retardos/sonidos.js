@@ -1,24 +1,22 @@
 /* SoundLab · Retardos · Sonidos del «Golpe», sintetizados (sin grabaciones de terceros).
-   Cada caso tiene un sonido que encaja con la escena y con un ataque claro, para que se oiga bien cuándo
-   llega cada copia:
-     - micros (dos micros en un bombo): golpe de bombo con el clic de la maza
-     - torre (festival): golpe de caja (redoble seco), que corta bien a través del PA
-     - teatro y eco: palmada
-   Uso: golpeBuffer(ctx, caso) → AudioBuffer mono (se guarda en caché por caso y frecuencia de muestreo).
-   golpeMuestras(sr, caso) → Float32Array, para pruebas o para generar archivos. */
+   Por defecto, en todos los casos: un diapasón golpeado (La 440 Hz). Ataque metálico claro, para oír
+   cuándo llega cada copia, y un tono puro que se mantiene y se apaga en unos 3 s, para oír además cómo
+   se suman las dos llegadas. Alternativas secas: 'bombo', 'caja' y 'palmada'.
+   Uso: golpeBuffer(ctx, caso, tipo = 'diapason') → AudioBuffer mono (en caché por tipo y frecuencia
+   de muestreo). golpeMuestras(sr, caso, tipo) → Float32Array, para pruebas o para generar archivos. */
 
 const cache = new Map();
 
-export function golpeBuffer(ctx, caso) {
-  const clave = caso + '|' + ctx.sampleRate;
+export function golpeBuffer(ctx, caso, tipo = 'diapason') {
+  const clave = caso + '|' + tipo + '|' + ctx.sampleRate;
   if (cache.has(clave)) return cache.get(clave);
-  const x = golpeMuestras(ctx.sampleRate, caso), b = ctx.createBuffer(1, x.length, ctx.sampleRate);
+  const x = golpeMuestras(ctx.sampleRate, caso, tipo), b = ctx.createBuffer(1, x.length, ctx.sampleRate);
   b.getChannelData(0).set(x); cache.set(clave, b); return b;
 }
 
-export function golpeMuestras(sr, caso) {
-  const tipo = caso === 'micros' ? 'bombo' : caso === 'torre' || caso === 'calle' || caso === 'medida' ? 'caja' : 'palmada';
-  const x = tipo === 'bombo' ? bombo(sr) : tipo === 'caja' ? caja(sr) : palmada(sr);
+export function golpeMuestras(sr, caso, tipo = 'diapason') {
+  if (tipo === 'seco') tipo = caso === 'micros' ? 'bombo' : caso === 'torre' || caso === 'calle' || caso === 'medida' ? 'caja' : 'palmada';
+  const x = tipo === 'diapason' ? diapason(sr) : tipo === 'bombo' ? bombo(sr) : tipo === 'caja' ? caja(sr) : palmada(sr);
   // Mismo nivel eficaz en los primeros 80 ms para los tres y pico por debajo de −1 dBFS
   let e = 0; const m = Math.min(x.length, Math.round(0.08 * sr)); for (let i = 0; i < m; i++) e += x[i] * x[i];
   let k = 0.25 / Math.sqrt(e / m), p = 0; for (let i = 0; i < x.length; i++) p = Math.max(p, Math.abs(x[i] * k));
@@ -38,6 +36,20 @@ function filtrar(x, sr, tipo, f0, q = 0.707) {
   else { b0 = al; b1 = 0; b2 = -al; }
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
   for (let i = 0; i < x.length; i++) { const v = x[i], y = (b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; }
+  return x;
+}
+
+// Diapasón: fundamental pura que se apaga despacio, más el «clang» del golpe (el modo inarmónico de un
+// diapasón está hacia 6,25 veces la fundamental y se apaga enseguida) y un clic metálico muy corto.
+function diapason(sr, f = 440) {
+  const n = Math.round(3.2 * sr), x = new Float32Array(n), clic = filtrar(ruido(Math.round(0.01 * sr), 53), sr, 'alto', 3000);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, ataque = Math.min(1, t / 0.0015), final = Math.min(1, (n - 1 - i) / (0.05 * sr));
+    x[i] = final * ataque * (Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.75)
+      + 0.45 * Math.sin(2 * Math.PI * f * 6.25 * t) * Math.exp(-t / 0.035)
+      + 0.15 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t / 0.2))
+      + (i < clic.length ? 0.35 * clic[i] * Math.exp(-t / 0.0015) : 0);
+  }
   return x;
 }
 
