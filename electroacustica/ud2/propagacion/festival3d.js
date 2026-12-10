@@ -35,8 +35,8 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">
 <div class="box2"><h4>Intensidad (fuente puntual)</h4><p class="f">I = W / (4 · π · r²)</p><p>Doblar distancia = ¼ de intensidad: −6 dB.</p></div>
 <div class="box2"><h4>Intensidad (fuente lineal)</h4><p class="f">I = W / (2 · π · r · L)</p><p>Doblar distancia = ½ de intensidad: −3 dB. Es un modelo ideal.</p></div>
-<div class="box2"><h4>Distancia</h4><p class="f">Puntual: ΔL = 20 · log (d₂ / d₁) · lineal: ΔL = 10 · log (d₂ / d₁)</p><p>−6 dB o −3 dB por duplicación.</p></div>
-<div class="box2"><h4>dB SIL</h4><p class="f">LI = 10 · log (I / 10⁻¹²)</p><p>En campo libre sale prácticamente igual que los dB SPL.</p></div>
+<div class="box2"><h4>Al doblar la distancia</h4><p class="f">Puntual: −6 dB · lineal: −3 dB</p><p>Si dan 100 dB SPL a 10 m: a 20, 40 y 80 m la puntual da 94, 88 y 82 dB; la lineal, 97, 94 y 91 dB.</p></div>
+<div class="box2"><h4>Potencia e intensidad</h4><p class="f">I = W / S</p><p>La potencia (W) describe la fuente y no depende de dónde estés. La intensidad (W/m²) sí: la misma potencia se reparte en más superficie cuanto más lejos.</p></div>
 </div></details>
 <div id="pgGuide"></div>
 <div class="panel"><h3>Banco de simulación · Festival al aire libre</h3>
@@ -388,9 +388,9 @@ const practicas = montarPracticas($('pgGuide'), [
   {titulo: 'Lo mismo con la lineal ideal', objetivo: 'Repite la medida doble con la fuente lineal ideal: A a 5 m o más y B al doble (±5 %).',
     ok: e => par(e, 'line') && e.memA.r >= 5 && near(e.memB.r / e.memA.r, 2, 0.1),
     resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB: la mitad que la puntual. La lineal ideal pierde 3 dB por duplicación.'},
-  {titulo: 'Diez veces más lejos', objetivo: 'Fuente puntual: guarda A a cualquier distancia y B a 10 veces esa distancia (±5 %). Compara con el EJ. 52.',
-    ok: e => par(e, 'point') && near(e.memB.r / e.memA.r, 10, 0.5),
-    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. 20 · log 10 = 20 dB.'},
+  {titulo: 'Tres duplicaciones', objetivo: 'Fuente puntual: guarda A a 10 m y B a 80 m (±2 %). ¿Cuántas veces has doblado la distancia y cuánto ha bajado?',
+    ok: e => par(e, 'point') && near(e.memA.r, 10, 0.2) && near(e.memB.r, 80, 1.6),
+    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. De 10 a 80 m doblas tres veces (20, 40, 80): 3 × 6 = 18 dB, como en la tabla de la diapositiva 57.'},
   {titulo: 'Al fondo del festival', objetivo: 'Igual nivel a 10 m. Guarda en A la puntual y en B la lineal ideal, las dos a 80 m (±2 m). ¿Cuánto gana la lineal al fondo?',
     empezar: () => { if (st.exp !== 'nivel') $('pgExp').querySelector('[data-e=nivel]').click(); },
     ok: e => e.memA && e.memB && e.memA.exp === 'nivel' && e.memB.exp === 'nivel' && e.memA.source === 'point' && e.memB.source === 'line' && near(e.memA.r, 80, 2) && near(e.memB.r, 80, 2),

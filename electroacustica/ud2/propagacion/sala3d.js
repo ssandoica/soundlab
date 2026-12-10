@@ -33,9 +33,9 @@ const rOf = (x, z) => Math.max(0.3, Math.hypot(x - SRC.x, z - SRC.z));
 const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
 <div class="labhead"><span class="kicker">PARTE 02 · PROPAGACIÓN</span><h2>Distancia crítica</h2><p>En una sala llegan el sonido directo y el reverberante. Cerca manda el directo; lejos, la sala. Sonoriza una conferencia y busca dónde se igualan.</p></div>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">
-<div class="box2"><h4>Distancia</h4><p class="f">ΔL = 20 · log (d₂ / d₁)</p><p>El directo pierde 6 dB al doblar la distancia. El reverberante es casi igual en toda la sala.</p></div>
-<div class="box2"><h4>Distancia (al revés)</h4><p class="f">d₂ = d₁ · 10^(ΔL / 20)</p><p>Sirve para encontrar dónde el directo baja hasta el nivel de la sala.</p></div>
-<div class="box2"><h4>Suma de niveles</h4><p class="f">L = 10 · log (10^(L₁/10) + 10^(L₂/10))</p><p>Directo y reverberante no son coherentes: dos iguales suman +3 dB.</p></div>
+<div class="box2"><h4>Sonido directo</h4><p class="f">−6 dB al doblar la distancia</p><p>Llega primero y en línea recta desde el altavoz. Cerca de él es el que manda.</p></div>
+<div class="box2"><h4>Sonido reverberante</h4><p class="f">Casi igual en toda la sala</p><p>Son las reflexiones, repartidas por toda la sala. Lejos del altavoz es el que manda.</p></div>
+<div class="box2"><h4>Cómo alejarla</h4><p class="f">Más absorción · altavoz más directivo</p><p>También se pueden acercar altavoces al público. Subir el volumen no sirve: sube igual el directo que la sala.</p></div>
 <div class="box2"><h4>Distancia crítica</h4><p class="f">Directo = reverberante</p><p>Ahí el total es 3 dB mayor que cada uno. Crece con más absorción y con un altavoz más directivo. Subir el volumen no la cambia.</p></div>
 </div></details>
 <div id="dcGuide"></div>
