@@ -2108,7 +2108,7 @@ function dl3Draw(ts){
  if(dl3){try{if(!dl3.update({...DL,locked:!!DL.mis?.lock,hidden:!!DL.mis?.hide?.pos,freq:dlFreq()},dlModel(),ts))throw new Error('No se pudo iniciar WebGL');const n=$('dl3Status');if(n)n.textContent='';return true}catch(e){fail(e);return false}}
  if(!dl3pending){dl3pending=true;const request=++dl3request;const n=$('dl3Status');if(n)n.textContent='Cargando vista 3D…';
  host.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#aabdc8;font-size:13px" role="status">Cargando escena 3D…</div>';
- import('./retardos/vista3d.js?v=9').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false);dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
+ import('./retardos/vista3d.js?v=10').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false);dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
  return true
 }
 function dlStop(){dl3Stop();if(dlRaf)cancelAnimationFrame(dlRaf);dlRaf=0;if(dlRepT){clearInterval(dlRepT);dlRepT=0}DL.rep=false;dlToneOff()}
