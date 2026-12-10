@@ -724,7 +724,12 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-comb .ph-vol.muted .ph-lbl b{color:#ff6b6b}
 #lab-comb .ph-vol.muted input[type=range]{opacity:.4}
 /* ===== Filtro peine ===== */
-#lab-comb .cb-gen{grid-template-columns:minmax(200px,1.4fr) minmax(120px,.8fr) minmax(120px,.8fr) minmax(220px,1.3fr)}
+#lab-comb .cb-gen{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+/* Copia B: retardo y nivel, uno junto al otro y con la misma estructura (control, atajos, nota) */
+#lab-comb .cb-b{grid-column:span 2;padding:10px 12px;border:1px solid #ffa44a33;border-radius:10px;background:#ffa44a0a}
+#lab-comb .cb-w2{grid-column:span 2}
+#lab-comb .cb-pair1{grid-template-columns:1fr}
+#lab-comb .cb-b .el-note{margin:0;font-size:11.5px}
 #lab-comb .ph-lbl small{color:var(--muted);font-weight:500;margin-left:4px}
 #lab-comb .cb-presets{grid-template-columns:repeat(6,minmax(0,1fr))}
 #lab-comb .cb-stage{display:flex;flex-direction:column}
@@ -753,7 +758,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-comb .os{color:#5dff9a}
 #lab-comb .cb-dense{color:#ffd28a;margin:0}
 @media(max-width:900px){#lab-comb .cb-gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){#lab-comb .cb-lupa{grid-template-columns:1fr}#lab-comb .cb-gen{grid-template-columns:1fr}}
+@media(max-width:620px){#lab-comb .cb-lupa{grid-template-columns:1fr}#lab-comb .cb-gen{grid-template-columns:1fr}#lab-comb .cb-b,#lab-comb .cb-w2{grid-column:1/-1}}
 #lab-ef .el-bank{grid-template-columns:minmax(0,1fr);gap:10px}
 #lab-ef .el-bank>.el-pane{min-width:0;padding:12px;gap:8px}
 #lab-ef .ph-gen{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.3fr) minmax(190px,1.3fr) minmax(140px,.9fr);gap:10px 16px;align-items:end}
@@ -1603,14 +1608,13 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
 <div class="panel guided-practice" id="cbGuide"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="cbGuideScore">0 / 9</span></div><p class="gp-note"></p><div class="gp-list" id="cbGuideList"></div><p class="gp-feedback" id="cbGuideFeedback" aria-live="polite">Elige una prueba.</p><div class="row"><button class="btn ghost" id="cbGuideReset">Reiniciar retos</button></div></div>
 <div class="panel"><h3>Banco de simulación · Señal + copia retrasada</h3><div class="el-bank">
 <div class="el-pane ph-gen cb-gen"><h4>01 · Generador</h4>
-<div class="ph-ctl"><label class="ph-lbl ob" for="cbDs">Retardo de B · Δt (ms) <small id="cbDsec"></small></label><div class="ph-pair"><input id="cbDs" type="range" min="0" max="20" step="0.01"><input class="el-input" id="cbDn" type="text" inputmode="decimal" autocomplete="off"></div></div>
-<div class="ph-ctl"><label class="ph-lbl ob" for="cbDb">Nivel de B · reflexión <b id="cbDbV">0 dB</b></label><div class="ph-pair" style="grid-template-columns:1fr"><input id="cbDb" type="range" min="-30" max="0" step="1" value="${cbDb}" style="accent-color:#ffa44a" aria-label="Nivel de B respecto a A en dB"></div><div class="ph-presets" id="cbDbPresets">${[0,-6,-10,-15,-20,-30].map(d=>'<button class="btn ghost" data-db="'+d+'" aria-pressed="'+(d===cbDb)+'">'+d+' dB</button>').join('')}</div><small class="el-note">A permanece fija (0 dB). Atenúa B como si absorbieras una reflexión; el volumen general no cambia.</small></div>
+<div class="ph-ctl cb-b"><label class="ph-lbl ob" for="cbDs">Retardo de B · Δt (ms) <small id="cbDsec"></small></label><div class="ph-pair"><input id="cbDs" type="range" min="0" max="20" step="0.01"><input class="el-input" id="cbDn" type="text" inputmode="decimal" autocomplete="off"></div><div class="ph-presets cb-presets" role="group" aria-label="Atajos de retardo en ms">${[0,.5,1,2.5,5,10].map(d=>'<button class="btn ghost" data-d="'+d+'">'+fmt(d,1)+'</button>').join('')}</div><small class="el-note">Atajos de retardo (ms). Cuánto más tarde llega B.</small></div>
+<div class="ph-ctl cb-b"><label class="ph-lbl ob" for="cbDb">Nivel de B · reflexión <b id="cbDbV">0 dB</b></label><div class="ph-pair cb-pair1"><input id="cbDb" type="range" min="-30" max="0" step="1" value="${cbDb}" style="accent-color:#ffa44a" aria-label="Nivel de B respecto a A en dB"></div><div class="ph-presets cb-presets" id="cbDbPresets" role="group" aria-label="Nivel de B en dB">${[0,-6,-10,-15,-20,-30].map(d=>'<button class="btn ghost" data-db="'+d+'" aria-pressed="'+(d===cbDb)+'">'+(d<0?'−'+Math.abs(d):'0')+'</button>').join('')}</div><small class="el-note">Nivel de B en dB. A queda fija en 0 dB; atenuar B es como absorber la reflexión.</small></div>
 <div class="ph-ctl"><label class="ph-lbl ob" for="cbLn">Diferencia de recorrido Δd (m)</label><input class="el-input" id="cbLn" type="text" inputmode="decimal" autocomplete="off"></div>
 <div class="ph-ctl"><label class="ph-lbl" for="cbFn">Frecuencia del cursor (Hz)</label><input class="el-input" id="cbFn" type="text" inputmode="decimal" autocomplete="off"></div>
-<div class="ph-ctl"><span class="ph-lbl">Fuente</span><div class="seg" id="cbSrc" role="group" aria-label="Fuente"><button data-s="tone" aria-pressed="true">Tono</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="white" aria-pressed="false">Ruido blanco</button></div></div>
-<div class="ph-ctl"><span class="ph-lbl">Atajos de retardo (ms)</span><div class="ph-presets cb-presets">${[0,.5,1,2.5,5,10].map(d=>'<button class="btn ghost" data-d="'+d+'">'+fmt(d,1)+'</button>').join('')}</div></div>
-<div class="ph-ctl"><span class="ph-lbl">Escuchar</span><div class="seg ph-out" id="cbOut" role="group" aria-label="Escuchar"><button data-o="A" class="oa" aria-pressed="false">A</button><button data-o="B" class="ob" aria-pressed="false">B</button><button data-o="S" class="os" aria-pressed="false">A+B</button></div></div>
-<div class="ph-ctl ph-vol" id="cbVolBox"><label class="ph-lbl" for="cbVol">Volumen <b id="cbVolV">${Math.round(cbVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="cbMute" type="button" aria-pressed="false"></button><input id="cbVol" type="range" min="0" max="100" step="1" value="${Math.round(cbVol*100)}"></div></div>
+<div class="ph-ctl cb-w2"><span class="ph-lbl">Fuente</span><div class="seg" id="cbSrc" role="group" aria-label="Fuente"><button data-s="tone" aria-pressed="true">Tono</button><button data-s="pink" aria-pressed="false">Ruido rosa</button><button data-s="white" aria-pressed="false">Ruido blanco</button></div></div>
+<div class="ph-ctl cb-w2"><span class="ph-lbl">Escuchar</span><div class="seg ph-out" id="cbOut" role="group" aria-label="Escuchar"><button data-o="A" class="oa" aria-pressed="false">A</button><button data-o="B" class="ob" aria-pressed="false">B</button><button data-o="S" class="os" aria-pressed="false">A+B</button></div></div>
+<div class="ph-ctl ph-vol cb-w2" id="cbVolBox"><label class="ph-lbl" for="cbVol">Volumen <b id="cbVolV">${Math.round(cbVol*100)} %</b></label><div class="ph-volrow"><button class="ph-mute" id="cbMute" type="button" aria-pressed="false"></button><input id="cbVol" type="range" min="0" max="100" step="1" value="${Math.round(cbVol*100)}"></div></div>
 </div>
 <div class="el-pane cb-stage"><div class="cb-head"><h4>02 · Filtro peine</h4><div class="cb-tools"><div class="seg" id="cbZoom" role="group" aria-label="Zoom"><button data-z="0" aria-pressed="true">Todo</button><button data-z="1" aria-pressed="false" title="Una década alrededor del cursor">Zoom ×10</button></div><label class="ph-chk"><input type="checkbox" id="cbMarks" checked> Marcar mínimos</label><span class="el-note cb-dense" id="cbDense"></span></div></div>
 <div class="cb-meas" id="cbMeas"></div>
@@ -1629,7 +1633,7 @@ function renderComb(){document.title='SoundLab · UD2 · Filtro peine';
  $('cbDn').oninput=()=>{const v=parse($('cbDn').value);if(isFinite(v)&&v>=0&&v<=CB_MAXDT*1000)cbSetDt(v/1000,'delay')};$('cbDn').onchange=()=>{$('cbDn').value=cbMs(cbDt)};
  $('cbLn').oninput=()=>{const v=parse($('cbLn').value);if(isFinite(v)&&v>=0&&v<=CB_MAXDT*340)cbSetDt(v/340,'dist')};$('cbLn').onchange=()=>{$('cbLn').value=fmt(cbR9(cbDt*340),4)};
  $('cbFn').oninput=()=>{const v=parse($('cbFn').value);if(isFinite(v)&&v>=20&&v<=20000)cbSetF(v,'freq')};$('cbFn').onchange=()=>{$('cbFn').value=fmt(cbF,cbF<100?2:1)};
- document.querySelectorAll('.cb-presets button').forEach(b=>b.onclick=()=>cbSetDt(+b.dataset.d/1000,'preset'));
+ document.querySelectorAll('.cb-presets button[data-d]').forEach(b=>b.onclick=()=>cbSetDt(+b.dataset.d/1000,'preset'));
  $('cbVol').oninput=()=>{cbVol=+$('cbVol').value/100;if(cbMute)cbMuteSet(false);else{$('cbVolV').textContent=Math.round(cbVol*100)+' %';if(cbMaster&&cbCtx)cbMaster.gain.setTargetAtTime(cbGainOut(),cbCtx.currentTime,.03)}};
  $('cbMute').onclick=()=>cbMuteSet(!cbMute);cbMuteSet(cbMute);
  $('cbZoom').querySelectorAll('button').forEach(b=>b.onclick=()=>{cbZoom=b.dataset.z==='1';if(cbZoom)cbZoomAt();$('cbZoom').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cbResp()});
