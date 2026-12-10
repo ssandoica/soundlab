@@ -146,7 +146,7 @@ if (has3D) {
     const g = new T.Group(), poste = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.6), new T.MeshStandardMaterial({color: '#f6f1dc', roughness: 0.6}));
     poste.position.y = 1.3; g.add(poste); const s = letra(k); s.position.y = 2.9; g.add(s); g.visible = false; v.scene.add(g); S.pins[k] = g;
   }
-  S.fr = crearFrentes(v);
+  S.fr = crearFrentes(v, {lineas: 0.62, superficie: 0.1, huella: 0.022});   // más presencia en el suelo, donde se mide
   v.definirVistas({
     persp: {pos: [96, 50, 74], tgt: [34, 2, 0]},
     planta: {pos: [45, 165, 0.01], tgt: [45, 0, 0]},
@@ -192,9 +192,11 @@ function updateFronts(t) {
   for (let i = 0; i < S.fr.n; i++) {
     const r = ((t * FRONT.speed / FRONT.rMax + S.fr.fase(i)) % 1) * FRONT.rMax + 1.5;
     // La opacidad sigue a la intensidad relativa: 1/r² en la esfera, 1/r en el cilindro (a 10 m vale la base)
-    const rel = point ? (10 / r) ** 2 : 10 / r;
+    // Se siguen apagando con la intensidad relativa (1/r² o 1/r), pero sin desaparecer: un suelo del 22 %
+    // deja verlas hasta el fondo y la puntual se sigue apagando antes que la lineal.
+    const rel = 0.22 + 0.78 * Math.min(1, point ? (10 / r) ** 2 : 10 / r);
     S.fr.poner(i, {tipo: point ? 'esfera' : 'cilindro', centro: [SRC.x, point ? S.puntualCentro : S.lineaCentro, SRC.z], largo: M.lineL,
-      r, opacidad: Math.min(1, 0.6 * rel), visible: st.fronts});
+      r, opacidad: rel, visible: st.fronts});
   }
 }
 
