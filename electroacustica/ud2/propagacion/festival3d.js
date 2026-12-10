@@ -3,7 +3,7 @@
    Toda la física sale de fisica.js (GPT): levelAtDistance (igual nivel a 10 m) e
    intensityAt + intensityToLevelDb (igual potencia). En campo libre el nivel de intensidad y el de
    presión coinciden en la práctica (diap. 175, EJ. 32). Audio: pendiente. */
-import {T, crearVisor, terreno, escenario, lineArray, cajaPuntual, carpaControl, publico, sonometro, letra, crearFrentes} from '../comun3d/kit3d.js';
+import {T, crearVisor, terreno, escenario, mat, caja, Tubos, lineArray, cajaPuntual, carpaControl, publico, sonometro, letra, crearFrentes} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 
@@ -39,18 +39,57 @@ const has3D = !!v;
 const S = {};
 if (has3D) {
   terreno(v);
-  const esc = escenario(v, {x: -5.5});
+  // Acabado propio de un gran festival: escenario ancho, tarima negra y césped continuo.
+  // Se conserva x=0 como frente de escenario y no se añaden fuentes acústicas.
+  const esc = escenario(v, {x: -7, ancho: 26, fondo: 14, altoCubierta: 15});
+  const blackDeck = mat('#191b1d', 0.94, 0.02);
+  // Los dos primeros objetos del kit son el cuerpo y el tablero de la tarima.
+  for (const deck of esc.grupo.children.slice(0, 2)) {
+    if (deck.isMesh) deck.material = blackDeck;
+  }
+  // Faldón frontal de escenario y divisiones discretas de los módulos de tarima.
+  caja(0.06, esc.altoTarima, 26.1, mat('#111316', 0.97), 0.13, esc.altoTarima/2, 0, esc.grupo);
+  const tr = new Tubos(0.025, '#7b8289');
+  // Valla de seguridad delante del escenario: no representa una fuente ni un obstáculo acústico.
+  tr.seg([3,0.12,-14],[3,0.12,14]).seg([3,1.1,-14],[3,1.1,14]);
+  for(let z=-14;z<=14;z+=2) tr.seg([3,0,z],[3,1.1,z]);
+  tr.construir(esc.grupo);
+  // Iluminación escénica y equipos de producción, puramente visuales.
+  const fixture = mat('#202329', 0.8), lens = mat('#c4c6bf', 0.35);
+  for(let z=-11;z<=11;z+=2.2){
+    caja(0.48,0.5,0.54,fixture,-0.5,14.25,z,esc.grupo);
+    caja(0.06,0.28,0.32,lens,-0.23,14.25,z,esc.grupo);
+  }
+  for(const z of [-11.4,11.4]) {
+    caja(1.05,0.82,1.25,fixture,-8,esc.altoTarima+0.41,z,esc.grupo);
+    caja(1.05,0.06,1.25,mat('#686b6d',0.5,0.35),-8,esc.altoTarima+0.84,z,esc.grupo);
+  }
   S.linea = lineArray(); S.linea.position.set(esc.colgado[0], esc.colgado[1], 0); v.scene.add(S.linea);
   S.lineaCentro = esc.colgado[1] - S.linea.userData.longitud / 2;
   S.puntual = cajaPuntual(); S.puntual.position.set(-0.7, esc.altoTarima, 0); v.scene.add(S.puntual);
   S.puntualCentro = esc.altoTarima + S.puntual.userData.centro;
   carpaControl(v, 34, 0);
-  publico(v, {n: 950, dentro: (a, b) => {
-    const x = 5 + Math.pow(a(), 1.35) * 66, z = (b() * 2 - 1) * (20 + x * 0.3);
-    if (Math.abs(x - 34) < 4.5 && Math.abs(z) < 4.5) return null;
-    if (Math.abs(z) < 1.4 && x > 12 && x < 30) return null;                    // pasillo hacia la carpa
-    return [x, z];
+  const narrow = Math.min(window.innerWidth,window.innerHeight) < 600;
+  // Densidad alta en pista, menor hacia el fondo; una cuadrícula con separación mínima
+  // evita que las figuras se superpongan. Sigue usando solo dos InstancedMesh del kit.
+  const occupied = new Map(), spacing = 0.56;
+  const crowd = publico(v, {n: narrow ? 2200 : 4400, dentro: (a, b) => {
+    const x = 5 + Math.pow(a(), 1.5) * 95;
+    const z = (b() * 2 - 1) * Math.min(46, 15 + x * 0.48);
+    if (Math.abs(x - 34) < 4.8 && Math.abs(z) < 4.8) return null;
+    if (Math.abs(z) < 1.3 && x > 15 && x < 34) return null;
+    if (Math.abs(x - 25) < 0.8 || Math.abs(x - 63) < 1) return null;
+    const ix = Math.floor(x/spacing), iz = Math.floor(z/spacing);
+    for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){
+      const q=occupied.get(i+','+j);
+      if(q && Math.hypot(q[0]-x,q[1]-z)<spacing)return null;
+    }
+    const key=ix+','+iz;
+    if(occupied.has(key))return null;
+    occupied.set(key,[x,z]);return [x,z];
   }});
+  // Evitar miles de sombras individuales: el césped y el escenario conservan las suyas.
+  crowd.cuerpo.castShadow = false; crowd.cabeza.castShadow = false;
   buildMap();
   S.meter = sonometro(); v.scene.add(S.meter.grupo);
   S.pins = {}; for (const k of ['A', 'B']) {
@@ -59,7 +98,7 @@ if (has3D) {
   }
   S.fr = crearFrentes(v);
   v.definirVistas({
-    persp: {pos: [82, 34, 58], tgt: [30, 3, 0]},
+    persp: {pos: [100, 46, 72], tgt: [39, 3, 0]},
     planta: {pos: [55, 170, 0.01], tgt: [55, 0, 0]},
     corte: {pos: [24, 8, 58], tgt: [24, 6.5, 0]},
   });
@@ -73,7 +112,7 @@ function buildMap() {
   const W = FIELD.x1 - FIELD.x0, D = FIELD.z1 - FIELD.z0, cv = document.createElement('canvas'); cv.width = 732; cv.height = 600;
   S.map = {cv, ctx: cv.getContext('2d'), tex: new T.CanvasTexture(cv)};
   S.map.tex.colorSpace = T.SRGBColorSpace; S.map.tex.anisotropy = v.renderer.capabilities.getMaxAnisotropy();
-  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.86, depthWrite: false});
+  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.38, depthWrite: false});
   const plane = new T.Mesh(new T.PlaneGeometry(W, D), m);
   plane.rotation.x = -Math.PI / 2; plane.position.set((FIELD.x0 + FIELD.x1) / 2, 0.03, (FIELD.z0 + FIELD.z1) / 2); plane.renderOrder = 1;
   v.scene.add(plane); S.map.mesh = plane;
@@ -90,7 +129,7 @@ function paintGround() {
   for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
     const k = j * w + i;
     if (band[k] !== band[k + 1] || band[k] !== band[k + w]) {
-      const a = Math.max(band[k], band[k + 1], band[k + w]) % 4 === 0 ? 0.7 : 0.38;
+      const a = Math.max(band[k], band[k + 1], band[k + w]) % 4 === 0 ? 0.85 : 0.58;
       d[k * 4] = d[k * 4] * (1 - a) + 246 * a; d[k * 4 + 1] = d[k * 4 + 1] * (1 - a) + 236 * a; d[k * 4 + 2] = d[k * 4 + 2] * (1 - a) + 214 * a;
     }
   }
