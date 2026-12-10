@@ -2,14 +2,15 @@
    Pinta lo que genera ejercicios.js (GPT): enunciado, campos, comprobación y resolución
    con el formato de los apuntes (Datos · Fórmula · Sustituimos · Resultado · ¿Por qué así?).
    No calcula ni corrige nada por su cuenta. */
-import {LEVELS, generateExercise, checkExercise} from './ejercicios.js';
+import {levelsFor, generateExercise, checkExercise} from './ejercicios.js?v=2';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 export function montarEjercicios(host, lab) {
   let nivel = 1, ej = null, eleccion = {};
+  const LEVELS=levelsFor(lab);
   host.innerHTML = `
-    <div class="panel"><div class="levels ex-levels" role="list">${LEVELS.map(l => `<button class="lvl" role="listitem" data-l="${l.id}" aria-current="${l.id === 1}"><b>NIVEL ${l.id}</b><span>${esc(l.label)}</span></button>`).join('')}</div></div>
+    <div class="panel"><div class="levels ex-levels" role="list">${LEVELS.map(l => `<button class="lvl" role="listitem" data-l="${l.id}" aria-current="${l.id === 1}"><b>${LEVELS.length===1?"PRÁCTICA":"NIVEL "+l.id}</b><span>${esc(l.label)}</span></button>`).join('')}</div></div>
     <div class="panel ex-card">
       <div class="row" style="justify-content:space-between"><h3 class="ex-t" style="margin:0"></h3><button class="btn ghost ex-new">Otro ejercicio</button></div>
       <p class="ex-ref"></p>
