@@ -2,14 +2,15 @@
    Pinta lo que genera ejercicios.js (GPT): enunciado, campos, comprobación y resolución
    con el formato de los apuntes (Datos · Fórmula · Sustituimos · Resultado · ¿Por qué así?).
    No calcula ni corrige nada por su cuenta. */
-import {LEVELS, generateExercise, checkExercise} from './ejercicios.js';
+import {levelsFor, generateExercise, checkExercise} from './ejercicios.js?v=2';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 export function montarEjercicios(host, lab) {
   let nivel = 1, ej = null, eleccion = {};
+  const LEVELS=levelsFor(lab);
   host.innerHTML = `
-    <div class="panel"><div class="levels ex-levels" role="list">${LEVELS.map(l => `<button class="lvl" role="listitem" data-l="${l.id}" aria-current="${l.id === 1}"><b>NIVEL ${l.id}</b><span>${esc(l.label)}</span></button>`).join('')}</div></div>
+    <div class="panel"><div class="levels ex-levels" role="list">${LEVELS.map(l => `<button class="lvl" role="listitem" data-l="${l.id}" aria-current="${l.id === 1}"><b>${LEVELS.length===1?"PRÁCTICA":"NIVEL "+l.id}</b><span>${esc(l.label)}</span></button>`).join('')}</div></div>
     <div class="panel ex-card">
       <div class="row" style="justify-content:space-between"><h3 class="ex-t" style="margin:0"></h3><button class="btn ghost ex-new">Otro ejercicio</button></div>
       <p class="ex-ref"></p>
@@ -24,8 +25,7 @@ export function montarEjercicios(host, lab) {
   function nuevo() {
     ej = generateExercise(lab, nivel); eleccion = {};
     $('.ex-t').textContent = ej.title;
-    $('.ex-ref').textContent = ej.reference !== undefined ? 'Como el EJ. ' + ej.reference + ' de los apuntes del Tema 2.1' : '';
-    if (typeof ej.reference === 'string' && !/^\d+$/.test(ej.reference)) $('.ex-ref').textContent = 'Apuntes: ' + ej.reference;
+    $('.ex-ref').textContent = '';   // sin alusiones a ejercicios de los apuntes (decisión de Sergio)
     $('.ex-st').textContent = ej.statement;
     $('.ex-fields').innerHTML = ej.fields.map(f => f.kind === 'choice'
       ? `<div class="ex-f"><span class="ex-lbl">${esc(f.label)}</span><div class="qopts ex-choice" data-f="${f.id}" role="group" aria-label="${esc(f.label)}">${f.options.map(o => `<button class="qopt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div></div>`

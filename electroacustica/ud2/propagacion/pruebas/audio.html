@@ -5,16 +5,21 @@
 import {MotorAudio, DESPLAZAMIENTO} from '../audio.js';
 const OF = DESPLAZAMIENTO.festival, OS = DESPLAZAMIENTO.sala;
 import {levelAtDistance, roomAt} from '../fisica.js';
+import {perdidaAire} from '../aire.js';
 const SR = 48000, out = [], ok = [];
 const dbr = (a, b) => 20 * Math.log10(a / b);
 function rmsDe(buf, desde = 0, hasta = Infinity) { let s = 0, n = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = Math.floor(desde * SR); i < Math.min(x.length, hasta * SR); i++) { s += x[i] * x[i]; n++; } } return Math.sqrt(s / n); }
 function picoDe(buf) { let p = 0; for (let c = 0; c < buf.numberOfChannels; c++) for (const v of buf.getChannelData(c)) p = Math.max(p, Math.abs(v)); return p; }
-async function render({offset, fuente, sala = false, directo, rev = -Infinity, modo = 'ambos', tr = 1, seg = 6, escucha = 0}) {
+async function render({offset, fuente, sala = false, directo, rev = -Infinity, modo = 'ambos', tr = 1, seg = 6, escucha = 0, aire, r = 1, antes}) {
   const ctx = new OfflineAudioContext(2, SR * seg, SR);
-  const m = new MotorAudio({offsetDb: offset, fuente, conSala: sala, contexto: ctx, escuchaDb: escucha});
+  const m = new MotorAudio({offsetDb: offset, fuente, conSala: sala, contexto: ctx, escuchaDb: escucha, aire: aire !== undefined});
+  if (aire !== undefined) { m.absorcionAire(aire); m.distanciaAire(r); }
+  if (antes) antes(m, ctx);
   m.tr = tr; await m.play(); m.modoEscucha(modo); m.niveles(directo, rev); m._aplicar(true);
   return ctx.startRendering();
 }
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let l = 2; l <= n; l <<= 1) { const a = -2 * Math.PI / l, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += l) { let cr = 1, ci = 0; for (let k = 0; k < l / 2; k++) { const p = i + k, q = p + l / 2, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr; re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
 function check(nombre, valor, esperado, tol, unidad = 'dB') { const bien = Math.abs(valor - esperado) <= tol; ok.push(bien); out.push((bien ? 'OK   ' : 'FALLA') + ' ' + nombre + ': ' + valor.toFixed(3) + ' ' + unidad + ' (esperado ' + esperado + ' ± ' + tol + ')'); }
 try {
   // 1. Festival: −6 dB (puntual) y −3 dB (lineal ideal) al doblar la distancia, con música y con ruido rosa
@@ -48,6 +53,31 @@ try {
   // 6. El convolver no normaliza: la salida reverberante tiene el valor eficaz que fija su ganancia
   { const r = rmsDe(await render({offset: OS, fuente: 'rosa', sala: true, directo: -Infinity, rev: 104, tr: 1.6, seg: 8}), 2.5);
     check('sala: reverberante a 104 dB → dBFS eficaces', 20 * Math.log10(r), -20 - (OS - 104), 0.15, 'dBFS'); }
+  // 7. Absorción del aire (festival). Con «Ideal» la salida es idéntica, muestra a muestra, a la de antes.
+  { const a = await render({offset: OF, fuente: 'rosa', directo: 100, seg: 3}), b = await render({offset: OF, fuente: 'rosa', directo: 100, seg: 3, aire: false, r: 80});
+    let d = 0; for (let c = 0; c < 2; c++) { const x = a.getChannelData(c), y = b.getChannelData(c); for (let i = 0; i < x.length; i++) d = Math.max(d, Math.abs(x[i] - y[i])); }
+    check('aire «Ideal»: diferencia máxima con la versión sin aire', d, 0, 0, '(muestras)'); }
+  // 8. Con «Aire real», el espectro del rosa pierde lo que da ISO 9613-1 (20 °C, 50 %), por tercios de octava
+  { const espectro = buf => { const x = buf.getChannelData(0), n = 1 << 18, re = new Float64Array(n), im = new Float64Array(n); for (let i = 0; i < n; i++) re[i] = x[SR + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n));
+      fft(re, im); return f => { const k = Math.round(f * n / SR); return re[k] * re[k] + im[k] * im[k]; }; };
+    const ref = espectro(await render({offset: OF, fuente: 'rosa', directo: 100, seg: 8, aire: false}));
+    for (const r of [20, 40, 80]) {
+      const e = espectro(await render({offset: OF, fuente: 'rosa', directo: 100, seg: 8, aire: true, r}));
+      let peor = 0, donde = 0;
+      for (const fc of [500, 1000, 2000, 4000, 6300, 8000]) {
+        let num = 0, den = 0, esp = 0, m = 0; for (let f = fc / 1.122; f <= fc * 1.122; f += 1) { num += e(f); den += ref(f); esp += Math.pow(10, -perdidaAire(f, r) / 10); m++; }
+        const err = Math.abs(10 * Math.log10(num / den) - 10 * Math.log10(esp / m)); if (err > peor) { peor = err; donde = fc; }
+      }
+      check(`aire real a ${r} m: error máximo frente a ISO 9613-1 (500 Hz-8 kHz, peor en ${donde} Hz)`, peor, 0, 1);
+    } }
+  // 9. Mover el sonómetro de 5 a 90 m en 2 s no produce clics: con un tono de 1 kHz no aparece energía por encima de 12 kHz
+  { const tono = (m, ctx) => { const b = ctx.createBuffer(1, SR * 2, SR), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = 0.1414 * Math.sin(2 * Math.PI * 1000 * i / SR); m.buffers.tono = b;
+      for (let k = 0; k <= 40; k++) ctx.suspend(0.5 + k * 0.05).then(() => { m.distanciaAire(5 + k * 85 / 40); ctx.resume(); }); };
+    const b = await render({offset: OF, fuente: 'tono', directo: 100, seg: 3, aire: true, r: 5, antes: tono}), x = b.getChannelData(0);
+    // filtro paso alto simple (diferencia de tercer orden) y comparación de energías
+    let eh = 0, et = 0; for (let i = 3; i < x.length; i++) { const h = x[i] - 3 * x[i - 1] + 3 * x[i - 2] - x[i - 3]; eh += h * h; et += x[i] * x[i]; }
+    const ref3 = Math.pow(2 * Math.sin(Math.PI * 1000 / SR), 6);   // lo que deja pasar la diferencia de 3.er orden a 1 kHz
+    check('aire real: barrido de 5 a 90 m sin clics (energía de alta frecuencia sobrante, dB)', 10 * Math.log10(Math.max(1e-30, eh / et / ref3)), 0, 0.5); }
 } catch (e) { out.push('ERROR ' + e.message); ok.push(false); }
 out.push('', ok.every(Boolean) ? `TODAS CORRECTAS (${ok.length})` : `HAY FALLOS (${ok.filter(x => !x).length} de ${ok.length})`);
 document.getElementById('out').textContent = out.join('\n'); window.RESULTADO = out.join('\n');

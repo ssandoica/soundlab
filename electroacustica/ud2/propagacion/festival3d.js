@@ -35,8 +35,8 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">
 <div class="box2"><h4>Intensidad (fuente puntual)</h4><p class="f">I = W / (4 · π · r²)</p><p>Doblar distancia = ¼ de intensidad: −6 dB.</p></div>
 <div class="box2"><h4>Intensidad (fuente lineal)</h4><p class="f">I = W / (2 · π · r · L)</p><p>Doblar distancia = ½ de intensidad: −3 dB. Es un modelo ideal.</p></div>
-<div class="box2"><h4>Distancia</h4><p class="f">Puntual: ΔL = 20 · log (d₂ / d₁) · lineal: ΔL = 10 · log (d₂ / d₁)</p><p>−6 dB o −3 dB por duplicación.</p></div>
-<div class="box2"><h4>dB SIL</h4><p class="f">LI = 10 · log (I / 10⁻¹²)</p><p>En campo libre sale prácticamente igual que los dB SPL.</p></div>
+<div class="box2"><h4>Al doblar la distancia</h4><p class="f">Puntual: −6 dB · lineal: −3 dB</p><p>Si dan 100 dB SPL a 10 m: a 20, 40 y 80 m la puntual da 94, 88 y 82 dB; la lineal, 97, 94 y 91 dB.</p></div>
+<div class="box2"><h4>Potencia e intensidad</h4><p class="f">I = W / S</p><p>La potencia (W) describe la fuente y no depende de dónde estés. La intensidad (W/m²) sí: la misma potencia se reparte en más superficie cuanto más lejos.</p></div>
 </div></details>
 <div id="pgGuide"></div>
 <div class="panel"><h3>Banco de simulación · Festival al aire libre</h3>
@@ -62,7 +62,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
       <div class="pg-memout" id="pgMemOut">Guarda dos medidas para compararlas.</div>
     </div>
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
-      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
+      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div><div class="pg-seg" id="pgAire" role="group" aria-label="Aire" title="Real: así suena al aire libre. Ideal: solo baja el nivel."><button data-a="real" aria-pressed="true">Aire real</button><button data-a="ideal" aria-pressed="false">Ideal</button></div></div>
       <label class="pg-range">Volumen de escucha <b id="pgVolV">+18 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="18"></label>
       <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. Cada vez que duplicas la distancia baja 6 dB (3 dB con el line array): de 5 a 80 m son 24 dB menos. Si al fondo oyes poco, sube el volumen de escucha; afecta igual a todo el recinto.</p>
       <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
@@ -235,7 +235,7 @@ function updateReadout() {
   if (has3D) { S.meter.tag.userData.pintar(fmt(L) + ' dB'); v.pedir(); }
   const slider = $('pgDist'); if (document.activeElement !== slider) slider.value = Math.min(110, r).toFixed(1);
   renderMem(); drawChart();
-  audio.niveles(L); comprobarPractica();
+  audio.distanciaAire(r); audio.niveles(L); comprobarPractica();
 }
 function memText(k, m) {
   if (!m) return k + ': sin medida';
@@ -289,8 +289,8 @@ function applySource() {
 }
 function applyExp() {
   $('pgExpNote').textContent = st.exp === 'nivel'
-    ? 'Las dos fuentes dan ' + M.refLevel + ' dB SPL a ' + M.refDist + ' m (como en la diapositiva 57 y el EJ. 15).'
-    : 'Las dos emiten ' + fmt(M.powerW, 0) + ' W acústicos; la lineal ideal mide L = ' + fmt(M.lineL, 0) + ' m (como en el EJ. 14).';
+    ? 'Las dos fuentes dan ' + M.refLevel + ' dB SPL a ' + M.refDist + ' m.'
+    : 'Las dos emiten ' + fmt(M.powerW, 0) + ' W acústicos; la lineal ideal mide L = ' + fmt(M.lineL, 0) + ' m.';
   paintGround(); updateReadout();
 }
 (function legend() {
@@ -362,7 +362,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 function resize() { if (has3D) v.ajustar(); drawChart(); }
 const roGraf = new ResizeObserver(() => drawChart()); roGraf.observe(cv);
 window.addEventListener('resize', resize);
-const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
+const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica', aire: true});
 const parar = [];
 
 // ---------- Audio: el nivel del sonómetro, sin normalizar ----------
@@ -372,6 +372,7 @@ $('pgPlay').addEventListener('click', async () => {
   b.textContent = 'Cargando…'; try { const ok = await audio.play(); if (!b.isConnected) return; b.textContent = ok ? '■ Parar' : '▶ Escuchar'; b.setAttribute('aria-pressed', String(ok)); } catch (e) { if (!b.isConnected) return; b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
 });
 seg('pgFuente', 'f', x => audio.fuente(x));
+seg('pgAire', 'a', x => audio.absorcionAire(x === 'real'));
 $('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
 let clipHasta = 0;
 audio.avisoPico = p => { const ahora = performance.now(); if (p > UMBRAL_LIMITADOR) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
@@ -387,13 +388,13 @@ const practicas = montarPracticas($('pgGuide'), [
   {titulo: 'Lo mismo con la lineal ideal', objetivo: 'Repite la medida doble con la fuente lineal ideal: A a 5 m o más y B al doble (±5 %).',
     ok: e => par(e, 'line') && e.memA.r >= 5 && near(e.memB.r / e.memA.r, 2, 0.1),
     resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB: la mitad que la puntual. La lineal ideal pierde 3 dB por duplicación.'},
-  {titulo: 'Diez veces más lejos', objetivo: 'Fuente puntual: guarda A a cualquier distancia y B a 10 veces esa distancia (±5 %). Compara con el EJ. 52.',
-    ok: e => par(e, 'point') && near(e.memB.r / e.memA.r, 10, 0.5),
-    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. 20 · log 10 = 20 dB.'},
+  {titulo: 'Tres duplicaciones', objetivo: 'Fuente puntual: guarda A a 10 m y B a 80 m (±2 %). ¿Cuántas veces has doblado la distancia y cuánto ha bajado?',
+    ok: e => par(e, 'point') && near(e.memA.r, 10, 0.2) && near(e.memB.r, 80, 1.6),
+    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. De 10 a 80 m doblas tres veces (20, 40, 80): 3 × 6 = 18 dB.'},
   {titulo: 'Al fondo del festival', objetivo: 'Igual nivel a 10 m. Guarda en A la puntual y en B la lineal ideal, las dos a 80 m (±2 m). ¿Cuánto gana la lineal al fondo?',
     empezar: () => { if (st.exp !== 'nivel') $('pgExp').querySelector('[data-e=nivel]').click(); },
     ok: e => e.memA && e.memB && e.memA.exp === 'nivel' && e.memB.exp === 'nivel' && e.memA.source === 'point' && e.memB.source === 'line' && near(e.memA.r, 80, 2) && near(e.memB.r, 80, 2),
-    resultado: e => 'La lineal ideal da ' + fmt(dif(e)) + ' dB más a 80 m, como la tabla de la diapositiva 57.'},
+    resultado: e => 'La lineal ideal da ' + fmt(dif(e)) + ' dB más a 80 m: al fondo, la lineal reparte la potencia en mucha menos superficie.'},
   {titulo: 'Igual potencia: ¿dónde empatan?', objetivo: 'Igual potencia (10 W, L = 6 m). Busca con el sonómetro la distancia a la que la puntual y la lineal ideal dan el mismo nivel (±0,3 dB). Usa la gráfica.',
     empezar: () => { if (st.exp !== 'potencia') $('pgExp').querySelector('[data-e=potencia]').click(); },
     ok: e => e.exp === 'potencia' && near(levelAt('point', e.r), levelAt('line', e.r), 0.3),

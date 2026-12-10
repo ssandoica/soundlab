@@ -6,18 +6,18 @@ const PI=3.1416;
 const t2=x=>Math.trunc((x+Math.sign(x)*Number.EPSILON*Math.max(1,Math.abs(x)))*100)/100;
 function small(x){if(x===0)return 0;const e=Math.floor(Math.log10(Math.abs(x)));return t2(x/10**e)*10**e;}
 const fmt=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('es-ES',{useGrouping:true,maximumFractionDigits:d});
-function mag(x){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return Math.abs(x)<.001?fmt(x/10**e,2)+' × 10^'+e:Number(x.toPrecision(3)).toLocaleString('es-ES',{useGrouping:true,maximumFractionDigits:12});}
+function mag(x){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return Math.abs(x)<.001?fmt(x/10**e,2)+' × 10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]??'⁻').join(''):Number(x.toPrecision(3)).toLocaleString('es-ES',{useGrouping:true,maximumFractionDigits:12});}
 const choice=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
 const rand=(a,b,r)=>a+Math.min(b-a,Math.floor(r()*(b-a+1)));
 const field=(id,label,unit,exact,shown=exact,alternatives=[],wrong=[])=>({id,label,unit,kind:unit.startsWith('dB')?'db':'linear',exact,shown,alternatives,wrong});
 function display(a){return a.kind==='choice'?a.shown:a.kind==='linear'?mag(a.shown):fmt(a.shown);}
-function make(id,lab,level,reference,title,statement,formula,substitution,fields,why){return {id,lab,level,reference,title,statement,fields,solution:{datos:statement,formula,sustituimos:substitution,resultado:fields.map(a=>a.label+' = '+display(a)+(a.unit?' '+a.unit:'')).join(' · '),porQue:why}};}
+function make(id,lab,level,reference,title,statement,formula,substitution,fields,why){return {id,lab,level,title,statement,fields,solution:{datos:statement,formula,sustituimos:substitution,resultado:fields.map(a=>a.label+' = '+display(a)+(a.unit?' '+a.unit:'')).join(' · '),porQue:why}};}
 const round1=x=>Math.round(x*10)/10;
 const logT=x=>t2(Math.log10(x));
 const distanceT=(c,L,d1,d2)=>t2(L-t2(c*logT(t2(d2/d1))));
 const totalT=(a,b)=>t2(10*logT(10**t2(a/10)+10**t2(b/10)));
 function intensity(r,level,line){
- const w=choice([.5,1,2,3,5,10,15,20,25,40],r),d=rand(2,35,r),l=rand(2,6,r),s=line?'line':'point';
+ const w=choice(level===1?[5,10,20,40]:[.5,1,2,3,5,10,15,20,25,40],r),d=level===1?choice([2,5,10,20],r):rand(2,35,r),l=rand(2,6,r),s=line?'line':'point';
  const area=t2(line?2*PI*d*l:4*PI*d*d),ex=F.intensityAt(s,w,d,l),v=small(w/area);
  const st='Una fuente '+(line?'lineal ideal de '+l+' m de longitud':'puntual ideal')+' emite '+fmt(w)+' W acústicos. Calcula la intensidad a '+d+' m.';
  const fields=[field('intensity','I','W/m²',ex,v,[small(ex)],[{value:w,feedback:'La potencia debe dividirse entre la superficie.'}])];
@@ -140,7 +140,7 @@ function duplication(r,level,compare=true){
  d1+' → '+Array.from({length:n},(_,i)=>d1*2**(i+1)).join(' → ')+' m; '+n+' duplicación'+(n===1?'':'es')+'. '+types.map(s=>(s==='point'?'Puntual':'Lineal')+': '+L+' − '+n+' × '+(s==='point'?6:3)).join('; '),fields,'La fuente lineal ideal pierde menos nivel con la distancia. Un array real no conserva este comportamiento indefinidamente.');
 }
 function intensityRatio(r,level){
- const line=choice([true,false],r),factor=choice([2,4,8],r),d=rand(2,10,r),divisor=line?factor:factor**2;
+ const line=choice([true,false],r),factor=choice(level===1?[2]:level===2?[2,4]:[4,8,16],r),d=rand(2,10,r),divisor=line?factor:factor**2;
  const opts=[String(divisor),String(line?factor**2:factor),'No cambia'];if(r()<.5)[opts[0],opts[1]]=[opts[1],opts[0]];
  return make('int-ratio','prop',level,14,'Reparto de energía','Una fuente '+(line?'lineal ideal':'puntual ideal')+' emite potencia constante. Pasamos de '+d+' a '+d*factor+' m. ¿Entre cuánto se divide la intensidad?',
  line?'I ∝ 1/r':'I ∝ 1/r²',factor+(line?'':'²')+' = '+divisor,[{id:'ratio',label:'Divisor de intensidad',kind:'choice',unit:'',options:opts,exact:String(divisor),shown:String(divisor),alternatives:[],wrong:[]}],'Al alejarse, la misma potencia se reparte sobre una superficie mayor.');
@@ -156,12 +156,18 @@ function dcSituation(r,level){
  ];
  const q=choice(cases,r);return make('dc-situation','dc',level,'','Escucha y campo sonoro',q[0],'En Dc: directo = reverberante.','Compara la contribución de ambos campos.',[{id:'effect',label:'Respuesta',kind:'choice',unit:'',options:q[1],exact:q[1][q[2]],shown:q[1][q[2]],alternatives:[],wrong:[]}],q[3]);
 }
+function comparePower(r){
+ const w1=choice([2,5,10,20],r),w2=w1*choice([2,3,4],r),d=choice([5,10,15],r),l=choice([2,3,4,5],r);
+ const a=F.intensityAt('point',w1,d),b=F.intensityAt('line',w2,d,l);
+ return make('int-compare-power','prop',3,14,'Compara dos fuentes','Una fuente puntual emite '+w1+' W acústicos y una lineal ideal de '+l+' m emite '+w2+' W acústicos. Calcula la intensidad de cada una a '+d+' m.','I puntual = W/(4πr²); I lineal = W/(2πrL)','Puntual: '+w1+'/(4 × 3,1416 × '+d+'²); lineal: '+w2+'/(2 × 3,1416 × '+d+' × '+l+')',[field('point','I puntual','W/m²',a,small(w1/t2(4*PI*d*d)),[small(a)]),field('line','I lineal','W/m²',b,small(w2/t2(2*PI*d*l)),[small(b)])],'La intensidad depende tanto de la potencia emitida como de la superficie de propagación.');
+}
 const banks={
- prop:{1:[r=>intensity(r,1,false),r=>duplication(r,1,false),r=>intensityRatio(r,1)],2:[r=>intensity(r,2,true),r=>duplication(r,2),r=>intensityRatio(r,2)],3:[r=>intensity(r,3,true),r=>duplication(r,3),r=>intensityRatio(r,3)]},
- dc:{1:[r=>room(r,1,'gain'),r=>room(r,1,'treatment'),r=>room(r,1,'directivity'),r=>dcSituation(r,1)],2:[r=>dcSituation(r,2)],3:[r=>dcSituation(r,3)]},
+ prop:{1:[r=>intensity(r,1,false),r=>duplication(r,1,false),r=>intensityRatio(r,1)],2:[r=>intensity(r,2,true),r=>duplication(r,2),r=>intensityRatio(r,2)],3:[comparePower,r=>duplication(r,3),r=>intensityRatio(r,3)]},
+ dc:{1:[r=>room(r,1,'gain'),r=>room(r,1,'treatment'),r=>room(r,1,'directivity'),r=>dcSituation(r,1)]},
  // Reservados para el futuro laboratorio de decibelios. No accesibles desde prop/dc.
  db:{1:[r=>power(r,1),r=>swl(r,1),r=>sum(r,1),equalSeveral],2:[r=>distance(r,2,true),r=>distance(r,2,false),r=>power(r,2),concertHouse,r=>sum(r,2),threeDistinct],3:[inverse,r=>swl(r,3),chain,distancePower,differentDistances,subtract]}
 };
+export function levelsFor(lab){return ['dc','sala','lab-dc'].includes(lab)?[{id:1,label:'Conceptos y aplicaciones'}]:LEVELS;}
 export function generateExercise(lab,level,rng=Math.random){const key=lab==='festival'||lab==='lab-prop'?'prop':lab==='sala'||lab==='lab-dc'?'dc':lab;const bank=banks[key]?.[Number(level)];if(!bank)throw new RangeError('Laboratorio o nivel desconocido');return choice(bank,rng)(rng);}
 // Locale es-ES: 1.000 = mil, 0.123 = decimal, 1.5 = decimal;
 // la mantisa científica admite punto decimal. El campo determina unidades admitidas.

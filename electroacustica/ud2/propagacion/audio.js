@@ -17,6 +17,7 @@
 const REF_RMS = 0.1;                     // −20 dBFS eficaces: deja ~17 dB de margen a la voz
 const dB = x => 10 ** (x / 20);
 const SR_DESTINO = 48000;
+import {ESTANTES, estantesA} from './aire.js';
 // Nivel del modelo que suena a −20 dBFS eficaces con el volumen de escucha al máximo (0 dB).
 // Elegidos para que el peor caso de cada laboratorio quede al menos 3 dB por debajo de 0 dBFS de pico
 // (lo comprueba pruebas/audio.html): festival 120 dB a 1 m; sala 104 dB de directo a 0,5 m con +12 dB de ganancia.
@@ -82,8 +83,9 @@ const semillaTR = tr => 7 + Math.round(tr * 10);
 export class MotorAudio {
   // offsetDb: nivel del modelo que corresponde a REF_RMS con el volumen de escucha en 0 dB
   // contexto: solo para las pruebas (OfflineAudioContext); en la página se crea al pulsar Escuchar.
-  constructor({offsetDb, fuente = 'voz', conSala = false, contexto = null, escuchaDb = 0}) {
-    Object.assign(this, {offsetDb, fuenteSel: fuente, conSala, ctx: null, contextoFijo: contexto, _ficha: 0, cerrado: false, sonando: false, buffers: {}, modo: 'ambos',
+  // aire: true añade la absorción del aire (solo festival). Con aire false no se crea ningún nodo nuevo.
+  constructor({offsetDb, fuente = 'voz', conSala = false, contexto = null, escuchaDb = 0, aire = false}) {
+    Object.assign(this, {offsetDb, conAire: aire, aireActivo: aire, rAire: 1, fuenteSel: fuente, conSala, ctx: null, contextoFijo: contexto, _ficha: 0, cerrado: false, sonando: false, buffers: {}, modo: 'ambos',
       niv: {directo: -Infinity, reverberante: -Infinity}, escuchaDb, tr: 1, avisoPico: null});
   }
   async _ctx() {
@@ -98,7 +100,17 @@ export class MotorAudio {
     const pre = ctx.createGain(); pre.gain.value = 1 / ENTRADA_MAX;
     const L = this.limitador = ctx.createWaveShaper(); L.curve = curvaLimitador(); L.oversample = '4x';
     this.escucha.connect(this.analizador); this.escucha.connect(pre); pre.connect(L); L.connect(ctx.destination);
-    this.gDir = ctx.createGain(); this.gDir.gain.value = 0; this.gDir.connect(this.escucha);
+    this.gDir = ctx.createGain(); this.gDir.gain.value = 0;
+    if (this.conAire) {
+      // Dos caminos en paralelo desde el directo: ideal (sin filtros) y con absorción del aire (cascada de
+      // highshelf). Se pasa de uno a otro con un fundido; en reposo uno vale exactamente 1 y el otro 0.
+      this.gIdeal = ctx.createGain(); this.gAire = ctx.createGain();
+      this.gIdeal.gain.value = this.aireActivo ? 0 : 1; this.gAire.gain.value = this.aireActivo ? 1 : 0;
+      const g = estantesA(this.rAire, ctx.sampleRate);
+      this.estantes = ESTANTES.map((f, k) => { const b = ctx.createBiquadFilter(); b.type = 'highshelf'; b.frequency.value = f; b.gain.value = g[k]; return b; });
+      this.gDir.connect(this.gIdeal); this.gIdeal.connect(this.escucha);
+      this.estantes.reduce((a, b) => (a.connect(b), b), this.gDir); this.estantes.at(-1).connect(this.gAire); this.gAire.connect(this.escucha);
+    } else this.gDir.connect(this.escucha);
     if (this.conSala) {
       this.conv = [0, 1].map(() => { const c = ctx.createConvolver(); c.normalize = false; const g = ctx.createGain(); g.gain.value = 0; c.connect(g); return {c, g}; });
       this.gRev = ctx.createGain(); this.gRev.gain.value = 0; this.gRev.connect(this.escucha);
@@ -134,6 +146,17 @@ export class MotorAudio {
   stop() { this._ficha++; this._pararFuente(); this.sonando = false; }
   _pararFuente() { if (this.src) { try { this.src.stop(); } catch (e) {} this.src.disconnect(); this.src = null; } }
   async fuente(nombre) { this.fuenteSel = nombre; if (this.sonando) await this.play(); else if (this.ctx && this.conSala) { await this._calibrar(); this._aplicar(); } }
+  // Distancia para la absorción del aire (la del centro acústico). Cambios suaves para que no haya clics.
+  distanciaAire(r) {
+    this.rAire = r; if (!this.ctx || !this.conAire) return;
+    const g = estantesA(r, this.ctx.sampleRate), t = this.ctx.currentTime;
+    this.estantes.forEach((b, k) => b.gain.setTargetAtTime(g[k], t, 0.06));
+  }
+  absorcionAire(activa) {
+    this.aireActivo = activa; if (!this.ctx || !this.conAire) return;
+    const t = this.ctx.currentTime;
+    for (const [p, v] of [[this.gAire.gain, activa ? 1 : 0], [this.gIdeal.gain, activa ? 0 : 1]]) { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + 0.08); }
+  }
   niveles(directo, reverberante = -Infinity) { this.niv = {directo, reverberante}; this._aplicar(); }
   modoEscucha(m) { this.modo = m; this._aplicar(); }
   volumenEscucha(db) { this.escuchaDb = db; if (this.ctx) this.escucha.gain.setTargetAtTime(dB(db), this.ctx.currentTime, 0.03); }
