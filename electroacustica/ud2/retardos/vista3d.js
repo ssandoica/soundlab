@@ -3,11 +3,12 @@ import {T,crearVisor,caja,mat,matTex,Tubos,lineArray,gente,pantallaLogo,focos} f
 const CY='#36e2e8',OR='#ffa44a',WHITE='#e9f6ff';
 const names={torre:'Festival',teatro:'Teatro',eco:'Eco',micros:'Dos micros'};
 export function montar(host,change){
- let v=null,kind=null,objects={},labels=[],waves=[],footprints=[],drag=null,st=null,dead=false,cut=false,ortho=null,cutWidth=0,cutX=0,cutY=0,cutModel=null,cutTime=null,decor=[],cutOnly=[],normalFog=null,normalShadows=false,micPaths=[];
+ let v=null,kind=null,objects={},labels=[],waves=[],footprints=[],drag=null,st=null,dead=false,cut=false,ortho=null,cutWidth=0,cutX=0,cutY=0,cutModel=null,cutTime=null,decor=[],cutOnly=[],normalFog=null,normalShadows=false,micPaths=[],cutSceneKey='',cutDrawKey='',crowdMeshes=[],cutCrowd=[];
  const canvasHost=document.createElement('div');canvasHost.style.cssText='position:absolute;inset:0;touch-action:none;z-index:0';
  host.append(canvasHost);
  const drawing=document.createElement('canvas');drawing.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:1;background:transparent';host.append(drawing);
  const overlay=document.createElement('div');overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2';host.append(overlay);
+ const clock=document.createElement('span');clock.style.cssText='position:absolute;right:10px;top:10px;z-index:5;pointer-events:none;background:#101921ed;color:#d9ebf5;border:1px solid #536a7b;border-radius:5px;padding:5px 8px;font:700 12px system-ui;display:none';host.append(clock);
  const bar=document.createElement('div');bar.style.cssText='position:absolute;top:8px;left:8px;display:flex;gap:5px;z-index:3';
  host.append(bar);
  const btn=(name,fn)=>{const b=document.createElement('button');b.type='button';b.className='dl-ic';b.textContent=name;b.onclick=fn;bar.append(b);return b};
@@ -48,9 +49,12 @@ export function montar(host,change){
  const frame=new T.Group();for(const x of [-13.4,-.6])caja(.5,13.5,.5,medio,x,7.5,0,frame);caja(14,1.5,.45,claro,-7,.75,0,frame);caja(14.6,.35,.45,medio,-7,14.4,0,frame);caja(.4,12,.45,oscuro,-13.8,7.5,0,frame);frame.visible=false;v.scene.add(frame);cutOnly.push(frame);}
  function crowd(){
    const narrow=Math.min(window.innerWidth,window.innerHeight)<600;
-   gente(v,{n:narrow?1200:2200,mira:[-2,0],semilla:5,
+   crowdMeshes=gente(v,{n:narrow?1200:2200,mira:[-2,0],semilla:5,
      dentro:rnd=>{const x=5+Math.pow(rnd(),1.6)*85,z=(rnd()*2-1)*Math.min(44,14+x*.42);return Math.abs(z)<1.2?null:[x,z]},
      arriba:x=>x<30?.3:x<55?.1:.03});
+   // Keep the exact original instances in the cross-section, but omit all off-slice people from GPU work.
+   const matrix=new T.Matrix4(),color=new T.Color(),pos=new T.Vector3(),rot=new T.Quaternion(),sc=new T.Vector3();
+   cutCrowd=crowdMeshes.map(src=>{const keep=[];for(let i=0;i<src.count;i++){src.getMatrixAt(i,matrix);matrix.decompose(pos,rot,sc);if(Math.abs(pos.z)<=2.9)keep.push(i)}const dst=new T.InstancedMesh(src.geometry,src.material,keep.length);keep.forEach((i,j)=>{src.getMatrixAt(i,matrix);dst.setMatrixAt(j,matrix);if(src.instanceColor){src.getColorAt(i,color);dst.setColorAt(j,color)}});dst.visible=false;v.scene.add(dst);return dst});
  }
  // Tight perspective fit from actual extents, independently for each camera.
  function fitView(name,points,target,dir,marginX=.94,marginY=.82){
@@ -77,7 +81,7 @@ export function montar(host,change){
  let seed=3;const occupied=positions.filter(([x])=>{seed=seed*16807%2147483647;return seed/2147483647<.42-(x-3)*.012}).map(([x,z])=>[x+.06,z]);
  gente(v,{puntos:occupied,sentado:true,giro:.15,mira:[-40,0],semilla:9,colores:['#5d6b7c','#6a5a78','#4f6152','#7a5c4e','#3f4a5c','#8a8170','#56636b','#384150']});
  }
- function make(p){v?.destruir();overlay.replaceChildren();labels=[];waves=[];footprints=[];objects={};decor=[];cutOnly=[];micPaths=[];kind=p;cut=false;ortho=null;cutWidth=0;
+ function make(p){v?.destruir();overlay.replaceChildren();labels=[];waves=[];footprints=[];objects={};decor=[];cutOnly=[];micPaths=[];crowdMeshes=[];cutCrowd=[];cutSceneKey='';cutDrawKey='';kind=p;cut=false;ortho=null;cutWidth=0;
  v=crearVisor(canvasHost,{fondo:'#0e161d',niebla:[220,420],sombras:true});if(!v)return false;
  v.renderer.domElement.style.cssText='display:block;width:100%;height:100%;max-width:100%;touch-action:none';
  // Directional-light shadow camera is a genuine OrthographicCamera in the bundled Three build.
@@ -106,7 +110,7 @@ export function montar(host,change){
  v.alejarMovil=festival?1:.45;v.controls.minDistance=p==='micros'?.3:2;v.controls.maxDistance=280;
  v.definirVistas({perspectiva:{pos,tgt:[mid,h,0]},lateral:{pos:[mid,h+span*.07,span*.99],tgt:[mid,h,0]},cenital:{pos:[mid,span*1.1,.01],tgt:[mid,0,0]}});v.ajustar();fitCurrent();v.vista('perspectiva',true);v.render();
  for(let i=0;i<16;i++){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(129*3),3));const l=new T.Line(geo,new T.LineBasicMaterial({color:CY,transparent:true,opacity:.8,depthWrite:false,toneMapped:false}));l.frustumCulled=false;l.visible=false;scene.add(l);waves.push(l);if(festival){l.material.depthTest=false;l.material.blending=T.AdditiveBlending;l.renderOrder=8;const ring=new T.Mesh(new T.RingGeometry(.985,1,128),new T.MeshBasicMaterial({color:CY,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=4;ring.visible=false;scene.add(ring);footprints.push(ring)}}
- v.hooks.push(()=>{const w=canvasHost.clientWidth,h=canvasHost.clientHeight;const camera=cut?ortho:v.camera;if(cut){sizeCut();drawCut(w,h)}camera.updateMatrixWorld(true);note.style.display=w<480?'none':'';const occupied=[];for(const a of labels){if(a.el.style.display==='none')continue;const p=a.group.position.clone();p.y+=a.y;p.project(camera);const aw=a.el.offsetWidth,ah=a.el.offsetHeight;let x=Math.max(aw/2+5,Math.min(w-aw/2-5,(p.x*.5+.5)*w)),y=Math.max(ah+48,Math.min(h-8,(-p.y*.5+.5)*h));for(const q of occupied){if(Math.abs(x-q.x)<(aw+q.aw)/2+5&&Math.abs(y-q.y)<Math.max(ah,q.ah)+4)y=Math.min(h-8,q.y+ah+5)}occupied.push({x,y,aw,ah});a.el.style.left=x+'px';a.el.style.top=y+'px';a.el.style.visibility=p.z>1||Math.abs(p.x)>1.08||Math.abs(p.y)>1.08?'hidden':'visible'}return false});
+ v.hooks.push(()=>{const w=canvasHost.clientWidth,h=canvasHost.clientHeight;const camera=cut?ortho:v.camera;if(cut){sizeCut();paintCut(w,h)}camera.updateMatrixWorld(true);note.style.display=w<480?'none':'';const occupied=[];for(const a of labels){if(a.el.style.display==='none')continue;const p=a.group.position.clone();p.y+=a.y;p.project(camera);const aw=a.el.offsetWidth,ah=a.el.offsetHeight;let x=Math.max(aw/2+5,Math.min(w-aw/2-5,(p.x*.5+.5)*w)),y=Math.max(ah+48,Math.min(h-8,(-p.y*.5+.5)*h));for(const q of occupied){if(Math.abs(x-q.x)<(aw+q.aw)/2+5&&Math.abs(y-q.y)<Math.max(ah,q.ah)+4)y=Math.min(h-8,q.y+ah+5)}occupied.push({x,y,aw,ah});a.el.style.left=x+'px';a.el.style.top=y+'px';a.el.style.visibility=p.z>1||Math.abs(p.x)>1.08||Math.abs(p.y)>1.08?'hidden':'visible'}return false});
  const cv=v.renderer.domElement;cv.style.touchAction='none';const plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
  const pointers=new Map();let pan=false,pinch=0,offsetX=0,offsetZ=0,dragPlane=plane,dragPointer=null;
  const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -144,10 +148,11 @@ export function montar(host,change){
  function setCut(on){if(cut===on)return;cut=on;v.controls.enabled=!on;v.tween=null;v.scene.fog=on?null:normalFog;v.renderer.shadowMap.enabled=on?false:normalShadows;
  // Clip to a real longitudinal slice; retain centre aisle, PA, delay and draggable characters.
  const slice=kind==='micros'?2:2.6;v.renderer.localClippingEnabled=on;v.renderer.clippingPlanes=on?[new T.Plane(new T.Vector3(0,0,1),slice),new T.Plane(new T.Vector3(0,0,-1),slice)]:[];
- decor.forEach(o=>o.visible=!on);cutOnly.forEach(o=>o.visible=on);drawing.style.display=on?'block':'none';viewButtons.forEach(b=>b.style.display=on?'none':'');cutButtons.forEach(b=>b.style.display=on?'':'none');
+ decor.forEach(o=>o.visible=!on);cutOnly.forEach(o=>o.visible=on);crowdMeshes.forEach(o=>o.visible=!on);cutCrowd.forEach(o=>o.visible=on);cutSceneKey='';cutDrawKey='';clock.style.display='none';drawing.style.display=on?'block':'none';viewButtons.forEach(b=>b.style.display=on?'none':'');cutButtons.forEach(b=>b.style.display=on?'':'none');
  note.textContent=on?'Corte a escala · arrastra el fondo para desplazar · pellizca o usa +/−':'Arrastra los elementos · gira desde el fondo';
  if(on)resetCut();v.pedir()
  }
+ function paintCut(w,h){const key=[w,h,cutX,cutY,cutWidth,cutTime,st?.hidden,st?.dT,st?.dL,st?.dW,st?.dM,st?.m1,st?.m2,st?.m1Angle,st?.m2Angle,st?.T,st?.dly,st?.mdly,st?.byp,st?.tone,st?.freq].join('|');if(key===cutDrawKey)return;cutDrawKey=key;drawCut(w,h)}
  function drawCut(w,h){
  if(!w||!h||!cutWidth||!cutModel)return;
  const dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(h*dpr);if(drawing.width!==W||drawing.height!==H){drawing.width=W;drawing.height=H}
@@ -159,13 +164,12 @@ export function montar(host,change){
  if(!s.hidden){g.fillStyle='#a5b6c4';g.font='10px system-ui';g.textAlign='center';g.strokeStyle='#516674';for(let x=Math.ceil(lo/step)*step;x<=hi+1e-8;x+=step){const px=X(x);g.beginPath();g.moveTo(px,ground);g.lineTo(px,ground+5);g.stroke();if(x>=-1e-8)g.fillText(fmt(x)+' m',px,ground+16)}
  const dims=kind==='micros'?[[0,objects.m1.position.x,OR],[0,objects.m2.position.x,CY]]:kind==='eco'?[[0,s.dW,OR]]:kind==='medida'?[[0,s.dM,CY]]:[[0,s.dL,CY],[s.dT,s.dL,OR]];
  dims.forEach(([p,q,col],i)=>{const y=ground+41+i*22,x0=X(p),x1=X(q);g.strokeStyle=col;g.fillStyle=col;g.beginPath();g.moveTo(x0,y-3);g.lineTo(x0,y+3);g.moveTo(x0,y);g.lineTo(x1,y);g.moveTo(x1,y-3);g.lineTo(x1,y+3);g.stroke();g.font='bold 10px system-ui';const d=kind==='micros'?(i===0?s.m1:s.m2):Math.abs(q-p);g.fillText(fmt(d)+' m · '+fmt(d/m.c*1000)+' ms',Math.max(49,Math.min(w-49,(x0+x1)/2)),y-6)})}
- if(kind==='eco'){g.strokeStyle='#c5d0da';g.lineWidth=3;g.beginPath();g.moveTo(X(s.dW),Y(6));g.lineTo(X(s.dW),ground);g.stroke()}if(t==null)return;
- g.fillStyle='#b8cbd8';g.font='11px system-ui';g.textAlign='right';g.fillText('t = '+fmt(Math.max(0,t))+' ms',w-10,32);
+ if(kind==='eco'){g.strokeStyle='#c5d0da';g.lineWidth=3;g.beginPath();g.moveTo(X(s.dW),Y(6));g.lineTo(X(s.dW),ground);g.stroke()}clock.style.display=t==null?'none':'block';clock.textContent=t==null?'':'t = '+fmt(Math.max(0,t))+' ms';if(t==null)return;
  g.save();g.beginPath();g.rect(0,0,w,Math.min(h,Math.max(0,ground+1)));g.clip();
- function arc(x,r,col,clipX=null,alpha=.9){if(!(r>0)||!Number.isFinite(r))return;g.save();if(clipX!=null){g.beginPath();g.rect(0,0,Math.max(0,Math.min(w,X(clipX))),h);g.clip()}g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=2.5;g.beginPath();g.arc(X(x),Y(ey),r*scale,0,Math.PI*2);g.stroke();if(fest){const py=Y(ey);for(const q of [x-r,x+r]){const px=X(q);if(px>=0&&px<=w){g.beginPath();g.moveTo(px,py-5);g.lineTo(px,py+5);g.stroke()}}}g.restore()}
+ function arc(x,r,col,clipX=null,alpha=.9,y=ey){if(!(r>0)||!Number.isFinite(r))return;g.save();if(clipX!=null){g.beginPath();g.rect(0,0,Math.max(0,Math.min(w,X(clipX))),h);g.clip()}g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=2.5;g.beginPath();g.arc(X(x),Y(y),r*scale,0,Math.PI*2);g.stroke();if(fest){const py=Y(y);for(const q of [x-r,x+r]){const px=X(q);if(px>=0&&px<=w){g.beginPath();g.moveTo(px,py-5);g.lineTo(px,py+5);g.stroke()}}}g.restore()}
  const radius=e=>(t-e)*m.c/1000;
  if(kind==='eco'){const r=radius(0);arc(0,r,CY,s.dW,r>s.dW?.5:1);if(r>s.dW)arc(2*s.dW,r,OR,s.dW)}
- else{const sources=kind==='micros'||kind==='medida'?[[0,0,CY]]:[[0,0,CY],[s.dT,m.ch[1].emit||0,OR]];for(const [x,e,col] of sources){let r=radius(e);if(s.tone){const lam=m.c/s.freq,max=Math.hypot(cutWidth,cutWidth*h/w);r-=Math.max(0,Math.ceil((r-max)/lam))*lam;if(lam*scale>=3)for(let i=0;i<8&&r>0;i++,r-=lam)arc(x,r,col,null,.48)}else arc(x,r,col)}}
+ else{const sources=kind==='micros'?[[0,0,CY,ey]]:kind==='medida'?[[0,0,CY,11.1]]:[[0,0,CY,fest?11.1:ey],[s.dT,m.ch[1].emit||0,OR,fest?7.9:ey]];for(const [x,e,col,y] of sources){let r=radius(e);if(s.tone){const lam=m.c/s.freq,max=Math.hypot(cutWidth,cutWidth*h/w);r-=Math.max(0,Math.ceil((r-max)/lam))*lam;if(lam*scale>=3)for(let i=0;i<8&&r>0;i++,r-=lam)arc(x,r,col,null,.48,y)}else arc(x,r,col,null,.95,y)}}
  if(!s.tone){const flash=(x,arrival,col)=>{const dt=t-arrival,duration=Math.max(.12,Math.max(...m.ch.map(c=>c.arr))*.045);if(dt>=0&&dt<duration){g.save();g.globalAlpha=1-dt/duration;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(X(x),Y(ey),7+12*dt/duration,0,Math.PI*2);g.stroke();g.restore()}};
  if(kind==='micros'){flash(objects.m1.position.x,m.ch[1].capt,OR);flash(objects.m2.position.x,m.ch[0].capt,CY)}else if(kind==='eco'){flash(0,m.ch[1].arr,OR)}else if(kind==='medida'){flash(s.dM,m.ch[1].arr,OR)}else{flash(s.dL,m.ch[0].arr,CY);flash(s.dL,m.ch[1].arr,OR)}}
  g.restore();
@@ -181,6 +185,6 @@ export function montar(host,change){
  if(s.p==='eco'){const r=rad(0);if(r<=s.dW)wave(i++,0,r,CY,y,s.dW);else{wave(i++,0,r,CY,y,s.dW,.25);/* Reflected front is an arc from the image source; no physical emitter at the wall. */const l=waves[i++],a=l.geometry.attributes.position;let angle=Math.acos(Math.min(1,s.dW/r));for(let j=0;j<=128;j++){const q=Math.PI-angle+2*angle*j/128;a.setXYZ(j,2*s.dW+r*Math.cos(q),y,r*Math.sin(q))}a.needsUpdate=true;l.material.color.set(OR);l.material.opacity=.95;l.visible=true}}
  else{const src=s.p==='micros'||s.p==='medida'?[[0,0,CY]]:[[0,0,CY],[s.dT,m.ch[1].emit||0,OR]];for(const [x,e,col] of src){const r=rad(e);if(s.tone){const lam=c/s.freq;const max=s.p==='micros'?2:Math.max(30,s.dL+15);let rr=r-Math.max(0,Math.ceil((r-max)/lam))*lam;for(let n=0;n<8&&rr>0;n++,rr-=lam)wave(i++,x,rr,col,y,null,.48)}else wave(i++,x,r,col,y,null,.9)}}
  }
- if(cut){sizeCut();drawCut(canvasHost.clientWidth,canvasHost.clientHeight)}v.pedir();return true}
+ if(cut){sizeCut();paintCut(canvasHost.clientWidth,canvasHost.clientHeight);const key=[kind,s.dT,s.dL,s.dW,s.dM,s.m1,s.m2,s.m1Angle,s.m2Angle,cutX,cutY,cutWidth].join('|');if(key!==cutSceneKey){cutSceneKey=key;v.pedir()}}else v.pedir();return true}
  return {update,destroy(){dead=true;v?.destruir();v=null;host.replaceChildren()}};
 }
