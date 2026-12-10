@@ -1,8 +1,8 @@
-/* SoundLab · UD2 · Distancia crítica · Sala en 3D (Claude)
+/* SoundLab · UD2 · Distancia crítica · Sala de conferencias en 3D (Claude)
    Modelo de los apuntes (diap. 74–77): el directo baja 6 dB al doblar la distancia, el reverberante
    es igual en toda la sala, el total es su suma energética y la distancia crítica es donde se cruzan.
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
-   Los niveles de cada sala son DATOS DIDÁCTICOS, no mediciones. Audio: pendiente. */
+   Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones. Audio: pendiente. */
 import {T, crearVisor, caja, mat, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
@@ -10,15 +10,15 @@ import {montarEjercicios} from './ejercicios-ui.js';
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
 // rev: nivel reverberante (igual en toda la sala). tr: tiempo de reverberación orientativo (solo informativo).
-const SALA = {nombre: 'Aula', ancho: 9, fondo: 7, alto: 3, directo1m: 80,
+const SALA = {nombre: 'Sala de conferencias', ancho: 14, fondo: 10, alto: 5, directo1m: 80,
   tratamientos: {
-    sin: {nombre: 'Sin tratar', rev: 80, tr: 1.2},
-    cortinas: {nombre: 'Con cortinas', rev: 76, tr: 0.9},
-    tratada: {nombre: 'Tratada', rev: 71, tr: 0.5},
+    sin: {nombre: 'Sin tratar', rev: 77, tr: 1.6},
+    cortinas: {nombre: 'Con cortinas', rev: 73, tr: 1.1},
+    tratada: {nombre: 'Tratada', rev: 69, tr: 0.6},
   }};
 const DIRECTIVIDAD = {omni: {nombre: 'Omnidireccional', db: 0}, directivo: {nombre: 'Directivo', db: 6}};
-const SRC = {x: 0.9, z: 0, y: 1.45};
-const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 4.5, z: 1.2}, mapa: true};
+const SRC = {x: 2.9, z: -3.4, y: 2.3};
+const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 8.5, z: 0.6}, mapa: true};
 
 const fmt = (v, d = 1) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
 const $ = id => document.getElementById(id);
@@ -28,83 +28,111 @@ function datos(r) {
   return roomAt({directAt1mDb: SALA.directo1m + DIRECTIVIDAD[st.dir].db + st.ganancia, reverberantLevelDb: t.rev + st.ganancia, distanceM: r});
 }
 
-// ---------- Escena ----------
+// ---------- Escena: sala de conferencias ----------
 const host = $('pgCanvas');
-const v = crearVisor(host, {fondo: '#10161d', niebla: [60, 140]});
+const v = crearVisor(host, {fondo: '#10161d', niebla: [70, 160]});
 const has3D = !!v;
 const S = {};
 const W = SALA.ancho, D = SALA.fondo, H = SALA.alto;
+const madera = () => mat('#6b4a33', 0.62), yeso = () => mat('#b9b2a6', 0.95);
 
-function pared(w, h, m, pos, rotY) {          // plano que mira hacia dentro: desde fuera no se ve y deja ver el interior
-  const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.y = rotY; o.receiveShadow = true; v.scene.add(o); return o;
-}
+// Cada pared es un grupo con su normal hacia dentro. Se oculta entero (con sus paneles, cortinas y
+// zócalo) cuando la cámara queda detrás: así se ve el interior desde cualquier ángulo y los elementos
+// pueden tener grosor real.
+const PAREDES = [];
+function grupoPared(punto, normal) { const g = new T.Group(); v.scene.add(g); PAREDES.push({g, p: new T.Vector3(...punto), n: new T.Vector3(...normal)}); return g; }
+function plano(w, h, m, pos, rot, padre) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.set(...rot); o.receiveShadow = true; padre.add(o); return o; }
+
 if (has3D) {
-  const yeso = new T.MeshStandardMaterial({color: '#cfc8bb', roughness: 0.95});
-  const suelo = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({color: '#7d776c', roughness: 0.85}));
-  suelo.rotation.x = -Math.PI / 2; suelo.position.set(W / 2, 0, 0); suelo.receiveShadow = true; v.scene.add(suelo);
-  pared(D, H, yeso, [0, H / 2, 0], Math.PI / 2);                 // frontal (pizarra)
-  pared(D, H, yeso, [W, H / 2, 0], -Math.PI / 2);                // fondo
-  pared(W, H, yeso, [W / 2, H / 2, -D / 2], 0);                  // ventanas
-  pared(W, H, yeso, [W / 2, H / 2, D / 2], Math.PI);             // pasillo
-  const techo = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshStandardMaterial({color: '#e4e0d8', roughness: 1}));
-  techo.rotation.x = Math.PI / 2; techo.position.set(W / 2, H, 0); v.scene.add(techo);
-  const base = new T.Mesh(new T.BoxGeometry(W + 0.4, 0.3, D + 0.4), mat('#2a2f36', 1)); base.position.set(W / 2, -0.16, 0); v.scene.add(base);
+  v.alejarMovil = 0.45; v.controls.minDistance = 2; v.controls.maxDistance = 60;
+  // Suelo de madera (escenario) y moqueta (público)
+  const moqueta = new T.Mesh(new T.PlaneGeometry(W, D), mat('#3a3f4a', 1)); moqueta.rotation.x = -Math.PI / 2; moqueta.position.set(W / 2, 0, 0); moqueta.receiveShadow = true; v.scene.add(moqueta);
+  const base = new T.Mesh(new T.BoxGeometry(W + 0.5, 0.4, D + 0.5), mat('#22272e', 1)); base.position.set(W / 2, -0.21, 0); v.scene.add(base);
 
-  // Pizarra, mesa del profesor, ventanas y pupitres
-  caja(0.05, 1.2, 3.6, mat('#29413a', 0.6), 0.03, 1.6, 0.6, v.scene);
-  caja(0.8, 0.75, 1.6, mat('#7a6048', 0.7), 1.7, 0.375, -1.8, v.scene);
-  for (let i = 0; i < 3; i++) {
-    const vid = new T.Mesh(new T.PlaneGeometry(1.8, 1.4), new T.MeshStandardMaterial({color: '#bcd6ea', emissive: '#7da3c2', emissiveIntensity: 0.6, roughness: 0.2}));
-    vid.position.set(2.2 + i * 2.6, 1.75, -D / 2 + 0.01); v.scene.add(vid);
+  // Paredes
+  const fr = grupoPared([0, H / 2, 0], [1, 0, 0]), fo = grupoPared([W, H / 2, 0], [-1, 0, 0]);
+  const iz = grupoPared([W / 2, H / 2, -D / 2], [0, 0, 1]), de = grupoPared([W / 2, H / 2, D / 2], [0, 0, -1]);
+  const te = grupoPared([W / 2, H, 0], [0, -1, 0]);
+  plano(D, H, mat('#2b3038', 0.9), [0, H / 2, 0], [0, Math.PI / 2, 0], fr);
+  plano(D, H, yeso(), [W, H / 2, 0], [0, -Math.PI / 2, 0], fo);
+  plano(W, H, yeso(), [W / 2, H / 2, -D / 2], [0, 0, 0], iz);
+  plano(W, H, yeso(), [W / 2, H / 2, D / 2], [0, Math.PI, 0], de);
+  plano(W, D, mat('#2a2e35', 1), [W / 2, H, 0], [Math.PI / 2, 0, 0], te);
+  // Zócalo de listones de madera en los laterales y el fondo (siempre presente: es la sala)
+  for (const [g, eje, s] of [[iz, 'x', 1], [de, 'x', -1], [fo, 'z', 1]]) {
+    const largo = eje === 'x' ? W : D;
+    for (let i = 0; i < largo / 0.12; i++) {
+      const t = -largo / 2 + 0.06 + i * 0.12;
+      const b = new T.Mesh(new T.BoxGeometry(eje === 'x' ? 0.07 : 0.04, 1.25, eje === 'x' ? 0.04 : 0.07), madera()); b.castShadow = false;
+      if (g === iz) b.position.set(W / 2 + t, 0.63, -D / 2 + 0.03); else if (g === de) b.position.set(W / 2 + t, 0.63, D / 2 - 0.03); else b.position.set(W - 0.03, 0.63, t);
+      g.add(b);
+    }
   }
-  const mesas = new T.InstancedMesh(new T.BoxGeometry(0.55, 0.05, 1.2), mat('#a58a68', 0.7), 30);
-  const sillas = new T.InstancedMesh(new T.BoxGeometry(0.42, 0.45, 0.42), mat('#3d4a5a', 0.8), 60);
-  const o = new T.Object3D(); let km = 0, ks = 0;
-  for (let f = 0; f < 5; f++) for (let c = 0; c < 3; c++) {
-    const x = 3.1 + f * 1.15, z = -2.2 + c * 2.1;
-    if (km < 30) { o.position.set(x, 0.74, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); mesas.setMatrixAt(km++, o.matrix); }
-    for (const dz of [-0.3, 0.3]) { o.position.set(x + 0.45, 0.23, z + dz); o.updateMatrix(); sillas.setMatrixAt(ks++, o.matrix); }
+  // Pantalla de proyección en la pared frontal y luminarias en el techo
+  caja(0.06, 2.6, 4.6, mat('#e9ecef', 0.5), 0.05, 2.6, 0.6, fr);
+  caja(0.04, 2.8, 4.8, mat('#15181c', 0.6), 0.02, 2.6, 0.6, fr);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) caja(1.2, 0.05, 0.25, new T.MeshStandardMaterial({color: '#fff5e0', emissive: '#ffe9c4', emissiveIntensity: 1.2}), 4 + i * 3.5, H - 0.03, -2 + j * 4, te);
+
+  // Escenario con atril
+  caja(3.2, 0.5, D - 1, mat('#4a3526', 0.6), 1.6, 0.25, 0, v.scene);
+  caja(3.22, 0.04, D - 0.98, mat('#2a1d14', 0.4), 1.6, 0.52, 0, v.scene);
+  const atril = new T.Group(); atril.position.set(1.9, 0.5, -1.4); atril.rotation.y = -0.25; v.scene.add(atril);
+  caja(0.45, 1.05, 0.6, madera(), 0, 0.53, 0, atril);
+  const tapa = caja(0.55, 0.04, 0.68, mat('#3a2a1e', 0.5), 0.05, 1.1, 0, atril); tapa.rotation.z = -0.3;
+  new Tubos(0.008, '#1b1e22').seg([0.1, 1.1, 0.2], [0.35, 1.45, 0.15]).construir(atril);
+  const capsula = new T.Mesh(new T.CylinderGeometry(0.015, 0.012, 0.07, 10), mat('#1b1e22', 0.4, 0.6)); capsula.position.set(0.37, 1.47, 0.15); capsula.rotation.z = 1.2; atril.add(capsula);
+
+  // Butacas en filas con pasillo central
+  const n = 9 * 14, asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), mat('#3b4a63', 0.95), n);
+  const respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.62, 0.5), mat('#3b4a63', 0.95), n);
+  const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n * 2);
+  const pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
+  const o = new T.Object3D(); let k = 0;
+  for (let f = 0; f < 9; f++) for (let c = 0; c < 14; c++) {
+    const x = 4.6 + f * 0.95, z = -D / 2 + 0.9 + c * 0.56 + (c >= 7 ? 1.1 : 0);
+    const put = (im, i, px, py, pz) => { o.position.set(px, py, pz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
+    put(asiento, k, x, 0.45, z); put(respaldo, k, x + 0.27, 0.78, z); put(pie, k, x, 0.21, z);
+    put(brazos, 2 * k, x, 0.65, z - 0.27); put(brazos, 2 * k + 1, x, 0.65, z + 0.27); k++;
   }
-  mesas.count = km; sillas.count = ks; mesas.castShadow = sillas.castShadow = true; v.scene.add(mesas, sillas);
-  const patas = new Tubos(0.018, '#6b737d');
-  for (let f = 0; f < 5; f++) for (let c = 0; c < 3; c++) { const x = 3.1 + f * 1.15, z = -2.2 + c * 2.1;
-    for (const a of [-0.22, 0.22]) for (const b of [-0.55, 0.55]) patas.seg([x + a, 0, z + b], [x + a, 0.72, z + b]); }
-  patas.construir(v.scene);
+  for (const im of [asiento, respaldo, brazos, pie]) { im.castShadow = im.receiveShadow = true; v.scene.add(im); }
 
-  // Acondicionamiento: cortinas y paneles absorbentes (solo visual; el nivel lo dan los datos de la sala).
-  // Son planos de una cara que miran hacia dentro, como las paredes: desde fuera desaparecen con su pared.
-  const plano = (w, h, m, pos, rot, padre) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.set(...rot); padre.add(o); return o; };
-  S.cortinas = new T.Group();
-  const tela = new T.MeshStandardMaterial({color: '#6d3a3d', roughness: 0.98}), tela2 = new T.MeshStandardMaterial({color: '#5a2f32', roughness: 0.98});
-  for (let i = 0; i < 64; i++) plano(0.14, 2.5, i % 2 ? tela : tela2, [0.55 + i * 0.13, 1.4, -D / 2 + 0.1 + (i % 2) * 0.05], [0, 0, 0], S.cortinas);
-  for (let i = 0; i < 52; i++) plano(0.14, 2.5, i % 2 ? tela : tela2, [W - 0.1 - (i % 2) * 0.05, 1.4, -D / 2 + 0.2 + i * 0.13], [0, -Math.PI / 2, 0], S.cortinas);
-  v.scene.add(S.cortinas);
-  S.paneles = new T.Group();
-  const panel = new T.MeshStandardMaterial({color: '#4b5f6e', roughness: 1});
-  for (let i = 0; i < 4; i++) plano(1.4, 1.1, panel, [1.6 + i * 2, 1.7, D / 2 - 0.05], [0, Math.PI, 0], S.paneles);       // pared del pasillo
-  for (const x of [0.75, 3.5, 6.1, 8.65]) plano(0.6, 2.2, panel, [x, 1.5, -D / 2 + 0.03], [0, 0, 0], S.paneles);            // entre ventanas
-  plano(W - 0.4, 0.75, panel, [W / 2, 0.55, -D / 2 + 0.03], [0, 0, 0], S.paneles);                                          // zócalo bajo las ventanas
-  for (const z of [-2.6, 3.0]) plano(1.2, 1.6, panel, [0.03, 1.6, z], [0, Math.PI / 2, 0], S.paneles);                         // a los lados de la pizarra
-  for (let i = 0; i < 3; i++) plano(1.6, 1.1, panel, [W - 0.05, 1.7, -2.2 + i * 2.2], [0, -Math.PI / 2, 0], S.paneles);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) plano(1.6, 1.6, panel, [2.6 + i * 2.2, H - 0.3, -1.4 + j * 2.8], [Math.PI / 2, 0, 0], S.paneles);
-  v.scene.add(S.paneles);
+  // Control técnico al fondo: murete, mesa, consola y dos monitores
+  const ctl = new T.Group(); ctl.position.set(W - 1.3, 0, 2.6); v.scene.add(ctl);
+  caja(0.12, 1.05, 3.2, madera(), -0.75, 0.53, 0, ctl);
+  caja(0.8, 0.75, 2.6, mat('#202328', 0.7), 0, 0.38, 0, ctl);
+  const consola = caja(0.6, 0.08, 1.4, mat('#2d343d', 0.4, 0.3), -0.05, 0.8, 0, ctl); consola.rotation.z = 0.12;
+  for (const z of [-0.85, 0.85]) { caja(0.06, 0.32, 0.5, mat('#121417', 0.4), 0.25, 1.0, z, ctl); caja(0.01, 0.26, 0.44, new T.MeshStandardMaterial({color: '#20384a', emissive: '#2d5a78', emissiveIntensity: 0.5}), 0.21, 1.0, z, ctl); }
 
-  // Fuente: caja en pie que siempre apunta al oyente
-  S.fuente = cajaPuntual(); S.fuente.scale.setScalar(0.62); S.fuente.position.set(SRC.x, 0, SRC.z); v.scene.add(S.fuente);
-  // Oyente: el sonómetro amarillo del kit
-  S.oy = sonometro(); S.oy.grupo.scale.setScalar(0.7); v.scene.add(S.oy.grupo);
-  // Círculo de la distancia crítica y su etiqueta
-  const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * 6.2832; pts.push(new T.Vector3(Math.cos(a), 0, Math.sin(a))); }
-  S.dc = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: '#f6ecd6', dashSize: 0.05, gapSize: 0.035, toneMapped: false}));
-  S.dc.computeLineDistances(); S.dc.position.set(SRC.x, 0.04, SRC.z); v.scene.add(S.dc);
+  // Acondicionamiento (solo visual; el nivel lo dan los datos): cortinas de terciopelo y paneles con grosor
+  S.cortinas = []; S.paneles = [];   // listas (no grupos): cada objeto cuelga de su pared
+  const tel = [mat('#5b2430', 0.98), mat('#4a1d27', 0.98)];
+  for (const [g, z, s] of [[iz, -D / 2, 1], [de, D / 2, -1]]) {
+    const c = new T.Group(); g.add(c); S.cortinas.push(c);
+    for (let i = 0; i < 70; i++) { const p = plano(0.15, H - 1.5, tel[i % 2], [3.4 + i * 0.13, 1.4 + (H - 1.5) / 2 - 0.1, z + s * (0.1 + (i % 2) * 0.06)], [0, s > 0 ? 0 : Math.PI, 0], c); p.material.side = T.DoubleSide; }
+  }
+  { const c = new T.Group(); fo.add(c); for (let i = 0; i < 70; i++) { const p = plano(0.15, H - 0.4, tel[i % 2], [W - 0.1 - (i % 2) * 0.06, (H - 0.4) / 2 + 0.2, -D / 2 + 0.5 + i * 0.13], [0, -Math.PI / 2, 0], c); p.material.side = T.DoubleSide; } S.cortinas.push(c); }
+  const tejido = mat('#5d6d7e', 1), marco = mat('#1e2329', 0.7);
+  const panel = (g, x, y, z, rotY) => { const p = new T.Group(); p.position.set(x, y, z); p.rotation.y = rotY; caja(1.2, 1.5, 0.1, marco, 0, 0, 0, p); caja(1.12, 1.42, 0.11, tejido, 0, 0, 0.01, p); g.add(p); S.paneles.push(p); };
+  for (let i = 0; i < 6; i++) { panel(iz, 3.6 + i * 1.7, 2.4, -D / 2 + 0.08, 0); panel(de, 3.6 + i * 1.7, 2.4, D / 2 - 0.08, Math.PI); }
+  for (let i = 0; i < 4; i++) panel(fo, W - 0.08, 2.4, -3.6 + i * 2.4, -Math.PI / 2);
+  S.setTrat = t => { S.cortinas.forEach(c => c.visible = t === 'cortinas'); S.paneles.forEach(p => p.visible = t === 'tratada'); v.pedir(); };
+
+  // Altavoz profesional en pie a un lado del escenario; apunta siempre al sonómetro
+  S.fuente = cajaPuntual(); S.fuente.scale.setScalar(0.8); S.fuente.position.set(SRC.x, 0.5, SRC.z); v.scene.add(S.fuente);
+  S.oy = sonometro(); S.oy.grupo.scale.setScalar(0.75); v.scene.add(S.oy.grupo);
+  const pts = []; for (let i = 0; i <= 160; i++) { const a = i / 160 * 6.2832; pts.push(new T.Vector3(Math.cos(a), 0, Math.sin(a))); }
+  S.dc = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: '#f6ecd6', dashSize: 0.06, gapSize: 0.04, toneMapped: false}));
+  S.dc.computeLineDistances(); S.dc.position.set(SRC.x, 0.06, SRC.z); v.scene.add(S.dc);
   S.dcTag = etiqueta({escala: 0.1}); v.scene.add(S.dcTag);
   buildMap();
   v.definirVistas({
-    persp: {pos: [11.5, 8.5, 9.5], tgt: [4.2, 0.6, 0]},
-    planta: {pos: [W / 2, 15, 0.01], tgt: [W / 2, 0, 0]},
-    corte: {pos: [W / 2, 1.6, 12], tgt: [W / 2, 1.3, 0]},
+    persp: {pos: [W + 6, 9.5, 11.5], tgt: [W / 2 - 0.5, 0.5, 0]},
+    planta: {pos: [W / 2, 21, 0.01], tgt: [W / 2, 0, 0]},
+    corte: {pos: [W / 2, 2.2, 17], tgt: [W / 2, 1.8, 0]},
   });
-  v.controls.minDistance = 2; v.controls.maxDistance = 40; v.alejarMovil = 0.45;
+  const cam = new T.Vector3();
+  v.hooks.push(() => { cam.copy(v.camera.position); let cambio = false;
+    for (const w of PAREDES) { const ver = cam.clone().sub(w.p).dot(w.n) > 0; if (w.g.visible !== ver) { w.g.visible = ver; cambio = true; } } return cambio; });
 } else {
   $('pgNoGL').hidden = false;
 }
@@ -124,6 +152,7 @@ function buildMap() {
   S.map = {cv, ctx: cv.getContext('2d'), tex: new T.CanvasTexture(cv)}; S.map.tex.colorSpace = T.SRGBColorSpace;
   const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.8, depthWrite: false});
   const p = new T.Mesh(new T.PlaneGeometry(W, D), m); p.rotation.x = -Math.PI / 2; p.position.set(W / 2, 0.02, 0); p.renderOrder = 1; v.scene.add(p); S.map.mesh = p;
+  m.opacity = 0.62;   // más transparente que en el festival: deja ver la moqueta y las butacas debajo
 }
 function paintMap() {
   if (!has3D) return;
@@ -138,7 +167,10 @@ function paintMap() {
 // ---------- Oyente: arrastre ----------
 const floor = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3();
 let drag = false, down = null;
-function aRayo(ray) { if (!ray.ray.intersectPlane(floor, hit)) return; setOyente(Math.min(W - 0.3, Math.max(SRC.x + 0.3, hit.x)), Math.min(D / 2 - 0.3, Math.max(-D / 2 + 0.3, hit.z))); }
+// El sonómetro se mueve por la zona de público (delante del escenario y antes del control técnico)
+const ZONA = {x0: 3.4, x1: W - 2.3, z0: -D / 2 + 0.4, z1: D / 2 - 0.4};
+const enZona = (x, z) => [Math.min(ZONA.x1, Math.max(ZONA.x0, x)), Math.min(ZONA.z1, Math.max(ZONA.z0, z))];
+function aRayo(ray) { if (!ray.ray.intersectPlane(floor, hit)) return; setOyente(...enZona(hit.x, hit.z)); }
 if (has3D) {
   const el = v.renderer.domElement;
   el.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY}; if (v.rayo(e).intersectObject(S.oy.zona).length) { drag = true; v.controls.enabled = false; host.classList.add('dragging'); el.setPointerCapture(e.pointerId); } });
@@ -167,7 +199,7 @@ function actualizar() {
   $('dcQuien').textContent = Math.abs(dr) < 0.5 ? 'Estás en la distancia crítica: directo y sala igualados (+3 dB en el total).'
     : dr > 0 ? 'Dentro de la distancia crítica: manda el directo (' + fmt(dr) + ' dB por encima).'
     : 'Fuera de la distancia crítica: manda la sala (directo ' + fmt(-dr) + ' dB por debajo).';
-  const slider = $('pgDist'); if (document.activeElement !== slider) slider.value = Math.min(8, r).toFixed(2);
+  const slider = $('pgDist'); if (document.activeElement !== slider) slider.value = Math.min(12, r).toFixed(2);
   if (has3D) {
     const dc = q.criticalDistanceM; S.dc.scale.set(dc, 1, dc); S.dc.computeLineDistances();
     const a = Math.atan2(st.oyente.z - SRC.z, st.oyente.x - SRC.x) + 0.6;
@@ -180,7 +212,7 @@ function actualizar() {
 }
 
 const cv = $('pgChart'), cx = cv.getContext('2d'), tip = $('pgTip');
-const CH = {r0: 0.25, r1: 10, l0: 55, l1: 110, padL: 46, padR: 130, padT: 14, padB: 34};
+const CH = {r0: 0.25, r1: 16, l0: 50, l1: 105, padL: 46, padR: 130, padT: 14, padB: 34};
 const COL = {dir: '#338ced', rev: '#e76624', tot: '#00a888'};
 let hoverR = null;
 function geom() {
@@ -195,11 +227,11 @@ function dibujar() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
   const {X, Y} = geom(); cx.font = '11px JetBrains Mono, monospace'; cx.textBaseline = 'middle';
   cx.save(); cx.beginPath(); cx.rect(CH.padL, CH.padT, w - CH.padL - CH.padR, h - CH.padT - CH.padB);
-  for (let l = 60; l <= 110; l += 10) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(CH.padL, Y(l)); cx.lineTo(w - CH.padR, Y(l)); cx.stroke(); }
-  for (const r of [0.25, 0.5, 1, 2, 4, 8]) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(X(r), CH.padT); cx.lineTo(X(r), h - CH.padB); cx.stroke(); }
+  for (let l = 50; l <= 100; l += 10) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(CH.padL, Y(l)); cx.lineTo(w - CH.padR, Y(l)); cx.stroke(); }
+  for (const r of [0.25, 0.5, 1, 2, 4, 8, 16]) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(X(r), CH.padT); cx.lineTo(X(r), h - CH.padB); cx.stroke(); }
   cx.restore();
-  cx.fillStyle = '#a1acc3'; cx.textAlign = 'right'; for (let l = 60; l <= 110; l += 10) cx.fillText(l, CH.padL - 6, Y(l));
-  cx.textAlign = 'center'; for (const r of (w < 560 ? [0.25, 1, 4] : [0.25, 0.5, 1, 2, 4, 8])) cx.fillText(fmt(r, r < 1 ? 2 : 0).replace(/,?0+$/, '') + ' m', X(r), h - CH.padB + 14);
+  cx.fillStyle = '#a1acc3'; cx.textAlign = 'right'; for (let l = 50; l <= 100; l += 10) cx.fillText(l, CH.padL - 6, Y(l));
+  cx.textAlign = 'center'; for (const r of (w < 560 ? [0.25, 1, 4, 16] : [0.25, 0.5, 1, 2, 4, 8, 16])) cx.fillText(fmt(r, r < 1 ? 2 : 0).replace(/,?0+$/, '') + ' m', X(r), h - CH.padB + 14);
   cx.save(); cx.translate(12, (h - CH.padB + CH.padT) / 2); cx.rotate(-Math.PI / 2); cx.fillText('dB SPL', 0, 0); cx.restore();
   // zona de la distancia crítica
   const dc = datos(1).criticalDistanceM, xdc = X(Math.min(CH.r1, Math.max(CH.r0, dc)));
@@ -232,13 +264,20 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; di
 // ---------- Controles ----------
 function seg(id, attr, fn) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $(id).querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); fn(b.dataset[attr]); }); }
 function setView(n, inst) { for (const b of $('pgViews').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === n); if (has3D) v.vista(n, inst); }
-function aplicarTrat() { if (has3D) { S.cortinas.visible = st.trat === 'cortinas'; S.paneles.visible = st.trat === 'tratada'; } paintMap(); actualizar(); }
+function aplicarTrat() { if (has3D) S.setTrat(st.trat); paintMap(); actualizar(); }
 seg('dcTrat', 't', x => { st.trat = x; aplicarTrat(); });
 seg('dcDirSel', 'd', x => { st.dir = x; paintMap(); actualizar(); });
 seg('pgViews', 'v', x => setView(x));
 $('dcGain').addEventListener('input', e => { st.ganancia = +e.target.value; $('dcGainV').textContent = (st.ganancia > 0 ? '+' : st.ganancia < 0 ? '−' : '') + Math.abs(st.ganancia) + ' dB'; paintMap(); actualizar(); });
 $('pgMap').addEventListener('change', e => { if (has3D) { S.map.mesh.visible = e.target.checked; v.pedir(); } $('pgLegend').hidden = !e.target.checked; });
-$('pgDist').addEventListener('input', e => { const r = +e.target.value, a = Math.atan2(st.oyente.z - SRC.z, st.oyente.x - SRC.x); setOyente(SRC.x + r * Math.cos(a), SRC.z + r * Math.sin(a)); });
+$('pgDist').addEventListener('input', e => { const r = +e.target.value, a = Math.atan2(st.oyente.z - SRC.z, st.oyente.x - SRC.x); setOyente(...enZona(SRC.x + r * Math.cos(a), SRC.z + r * Math.sin(a))); });
+// Ir a la distancia crítica: misma dirección, a Dc del altavoz (o lo más cerca posible dentro de la zona de público)
+$('dcIr').addEventListener('click', () => {
+  const dc = datos(1).criticalDistanceM; let a = Math.atan2(st.oyente.z - SRC.z, st.oyente.x - SRC.x);
+  const p = enZona(SRC.x + dc * Math.cos(a), SRC.z + dc * Math.sin(a));
+  if (Math.abs(rOf(...p) - dc) > 0.05) { a = 0.35; const q = enZona(SRC.x + dc * Math.cos(a), SRC.z + dc * Math.sin(a)); setOyente(...q); } else setOyente(...p);
+  $('dcIrNota').textContent = Math.abs(rOf(st.oyente.x, st.oyente.z) - dc) > 0.05 ? 'La distancia crítica cae fuera de la zona de público: el sonómetro se queda en el punto más cercano.' : '';
+});
 (function leyenda() {
   $('pgLegendBar').style.background = 'linear-gradient(90deg,' + [...DIV.fri, DIV.neutro, ...DIV.cal].join(',') + ')';
   $('pgLegendTicks').innerHTML = '<span style="left:0%;transform:none">+12</span><span style="left:50%">0</span><span style="left:100%;transform:translateX(-100%)">−12</span>';

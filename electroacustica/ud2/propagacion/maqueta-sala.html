@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1a24">
-<title>SoundLab · UD2 · Distancia crítica · maqueta 3D de la sala</title>
+<title>SoundLab · UD2 · Distancia crítica · sala de conferencias 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="propagacion.css">
@@ -17,13 +17,13 @@
 
 <main class="pg-wrap" id="pgSala">
   <section class="pg-intro">
-    <h1>Dentro de una sala: directo, reverberante y distancia crítica</h1>
-    <p>Mueve el sonómetro por el aula. Cerca manda el sonido directo; lejos, el de la sala. La distancia crítica es donde los dos se igualan.</p>
+    <h1>Sala de conferencias: directo, reverberante y distancia crítica</h1>
+    <p>Mueve el sonómetro por las butacas. Cerca del altavoz manda el sonido directo; lejos, el de la sala. La distancia crítica es donde los dos se igualan.</p>
   </section>
 
   <section class="pg-stagegrid">
     <div class="pg-view">
-      <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D del aula. Arrastra el sonómetro o usa el control de distancia."></div>
+      <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D de la sala de conferencias. Arrastra el sonómetro o usa el control de distancia."></div>
       <div class="pg-viewbar">
         <div class="pg-seg" id="pgViews" role="group" aria-label="Cámara">
           <button data-v="persp" aria-pressed="true">Perspectiva</button>
@@ -67,8 +67,10 @@
         <div class="pg-meter-head"><span>Sonómetro · total</span><span class="pg-meter-r" id="pgMeterR"></span></div>
         <div class="pg-meter-lcd"><b id="pgMeterL">--</b><small>dB SPL</small></div>
         <label class="pg-range">Distancia al altavoz
-          <input type="range" id="pgDist" min="0.3" max="8" step="0.05" value="3.7" aria-describedby="pgMeterR">
+          <input type="range" id="pgDist" min="0.5" max="12" step="0.05" value="6.6" aria-describedby="pgMeterR">
         </label>
+        <button class="pg-btn dc-ir" id="dcIr">Ir a la distancia crítica</button>
+        <p class="pg-note" id="dcIrNota"></p>
         <dl class="dc-read">
           <dt><i style="background:#338ced"></i>Directo</dt><dd id="dcDir"></dd>
           <dt><i style="background:#e76624"></i>Reverberante</dt><dd id="dcRev"></dd>
@@ -77,7 +79,7 @@
         </dl>
         <p class="dc-quien" id="dcQuien"></p>
       </div>
-      <p class="pg-warn"><b>Datos didácticos</b> Los niveles de cada sala son valores de ejemplo para practicar, no mediciones de un aula real.</p>
+      <p class="pg-warn"><b>Datos didácticos</b> Los niveles de cada acondicionamiento son valores de ejemplo para practicar, no mediciones de una sala real.</p>
     </aside>
   </section>
 

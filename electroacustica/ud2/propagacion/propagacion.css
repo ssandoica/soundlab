@@ -82,3 +82,5 @@ p.pg-warn{margin:0}
 .ex-step{display:grid;grid-template-columns:120px 1fr;gap:10px;font-size:13.5px}
 .ex-step span{color:var(--accent);font-weight:700}.ex-step p{margin:0}
 @media(max-width:560px){.ex-step{grid-template-columns:1fr;gap:2px}.ex-in input{width:120px}}
+.dc-ir{width:100%;margin-top:10px}
+#dcIrNota:empty{display:none}
