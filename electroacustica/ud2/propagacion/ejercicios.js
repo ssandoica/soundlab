@@ -32,7 +32,7 @@ function distance(r,level,compare){
  const fields=types.map(s=>{const c=s==='point'?20:10,ex=F.levelAtDistance(s,L,d1,d2),did=distanceT(c,L,d1,d2),approx=L-(c===20?6:3)*Math.log2(factor);return field(s,compare?(s==='point'?'Puntual':'Lineal ideal'):'Nivel final','dB SPL',ex,level===1?approx:round1(ex),[did],[{value:L+F.distanceLossDb(s,d1,d2),feedback:'Al alejarte, resta la pérdida al nivel de partida.'}]);});
  const st=(compare?'Una fuente puntual y otra lineal ideal dan ':'Una fuente '+(types[0]==='point'?'puntual':'lineal ideal')+' da ')+L+' dB SPL a '+fmt(d1)+' m. ¿Qué nivel '+(compare?'da cada una':'da')+' a '+fmt(d2)+' m? '+(level===1?'Usa la regla aproximada por duplicación.':'Utiliza la ley de distancia.');
  const subst=types.map(s=>{const c=s==='point'?20:10;return (s==='point'?'Puntual':'Lineal')+': '+L+' − '+(level===1?Math.log2(factor)+' × '+(c===20?6:3):c+' × log ('+fmt(d2)+' / '+fmt(d1)+') = '+L+' − '+fmt(L-fields.find(a=>a.id===s).shown));}).join('; ');
- return make(compare?'distance-compare':'distance','prop',level,compare?(level===1?15:56):level===1?51:52,'Nivel frente a distancia',st,level===1?'Puntual: −6 dB / duplicación; lineal ideal: −3 dB / duplicación':types.map(s=>'ΔL = '+(s==='point'?20:10)+' · log (d₂ / d₁)').join('; ')+'; nivel final = nivel inicial − ΔL',subst,fields,compare?'La fuente lineal ideal pierde menos nivel con la distancia que la puntual.':types[0]==='point'?'En campo libre, una fuente puntual pierde aproximadamente 6 dB por duplicación de la distancia.':'La fuente lineal ideal pierde aproximadamente 3 dB por duplicación de la distancia.');
+ return make(compare?'distance-compare':'distance','prop',level,compare||types[0]==='line'?(level===1?15:56):level===1?51:52,'Nivel frente a distancia',st,level===1?'Puntual: −6 dB / duplicación; lineal ideal: −3 dB / duplicación':types.map(s=>'ΔL = '+(s==='point'?20:10)+' · log (d₂ / d₁)').join('; ')+'; nivel final = nivel inicial − ΔL',subst,fields,compare?'La fuente lineal ideal pierde menos nivel con la distancia que la puntual.':types[0]==='point'?'En campo libre, una fuente puntual pierde aproximadamente 6 dB por duplicación de la distancia.':'La fuente lineal ideal pierde aproximadamente 3 dB por duplicación de la distancia.');
 }
 function inverse(r){
  const L=rand(90,110,r),d=choice([2,5,10,15],r),loss=choice([6,8,10,12,16,20],r),target=L-loss,v=t2(d*t2(10**t2(loss/20)));
@@ -115,6 +115,8 @@ export function checkAnswer(a,raw){
  const close=(x,y)=>a.kind==='db'?Math.abs(x-y)<=.050000001:Math.abs(x-y)<=Math.max(Math.abs(y)*.01,1e-12);
  let ok=refs.some(v=>close(n,v));if(!ok&&a.kind==='linear'&&n!==0)for(let k=2;k<=6;k++)if(n===Number(a.exact.toPrecision(k))){ok=true;break;}
  if(a.kind==='linear'&&a.exact>0&&n<=0)ok=false;
- if(ok)return {ok:true,feedback:'Correcto.'};const m=(a.wrong||[]).find(w=>close(n,w.value));return {ok:false,feedback:m?.feedback||'Revisa la fórmula, las unidades y los pasos del cálculo.'};
+ if(ok)return {ok:true,feedback:'Correcto.'};const m=(a.wrong||[]).find(w=>close(n,w.value));if(m)return {ok:false,feedback:m.feedback};
+ if(a.kind==='db'&&Math.abs(n-a.exact)>=40)return {ok:false,feedback:'El valor está muy lejos del nivel esperado. Comprueba que has aplicado el logaritmo decimal y que has introducido decibelios, no vatios, pascales ni otra magnitud lineal.'};
+ return {ok:false,feedback:'Revisa la fórmula, las unidades y los pasos del cálculo.'};
 }
 export function checkExercise(exercise,answers){const fields=exercise.fields.map(a=>({id:a.id,...checkAnswer(a,answers?.[a.id])}));return {ok:fields.every(a=>a.ok),fields};}
