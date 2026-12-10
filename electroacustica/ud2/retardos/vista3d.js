@@ -7,7 +7,7 @@ export function montar(host,change){
  const canvasHost=document.createElement('div');canvasHost.style.cssText='position:absolute;inset:0;touch-action:none';
  host.append(canvasHost);
  const overlay=document.createElement('div');overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';host.append(overlay);
- const bar=document.createElement('div');bar.style.cssText='position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:3';
+ const bar=document.createElement('div');bar.style.cssText='position:absolute;top:8px;left:8px;display:flex;gap:5px;z-index:3';
  host.append(bar);
  const btn=(name,fn)=>{const b=document.createElement('button');b.type='button';b.className='dl-ic';b.textContent=name;b.onclick=fn;bar.append(b);return b};
  btn('Perspectiva',()=>v?.vista('perspectiva'));btn('Corte',()=>v?.vista('lateral'));btn('Planta',()=>v?.vista('cenital'));
@@ -32,6 +32,7 @@ export function montar(host,change){
  const tapiz=matTex('tela_butaca',{color:'#5b2a33',rough:.95}),steel=mat('#1f232a',.6,.3),positions=[];for(let x=3;x<24;x+=.95)for(let z=-8.5;z<=8.5;z+=.56)if(Math.abs(z)>1&&Math.abs(Math.abs(z)-5)>0.55)positions.push([x,z]);const o=new T.Object3D();for(const [geo,m,dx,y,dz] of [[new T.BoxGeometry(.5,.1,.5),tapiz,0,.45,0],[new T.BoxGeometry(.08,.66,.5),tapiz,.27,.8,0],[new T.BoxGeometry(.06,.42,.06),steel,0,.21,0],[new T.BoxGeometry(.5,.06,.06),steel,0,.65,-.27]]){const im=new T.InstancedMesh(geo,m,positions.length);positions.forEach(([x,z],i)=>{o.position.set(x+dx,y,z+dz);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;scene.add(im)}}
  function make(p){v?.destruir();overlay.replaceChildren();labels=[];waves=[];objects={};kind=p;
  v=crearVisor(canvasHost,{fondo:'#0e161d',niebla:[220,420],sombras:true});if(!v)return false;
+ v.renderer.domElement.style.cssText='display:block;width:100%;height:100%;max-width:100%;touch-action:none';
  const scene=v.scene, floor=(w,d,x,m)=>caja(w,.16,d,m,x,-.08,0,scene);
  let span=26,mid=12;
  if(p==='torre'||p==='calle'||p==='medida'){span=140;mid=55;baseGrid(140,10,60);stage();const pa=lineArray();tint(pa,'#338ced');pa.position.set(0,12.7,0);add('source',pa,p==='medida'?'Referencia':'PA',CY,1.5);
@@ -54,7 +55,7 @@ export function montar(host,change){
  v.alejarMovil=festival?1:.45;v.controls.minDistance=p==='micros'?.3:2;v.controls.maxDistance=280;
  v.definirVistas({perspectiva:{pos,tgt:[mid,h,0]},lateral:{pos:[mid,h+span*.07,span*.99],tgt:[mid,h,0]},cenital:{pos:[mid,span*1.1,.01],tgt:[mid,0,0]}});v.ajustar();v.vista('perspectiva',true);v.render();if(festival){const bounds=[[-15,0,-13],[-15,15,13],[126,0,-30],[126,0,30],[105,2,-28],[105,2,28]];const target=new T.Vector3(mid,h,0);let tries=0;while(tries++<12){v.camera.updateMatrixWorld(true);if(bounds.every(q=>{const a=new T.Vector3(...q).project(v.camera);return Math.abs(a.x)<.88&&Math.abs(a.y)<.82}))break;v.camera.position.sub(target).multiplyScalar(1.13).add(target);v.controls.maxDistance=Math.max(v.controls.maxDistance,v.camera.position.distanceTo(target)*1.1);v.controls.update()}const scale=v.camera.position.distanceTo(target)/Math.max(1,new T.Vector3(...pos).distanceTo(target));v.vistas.perspectiva.pos=pos.map((q,i)=>[mid,h,0][i]+(q-[mid,h,0][i])*scale);v.pedir()}
  for(let i=0;i<16;i++){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(129*3),3));const l=new T.Line(geo,new T.LineBasicMaterial({color:CY,transparent:true,opacity:.8,depthWrite:false,toneMapped:false}));l.frustumCulled=false;l.visible=false;scene.add(l);waves.push(l)}
- v.hooks.push(()=>{const w=canvasHost.clientWidth,h=canvasHost.clientHeight;for(const a of labels){const p=a.group.position.clone();p.y+=a.y;p.project(v.camera);a.el.style.left=(p.x*.5+.5)*w+'px';a.el.style.top=(-p.y*.5+.5)*h+'px';a.el.style.visibility=p.z>1||Math.abs(p.x)>1.05||Math.abs(p.y)>1.05?'hidden':'visible'}return false});
+ v.hooks.push(()=>{const w=canvasHost.clientWidth,h=canvasHost.clientHeight;v.camera.updateMatrixWorld(true);for(const a of labels){const p=a.group.position.clone();p.y+=a.y;p.project(v.camera);a.el.style.left=(p.x*.5+.5)*w+'px';a.el.style.top=(-p.y*.5+.5)*h+'px';a.el.style.visibility=p.z>1||Math.abs(p.x)>1.05||Math.abs(p.y)>1.05?'hidden':'visible'}return false});
  const cv=v.renderer.domElement;cv.style.touchAction='none';const plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
  cv.addEventListener('pointerdown',e=>{if(st?.locked||st?.hidden)return;const rect=cv.getBoundingClientRect();const pt=new T.Vector2(e.clientX-rect.left,e.clientY-rect.top);let best=42;for(const a of labels){if(a.key==='source'||!a.group.visible||a.el.style.display==='none')continue;const p=a.group.position.clone();p.y+=a.key==='dL'&&['torre','calle','medida'].includes(kind)?1.2:a.y*.5;p.project(v.camera);const d=pt.distanceTo(new T.Vector2((p.x*.5+.5)*rect.width,(-p.y*.5+.5)*rect.height));if(d<best){best=d;drag=a.key}}if(drag){v.controls.enabled=false;cv.setPointerCapture(e.pointerId);e.preventDefault()}},true);
  cv.addEventListener('pointermove',e=>{if(drag&&v.rayo(e).ray.intersectPlane(plane,hit))change(drag,hit.x,false)});
