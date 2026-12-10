@@ -20,9 +20,10 @@ const SR_DESTINO = 48000;
 // Nivel del modelo que suena a −20 dBFS eficaces con el volumen de escucha al máximo (0 dB).
 // Elegidos para que el peor caso de cada laboratorio quede al menos 3 dB por debajo de 0 dBFS de pico
 // (lo comprueba pruebas/audio.html): festival 120 dB a 1 m; sala 104 dB de directo a 0,5 m con +12 dB de ganancia.
-export const DESPLAZAMIENTO = {festival: 121, sala: 105};
-// Volumen de escucha con el que arrancan las páginas (cerca de la fuente se oye bien y sin limitar).
-export const ESCUCHA_INICIAL = 0;
+export const DESPLAZAMIENTO = {festival: 121, sala: 110};   // sala: 110 desde que el directivo da +12 dB
+// Volumen de escucha con el que arrancan las páginas: en la posición inicial del sonómetro la señal queda
+// hacia −30 dBFS eficaces, que se oye bien. Muy cerca de la fuente actuará el limitador (y la página lo avisa).
+export const ESCUCHA_INICIAL = {festival: 18, sala: 24};
 export const UMBRAL_LIMITADOR = dB(-3);
 // Curva del limitador (WaveShaper): y = x por debajo del umbral; por encima, se acerca a ±1 con una tangente
 // hiperbólica que empalma con pendiente 1. Todo lo que no pasa de −3 dBFS sale idéntico.

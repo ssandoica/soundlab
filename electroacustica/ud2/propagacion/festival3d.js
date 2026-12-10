@@ -4,11 +4,11 @@
    intensityAt + intensityToLevelDb (igual potencia). En campo libre el nivel de intensidad y el de
    presión coinciden en la práctica (diap. 175, EJ. 32).
    Se monta con crearFestival(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
-import {T, crearVisor, mat, caja, lineArray, cajaPuntual, sonometro, letra, etiqueta, crearFrentes} from '../comun3d/kit3d.js';
+import {T, crearVisor, mat, caja, lineArray, cajaPuntual, sonometro, letra, etiqueta, crearFrentes, gente, pantallaLogo, focos} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
-import {MotorAudio, DESPLAZAMIENTO, CREDITO_MUSICA} from './audio.js';
+import {MotorAudio, DESPLAZAMIENTO, ESCUCHA_INICIAL, UMBRAL_LIMITADOR, CREDITO_MUSICA} from './audio.js';
 
 // ---------- Modelo (solo datos; las fórmulas están en fisica.js) ----------
 const M = {refLevel: 100, refDist: 10, powerW: 10, lineL: 6, rMin: 1, lMin: 75, lMax: 120};
@@ -63,9 +63,9 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
     </div>
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
       <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
-      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="0" step="1" value="0"></label>
-      <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. El volumen de escucha es el mismo para todo el recinto y solo baja: si al fondo oyes poco, sube el volumen del dispositivo.</p>
-      <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">+18 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="18"></label>
+      <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. Cada vez que duplicas la distancia baja 6 dB (3 dB con el line array): de 5 a 80 m son 24 dB menos. Si al fondo oyes poco, sube el volumen de escucha; afecta igual a todo el recinto.</p>
+      <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
     </div>
     <div class="pg-warn" id="pgLineWarn" hidden><b>Ojo</b> La propagación cilíndrica es un modelo ideal. Un line array real tiene longitud finita y tiende al comportamiento puntual a suficiente distancia.</div>
   </aside>
@@ -128,18 +128,19 @@ if (has3D) {
   S.lineaCentro = 14.0 - S.linea.userData.longitud / 2;
   S.puntual = cajaPuntual(); tinta(S.puntual, '#338ced'); S.puntual.position.set(-0.7, 1.5, 0); v.scene.add(S.puntual);
   S.puntualCentro = 1.5 + S.puntual.userData.centro;
-  // Público simplificado: cilindros de un solo tono, más densos cerca del escenario
+  // Público: figuras sencillas con forma de persona mirando al escenario, más densas delante.
+  // Cerca del escenario hay más gente con los brazos en alto. Tonos apagados para que el mapa siga mandando.
   {
-    const narrow = Math.min(window.innerWidth, window.innerHeight) < 600, n = narrow ? 1200 : 2200;
-    const im = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.24, 1.6, 8), mat('#6f8293', 0.85), n), o = new T.Object3D();
-    let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let k = 0, i = 0;
-    while (k < n && i++ < n * 30) {
-      const x = 5 + Math.pow(rnd(), 1.6) * 85, z = (rnd() * 2 - 1) * Math.min(44, 14 + x * 0.42);
-      if (Math.abs(z) < 1.2) continue;                                  // pasillo central
-      o.position.set(x, 0.8, z); o.updateMatrix(); im.setMatrixAt(k++, o.matrix);
-    }
-    im.count = k; im.castShadow = false; im.receiveShadow = true; v.scene.add(im);
+    const narrow = Math.min(window.innerWidth, window.innerHeight) < 600;
+    gente(v, {
+      n: narrow ? 1200 : 2200, mira: [-2, 0], semilla: 5,
+      dentro: rnd => { const x = 5 + Math.pow(rnd(), 1.6) * 85, z = (rnd() * 2 - 1) * Math.min(44, 14 + x * 0.42); return Math.abs(z) < 1.2 ? null : [x, z]; },
+      arriba: x => x < 30 ? 0.3 : x < 55 ? 0.1 : 0.03,
+    });
   }
+  // Pantalla de fondo con el logotipo y haces de luz desde la cubierta (decoración)
+  caja(0.08, 6.2, 11, pantallaLogo(v, 'Electroacústica · UD2 · Propagación'), -13.55, 8.2, 0, v.scene);
+  focos(v, {origenes: [-11, -6.5, -2, 2, 6.5, 11].map(z => [-1.5, 14.2, z]), direccion: i => [0.9, 1.25, [-0.55, -0.3, -0.1, 0.1, 0.3, 0.55][i]], largo: 38, radio: 3.6});
   buildMap();
   S.meter = sonometro(); v.scene.add(S.meter.grupo);
   S.pins = {}; for (const k of ['A', 'B']) {
@@ -361,7 +362,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 function resize() { if (has3D) v.ajustar(); drawChart(); }
 const roGraf = new ResizeObserver(() => drawChart()); roGraf.observe(cv);
 window.addEventListener('resize', resize);
-const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
+const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
 const parar = [];
 
 // ---------- Audio: el nivel del sonómetro, sin normalizar ----------
@@ -373,7 +374,7 @@ $('pgPlay').addEventListener('click', async () => {
 seg('pgFuente', 'f', x => audio.fuente(x));
 $('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
 let clipHasta = 0;
-audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
+audio.avisoPico = p => { const ahora = performance.now(); if (p > UMBRAL_LIMITADOR) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
 
 // ---------- Prácticas guiadas: se comprueban con las medidas guardadas, no con clics ----------
 const near = (a, b, t) => Math.abs(a - b) <= t;

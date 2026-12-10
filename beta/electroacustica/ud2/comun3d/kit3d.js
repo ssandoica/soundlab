@@ -263,6 +263,93 @@ export function publico(v, {n = 900, dentro, semilla: s = 7} = {}) {
   v.scene.add(cuerpo, cabeza); return {cuerpo, cabeza};
 }
 
+// Personas de baja resolución con forma humana (piernas, tronco, brazos y cabeza) en un solo InstancedMesh.
+// Unas ~150 caras por persona: miles caben sin problema también en el móvil. El color de cada persona va en el
+// color de instancia; el sombreado de piernas, brazos y cabeza va en el color de vértice.
+function fundir(partes) {
+  const pos = [], nor = [], col = [], idx = []; let base = 0;
+  for (const [geo, matriz, gris] of partes) {
+    const g = geo; g.applyMatrix4(matriz);
+    const P = g.attributes.position, N = g.attributes.normal;
+    for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(gris, gris, gris); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i)); else for (let i = 0; i < P.count; i++) idx.push(base + i);
+    base += P.count; g.dispose();
+  }
+  const r = new T.BufferGeometry();
+  r.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); r.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  r.setAttribute('color', new T.Float32BufferAttribute(col, 3)); r.setIndex(idx); return r;
+}
+function figura(brazosArriba, sentado = false) {
+  const M = (x, y, z, rz = 0, rx = 0) => new T.Matrix4().makeRotationZ(rz).multiply(new T.Matrix4().makeRotationX(rx)).setPosition(x, y, z);
+  if (sentado) {                                                               // mira hacia +x, cadera sobre el asiento
+    const partes = [];
+    for (const s of [-1, 1]) partes.push(
+      [new T.BoxGeometry(0.44, 0.14, 0.14), M(0.2, 0.57, s * 0.085), 0.55],      // muslos
+      [new T.BoxGeometry(0.13, 0.5, 0.13), M(0.4, 0.25, s * 0.085), 0.55],       // piernas
+      [new T.BoxGeometry(0.085, 0.42, 0.085), M(0.1, 0.83, s * 0.24, -0.5), 0.9]); // brazos
+    partes.push([new T.CylinderGeometry(0.19, 0.15, 0.6, 8), M(-0.02, 0.93, 0), 1], [new T.SphereGeometry(0.115, 8, 6), M(-0.02, 1.38, 0), 1.45]);
+    return fundir(partes);
+  }
+  const partes = [
+    [new T.BoxGeometry(0.13, 0.82, 0.14), M(0, 0.41, -0.085), 0.55],            // piernas
+    [new T.BoxGeometry(0.13, 0.82, 0.14), M(0, 0.41, 0.085), 0.55],
+    [new T.CylinderGeometry(0.19, 0.15, 0.62, 8), M(0, 1.12, 0), 1],            // tronco
+    [new T.SphereGeometry(0.115, 8, 6), M(0, 1.59, 0), 1.45],                   // cabeza
+  ];
+  for (const s of [-1, 1]) partes.push(brazosArriba
+    ? [new T.BoxGeometry(0.085, 0.6, 0.085), M(0, 1.66, s * 0.3, 0, -s * 0.35), 0.9]
+    : [new T.BoxGeometry(0.085, 0.6, 0.085), M(0, 1.1, s * 0.25, 0, s * 0.08), 0.9]);
+  return fundir(partes);
+}
+// v: visor; dentro(azar) → [x, z] o null; mira: punto [x, z] hacia el que miran; arriba(x, z) → probabilidad de brazos en alto
+export function gente(v, {n = 1500, dentro, puntos, sentado = false, giro = 0.7, mira = [0, 0], arriba = () => 0, colores = ['#6f8293', '#7c8ea0', '#62758a', '#8797a6', '#5a6b7c', '#7a8592'], semilla: s = 5} = {}) {
+  semilla(s);
+  const mat = new T.MeshStandardMaterial({roughness: 0.85, vertexColors: true});
+  if (puntos) n = puntos.length;
+  const tipos = [new T.InstancedMesh(figura(false, sentado), mat, n), new T.InstancedMesh(figura(!sentado, sentado), mat, n)];
+  const cuenta = [0, 0], o = new T.Object3D(), c = new T.Color(); let intentos = 0;
+  while (cuenta[0] + cuenta[1] < n && intentos < (puntos ? n : n * 30)) {
+    const p = puntos ? puntos[intentos++] : (intentos++, dentro(azar)); if (!p) continue;
+    const t = azar() < arriba(p[0], p[1]) ? 1 : 0, alto = 0.9 + azar() * 0.18;
+    o.position.set(p[0], 0, p[1]); o.rotation.set(0, Math.atan2(-(mira[1] - p[1]), mira[0] - p[0]) + (azar() - 0.5) * giro, 0); o.scale.set(alto, alto, alto); o.updateMatrix();
+    const im = tipos[t], k = cuenta[t]++; im.setMatrixAt(k, o.matrix);
+    c.set(colores[Math.floor(azar() * colores.length)]); im.setColorAt(k, c);
+  }
+  tipos.forEach((im, t) => { im.count = cuenta[t]; im.castShadow = false; im.receiveShadow = true; v.scene.add(im); });
+  return tipos;
+}
+
+// Pantalla con el logotipo de SoundLab (tipografía de la web) y un subtítulo
+export function pantallaLogo(v, subtitulo) {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 800;
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  const pintar = () => {
+    const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 1600, 800);
+    g.addColorStop(0, '#0b1a24'); g.addColorStop(1, '#123540'); c.fillStyle = g; c.fillRect(0, 0, 1600, 800);
+    c.font = '800 230px Manrope, Avenir Next, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    const w1 = c.measureText('Sound').width, w2 = c.measureText('Lab').width, x0 = (1600 - w1 - w2) / 2 - 90;
+    c.fillStyle = '#f1f3fc'; c.fillText('Sound', x0, 440); c.fillStyle = '#36e2e8'; c.fillText('Lab', x0 + w1, 440);
+    const alt = [40, 70, 55, 95, 120, 85, 140, 110, 90, 125, 70, 50], col = ['#2fbf71', '#2fbf71', '#58c96a', '#7fd164', '#a5d65c', '#c9d653', '#e3cc4a', '#efb443', '#f2963e', '#ef7639', '#e85a37', '#e04235'];
+    alt.forEach((h, i) => { c.fillStyle = col[i]; c.fillRect(x0 + w1 + w2 + 40 + i * 16, 440 - h, 11, h); });
+    c.font = '600 54px Manrope, system-ui, sans-serif'; c.fillStyle = '#b4bfd2'; c.textAlign = 'center';
+    c.fillText(subtitulo, 800, 560);
+    tex.needsUpdate = true; v.pedir();
+  };
+  pintar(); if (document.fonts) document.fonts.load('800 230px Manrope').then(pintar, () => {});
+  return new T.MeshStandardMaterial({map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6});
+}
+
+// Haces de luz de escenario: conos aditivos muy tenues (decoración, no forman parte del modelo acústico)
+export function focos(v, {origenes, direccion, largo = 34, radio = 4, color = '#d8ecff', opacidad = 0.07}) {
+  const g = new T.Group(), geo = new T.ConeGeometry(radio, largo, 20, 1, true); geo.translate(0, -largo / 2, 0);
+  const m = new T.MeshBasicMaterial({color, transparent: true, opacity: opacidad, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false});
+  origenes.forEach((p, i) => {
+    const h = new T.Mesh(geo, m), d = new T.Vector3(...direccion(i)).normalize();
+    h.position.set(...p); h.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), d); h.renderOrder = 2; g.add(h);
+  });
+  v.scene.add(g); return g;
+}
+
 // ---------- Etiquetas y sonómetro ----------
 export function etiqueta({ancho = 256, alto = 96, escala = 0.12} = {}) {
   const cv = document.createElement('canvas'); cv.width = ancho; cv.height = alto;

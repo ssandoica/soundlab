@@ -4,25 +4,27 @@
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
    Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones.
    Se monta con crearSala(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
-import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
+import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta, pantallaLogo, gente} from '../comun3d/kit3d.js';
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
-import {MotorAudio, DESPLAZAMIENTO, CREDITO_VOZ} from './audio.js';
+import {MotorAudio, DESPLAZAMIENTO, ESCUCHA_INICIAL, UMBRAL_LIMITADOR, CREDITO_VOZ} from './audio.js';
 
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
 // rev: nivel reverberante (igual en toda la sala). tr: tiempo de reverberación orientativo (solo informativo).
 // Sala de actos de 26 × 20 × 9 m (unos 4.700 m³, 420 butacas). Los TR son valores orientativos para una
 // sala de este tamaño; los niveles reverberantes se han elegido para que la distancia crítica sea verosímil
-// para un altavoz omnidireccional en esa sala (2,2 / 2,8 / 3,5 m) y el doble con uno directivo.
+// para un altavoz omnidireccional en esa sala (2,2 / 2,8 / 3,5 m). El altavoz directivo (tipo columna, el
+// habitual en una sala de actos) da 12 dB más de directo hacia el público, así que su Dc es 4 veces mayor
+// (8,9 / 11,2 / 14,1 m). La página arranca con el directivo.
 const SALA = {nombre: 'Sala de actos', ancho: 26, fondo: 20, alto: 9, directo1m: 80,
   tratamientos: {
     sin: {nombre: 'Sin tratar', rev: 73, tr: 2.2},
     cortinas: {nombre: 'Con cortinas', rev: 71, tr: 1.5},
     tratada: {nombre: 'Tratada', rev: 69, tr: 0.9},
   }};
-const DIRECTIVIDAD = {omni: {nombre: 'Omnidireccional', db: 0}, directivo: {nombre: 'Directivo', db: 6}};
+const DIRECTIVIDAD = {omni: {nombre: 'Omnidireccional', db: 0}, directivo: {nombre: 'Directivo', db: 12}};
 const SRC = {x: 5.9, z: -7.2, y: 3.1};
 // Coma decimal, signo menos tipográfico y sin «−0,0»
 const fmt = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
@@ -50,7 +52,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
   </div>
   <aside class="pg-side">
     <div class="pg-block"><h3>Acondicionamiento</h3><div class="pg-seg" id="dcTrat" role="group" aria-label="Acondicionamiento"><button data-t="sin" aria-pressed="true">Sin tratar</button><button data-t="cortinas" aria-pressed="false">Cortinas</button><button data-t="tratada" aria-pressed="false">Tratada</button></div></div>
-    <div class="pg-block"><h3>Altavoz</h3><div class="pg-seg" id="dcDirSel" role="group" aria-label="Directividad"><button data-d="omni" aria-pressed="true">Omnidireccional</button><button data-d="directivo" aria-pressed="false">Directivo</button></div><p class="pg-note">Apunta siempre al sonómetro. El directivo da 6 dB más de directo hacia él.</p></div>
+    <div class="pg-block"><h3>Altavoz</h3><div class="pg-seg" id="dcDirSel" role="group" aria-label="Directividad"><button data-d="omni" aria-pressed="false">Omnidireccional</button><button data-d="directivo" aria-pressed="true">Directivo</button></div><p class="pg-note">Apunta siempre al sonómetro. El directivo (tipo columna) da 12 dB más de directo hacia él.</p></div>
     <div class="pg-block"><h3>Volumen del sistema</h3><label class="pg-range">Ganancia <b id="dcGainV">0 dB</b><input type="range" id="dcGain" min="-12" max="12" step="1" value="0"></label></div>
     <div class="pg-meter" aria-live="polite">
       <div class="pg-meter-head"><span>Sonómetro · total</span><span class="pg-meter-r" id="pgMeterR"></span></div>
@@ -63,8 +65,9 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
       <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="voz" aria-pressed="true">Voz</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
       <div class="pg-seg dc-modo" id="dcModo" role="group" aria-label="Qué escuchar"><button data-m="ambos" aria-pressed="true">Directo + sala</button><button data-m="directo" aria-pressed="false">Solo directo</button><button data-m="reverberante" aria-pressed="false">Solo sala</button></div>
-      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="0" step="1" value="0"></label>
-      <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">+24 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="24"></label>
+      <p class="pg-note">Si lejos oyes poco, sube el volumen de escucha: afecta igual a toda la sala.</p>
+      <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
     </div>
   </aside>
 <div class="pg-chartbox">
@@ -81,7 +84,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
 </section>`;
 
 export function crearSala(raiz) {
-const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 15.5, z: 1.4}, mapa: true};
+const st = {trat: 'sin', dir: 'directivo', ganancia: 0, oyente: {x: 15.5, z: 1.4}, mapa: true};
 
 function datos(r) {
   const t = SALA.tratamientos[st.trat];
@@ -102,26 +105,6 @@ const madera = () => mat('#6b4a33', 0.62);
 const PAREDES = [];
 function grupoPared(punto, normal) { const g = new T.Group(); v.scene.add(g); PAREDES.push({g, p: new T.Vector3(...punto), n: new T.Vector3(...normal)}); return g; }
 function plano(w, h, m, pos, rot, padre) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.set(...rot); o.receiveShadow = true; padre.add(o); return o; }
-
-// Pantalla con el logotipo de SoundLab (dibujado con la tipografía de la web)
-function pantallaLogo() {
-  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 800;
-  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
-  const pintar = () => {
-    const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 1600, 800);
-    g.addColorStop(0, '#0b1a24'); g.addColorStop(1, '#123540'); c.fillStyle = g; c.fillRect(0, 0, 1600, 800);
-    c.font = '800 230px Manrope, Avenir Next, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    const w1 = c.measureText('Sound').width, w2 = c.measureText('Lab').width, x0 = (1600 - w1 - w2) / 2 - 90;
-    c.fillStyle = '#f1f3fc'; c.fillText('Sound', x0, 440); c.fillStyle = '#36e2e8'; c.fillText('Lab', x0 + w1, 440);
-    const alt = [40, 70, 55, 95, 120, 85, 140, 110, 90, 125, 70, 50], col = ['#2fbf71', '#2fbf71', '#58c96a', '#7fd164', '#a5d65c', '#c9d653', '#e3cc4a', '#efb443', '#f2963e', '#ef7639', '#e85a37', '#e04235'];
-    alt.forEach((h, i) => { c.fillStyle = col[i]; c.fillRect(x0 + w1 + w2 + 40 + i * 16, 440 - h, 11, h); });
-    c.font = '600 54px Manrope, system-ui, sans-serif'; c.fillStyle = '#b4bfd2'; c.textAlign = 'center';
-    c.fillText('Electroacústica · UD2 · Distancia crítica', 800, 560);
-    tex.needsUpdate = true; v.pedir();
-  };
-  pintar(); if (document.fonts) document.fonts.load('800 230px Manrope').then(pintar, () => {});
-  return new T.MeshStandardMaterial({map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6});
-}
 
 if (has3D) {
   v.alejarMovil = 0.45; v.controls.minDistance = 3; v.controls.maxDistance = 90;
@@ -150,7 +133,7 @@ if (has3D) {
   // Escenario con atril y mesa, pantalla con el logotipo
   caja(ESC.fondo, ESC.alto, D - 2, mat('#15181c', 0.7), ESC.fondo / 2, ESC.alto / 2, 0, v.scene);
   caja(ESC.fondo + 0.02, 0.04, D - 1.98, matTex('tarima', {color: '#4a3526', rough: 0.45, rep: [ESC.fondo / 2, (D - 2) / 2]}), ESC.fondo / 2, ESC.alto + 0.02, 0, v.scene);
-  caja(0.06, 4.6, 9.2, pantallaLogo(), 0.1, 4.9, 0, fr);
+  caja(0.06, 4.6, 9.2, pantallaLogo(v, 'Electroacústica · UD2 · Distancia crítica'), 0.1, 4.9, 0, fr);
   caja(0.04, 4.9, 9.5, mat('#0d0f12', 0.6), 0.06, 4.9, 0, fr);
   const atril = new T.Group(); atril.position.set(4.6, ESC.alto, 3.2); atril.rotation.y = -0.2; v.scene.add(atril);
   caja(0.45, 1.05, 0.6, madera(), 0, 0.53, 0, atril);
@@ -164,12 +147,16 @@ if (has3D) {
   const tapiz = matTex('tela_butaca', {color: '#5b2a33', rough: 0.95});
   const asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), tapiz, n), respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.66, 0.5), tapiz, n);
   const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n), pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
-  const o = new T.Object3D(); let k = 0;
+  const o = new T.Object3D(); let k = 0; const ocupadas = []; let sem = 3;
   const put = (im, i, px, py, pz) => { o.position.set(px, py, pz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
   for (let f = 0; f < filas; f++) for (let c = 0; c < porFila; c++) {
     const x = 8 + f * 0.95, z = -D / 2 + 1.3 + c * 0.56 + (c >= 7 ? 1.3 : 0) + (c >= 21 ? 1.3 : 0);
     put(asiento, k, x, 0.45, z); put(respaldo, k, x + 0.27, 0.8, z); put(pie, k, x, 0.21, z); put(brazos, k, x, 0.65, z - 0.27); k++;
+    sem = (sem * 16807) % 2147483647; if (sem / 2147483647 < 0.42 - f * 0.012) ocupadas.push([x + 0.06, z]);   // más gente delante
   }
+  // Público sentado (unas 140 personas) mirando al escenario
+  gente(v, {puntos: ocupadas, sentado: true, giro: 0.15, mira: [-40, 0], semilla: 9,
+    colores: ['#5d6b7c', '#6a5a78', '#4f6152', '#7a5c4e', '#3f4a5c', '#8a8170', '#56636b', '#384150']});
   for (const im of [asiento, respaldo, brazos, pie]) { im.castShadow = im.receiveShadow = true; v.scene.add(im); }
 
   // Control técnico al fondo
@@ -362,7 +349,7 @@ window.addEventListener('resize', alRedimensionar);
 const roGraf = new ResizeObserver(() => dibujar()); roGraf.observe(cv);
 
 // ---------- Audio: voz seca, directo y reverberante con las mismas reglas de nivel ----------
-const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
+const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.sala, offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
 audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr);
 $('pgPlay').addEventListener('click', async () => {
   const b = $('pgPlay');
@@ -375,11 +362,11 @@ seg('pgFuente', 'f', x => audio.fuente(x));
 seg('dcModo', 'm', x => audio.modoEscucha(x));
 $('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
 let clipHasta = 0;
-audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
+audio.avisoPico = p => { const ahora = performance.now(); if (p > UMBRAL_LIMITADOR) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
 
 // ---------- Prácticas guiadas: se comprueban con el estado del simulador ----------
-// Butaca de la zona central a 6,4 m del altavoz: solo llega el directo con sala tratada y altavoz directivo (Dc = 7,08 m)
-const BUTACA = (() => { const dx = W / 2 + 1 - SRC.x, dz = 0 - SRC.z, l = Math.hypot(dx, dz); return {x: SRC.x + 6.4 * dx / l, z: SRC.z + 6.4 * dz / l}; })();
+// Butaca del centro del patio a 12,8 m del altavoz: solo manda el directo con sala tratada y altavoz directivo (Dc = 14,1 m)
+const BUTACA = (() => { const dx = W / 2 + 1 - SRC.x, dz = 0 - SRC.z, l = Math.hypot(dx, dz); return {x: SRC.x + 12.8 * dx / l, z: SRC.z + 12.8 * dz / l}; })();
 let usoIr = false, g0 = 0;
 $('dcIr').addEventListener('click', () => { usoIr = true; });
 const practicas = montarPracticas($('dcGuide'), [
@@ -392,7 +379,7 @@ const practicas = montarPracticas($('dcGuide'), [
     ok: e => e.g >= g0 + 6 && Math.abs(e.dr) < 0.5,
     resultado: e => 'Todo ha subido ' + (e.g - g0) + ' dB, pero directo − sala sigue en ' + fmt(e.dr) + ' dB y Dc sigue en ' + fmt(e.dc, 2) + ' m. Suena más fuerte e igual de confuso.'},
   {titulo: 'Que el centro del patio entienda la charla', objetivo: 'El sonómetro está en una butaca del centro del patio. Sin tocar el volumen, consigue que allí mande el directo (directo ≥ sala) cambiando el acondicionamiento y el altavoz.',
-    empezar: () => { setOyente(BUTACA.x, BUTACA.z); },
+    empezar: () => { $('dcTrat').querySelector('[data-t=sin]').click(); $('dcDirSel').querySelector('[data-d=omni]').click(); setOyente(BUTACA.x, BUTACA.z); },
     ok: e => Math.hypot(e.x - BUTACA.x, e.z - BUTACA.z) < 0.7 && e.dr >= 0,
     resultado: e => 'Con la sala ' + SALA.tratamientos[st.trat].nombre.toLowerCase() + ' y el altavoz ' + DIRECTIVIDAD[st.dir].nombre.toLowerCase() + ', Dc = ' + fmt(e.dc, 2) + ' m llega hasta esa butaca.'},
   {titulo: 'Micrófono para grabar la charla', objetivo: 'Busca un sitio en el público donde el directo supere a la sala en 6 dB o más: ahí un micrófono capta la charla y no la sala. Puedes cambiar el acondicionamiento y el altavoz.',
