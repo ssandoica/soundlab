@@ -1,0 +1,4 @@
+{
+  "nota": "Lista de texturas disponibles en esta carpeta. La mantiene GPT. El kit 3D solo carga las que aparecen aquí; si una falta, usa su textura procedural.",
+  "texturas": []
+}

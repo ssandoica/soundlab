@@ -5,6 +5,7 @@
    presión coinciden en la práctica (diap. 175, EJ. 32). Audio: pendiente. */
 import {T, crearVisor, terreno, escenario, lineArray, cajaPuntual, carpaControl, publico, sonometro, letra, crearFrentes} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
+import {montarEjercicios} from './ejercicios-ui.js';
 
 // ---------- Modelo (solo datos; las fórmulas están en fisica.js) ----------
 const M = {refLevel: 100, refDist: 10, powerW: 10, lineL: 6, rMin: 1, lMin: 75, lMax: 120};
@@ -271,4 +272,5 @@ window.addEventListener('resize', resize);
 window.PG = {st, setView, setMeter, saveMem, freeze(t) { st.fronts = true; updateFronts(t); v && v.pedir(); },
   cam(p, q) { v.camera.position.set(...p); v.controls.target.set(...q); v.controls.update(); v.pedir(); }};
 
-setView('persp', true); applyExp(); applySource(); setMeter(st.meter.x, st.meter.z); resize();
+resize(); setView('persp', true); applyExp(); applySource(); setMeter(st.meter.x, st.meter.z);
+montarEjercicios($('pgEx'), 'prop');

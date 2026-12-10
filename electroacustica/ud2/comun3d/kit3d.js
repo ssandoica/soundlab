@@ -44,14 +44,17 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   sol.target.position.set(20, 0, 0); scene.add(sol, sol.target);
   const relleno = new T.DirectionalLight('#9fb6d6', 0.7); relleno.position.set(120, 30, -40); scene.add(relleno);
 
-  const v = {renderer, scene, camera, controls, sol, necesita: true, hooks: [], vistas: {}, tween: null};
+  const v = {renderer, scene, camera, controls, sol, necesita: true, hooks: [], vistas: {}, tween: null}; _visor = v;
   controls.addEventListener('change', () => { v.necesita = true; });
   v.pedir = () => { v.necesita = true; };
   v.render = () => renderer.render(scene, camera);
   v.ajustar = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); v.necesita = true; };
   v.definirVistas = vistas => { v.vistas = vistas; };
   v.vista = (nombre, inmediata) => {
-    const to = v.vistas[nombre]; if (!to) return;
+    const to0 = v.vistas[nombre]; if (!to0) return;
+    // En pantallas estrechas (móvil en vertical) la cámara se aleja para que el escenario entre entero
+    const k = camera.aspect < 1.25 ? Math.pow(1.25 / camera.aspect, v.alejarMovil ?? 0.85) : 1;
+    const to = {tgt: to0.tgt, pos: to0.pos.map((p, i) => to0.tgt[i] + (p - to0.tgt[i]) * k)};
     if (inmediata) { camera.position.set(...to.pos); controls.target.set(...to.tgt); controls.update(); v.necesita = true; return; }
     v.tween = {t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), p1: new T.Vector3(...to.pos), q1: new T.Vector3(...to.tgt)};
   };
@@ -73,7 +76,27 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   return v;
 }
 
-// ---------- Texturas procedurales (sin imágenes externas) ----------
+// ---------- Texturas: las de comun3d/texturas/ (GPT) si existen; si no, la procedural ----------
+const BASE_TEX = new URL('./texturas/', import.meta.url);
+export function texturaOpcional(nombre, respaldo, {repetir = null} = {}) {
+  // Devuelve el respaldo al momento y lo sustituye en el material cuando llega la imagen.
+  const destino = {tex: respaldo, materiales: []};
+  const img = new Image();
+  img.onload = () => {
+    const t = new T.CanvasTexture(img); t.colorSpace = T.SRGBColorSpace;
+    if (repetir) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.copy(respaldo.repeat); }
+    destino.tex = t; for (const m of destino.materiales) { m.map = t; m.needsUpdate = true; }
+    if (_visor) _visor.pedir();
+  };
+  img.onerror = () => {};                      // sin imagen: se queda la procedural
+  // Solo se piden las que figuran en texturas/manifest.json (lo mantiene GPT): sin errores 404 en consola
+  manifiesto.then(lista => { const f = lista.find(x => x === nombre + '_color.webp' || x.startsWith(nombre + '_color.')); if (f) img.src = new URL(f, BASE_TEX).href; });
+  return destino;
+}
+const manifiesto = fetch(new URL('manifest.json', BASE_TEX)).then(r => r.ok ? r.json() : []).then(j => Array.isArray(j) ? j : (j.texturas || [])).catch(() => []);
+let _visor = null;
+
+// ---------- Texturas procedurales (respaldo; sin imágenes externas) ----------
 function lienzo(w, h, pintar) { const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 let _semilla = 11; const azar = () => (_semilla = (_semilla * 16807) % 2147483647) / 2147483647;
 export function semilla(s) { _semilla = s; }
@@ -85,12 +108,13 @@ export function terreno(v, {tam = 700, centro = [40, 0]} = {}) {
     for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(70,62,45,.25)'; c.beginPath(); c.ellipse(azar() * w, azar() * h, 10 + azar() * 30, 6 + azar() * 16, azar() * 3, 0, 7); c.fill(); }
   });
   tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(tam / 18, tam / 18);
-  const m = new T.MeshStandardMaterial({map: tex, roughness: 1});
+  const op = texturaOpcional('hierba', tex, {repetir: true});
+  const m = new T.MeshStandardMaterial({map: tex, roughness: 1}); op.materiales.push(m);
   const suelo = new T.Mesh(new T.PlaneGeometry(tam, tam), m); suelo.rotation.x = -Math.PI / 2; suelo.position.set(centro[0], -0.01, centro[1]);
   suelo.receiveShadow = true; v.scene.add(suelo); return suelo;
 }
 const texRejilla = () => lienzo(64, 64, (c, w, h) => { c.fillStyle = '#2c3138'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1d22'; for (let y = 2; y < h; y += 4) for (let x = (y % 8 ? 2 : 4); x < w; x += 4) c.fillRect(x, y, 2, 2); });
-let _rejilla; const matRejilla = () => (_rejilla ||= new T.MeshStandardMaterial({map: texRejilla(), roughness: 0.95}));
+let _rejilla; const matRejilla = () => { if (!_rejilla) { const t = texRejilla(), op = texturaOpcional('rejilla', t); _rejilla = new T.MeshStandardMaterial({map: t, roughness: 0.95}); op.materiales.push(_rejilla); } return _rejilla; };
 
 // ---------- Tubos instanciados (truss, barandillas, patas): una sola llamada de dibujo ----------
 export class Tubos {
@@ -270,7 +294,7 @@ export function crearFrentes(v, {n = 4} = {}) {
       f.esfera.visible = visible && e; f.cilindro.visible = visible && !e; f.huella.visible = visible;
       const obj = e ? f.esfera : f.cilindro;
       obj.position.set(...centro); obj.scale.set(r, e ? r : largo, r);
-      obj.children[0].material.opacity = Math.min(0.85, opacidad); obj.children[1].material.opacity = Math.min(0.12, opacidad * 0.15);
+      obj.children[0].material.opacity = Math.min(0.45, opacidad * 0.5); obj.children[1].material.opacity = Math.min(0.1, opacidad * 0.13);
       const rs = e ? Math.sqrt(Math.max(0, r * r - centro[1] * centro[1])) : r;          // corte con el suelo
       f.huella.position.set(centro[0], 0.08, centro[2]); f.huella.scale.setScalar(Math.max(0.01, rs)); f.huella.material.opacity = Math.min(0.9, opacidad);
     },
