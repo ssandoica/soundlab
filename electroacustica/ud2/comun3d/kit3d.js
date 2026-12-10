@@ -48,7 +48,7 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   controls.addEventListener('change', () => { v.necesita = true; });
   v.pedir = () => { v.necesita = true; };
   v.render = () => renderer.render(scene, camera);
-  v.ajustar = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); v.necesita = true; };
+  v.ajustar = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); v.necesita = true; };
   v.definirVistas = vistas => { v.vistas = vistas; };
   v.vista = (nombre, inmediata) => {
     const to0 = v.vistas[nombre]; if (!to0) return;
@@ -74,10 +74,13 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
     if (v.necesita && !document.hidden) { renderer.render(scene, camera); v.necesita = false; }
   }
   window.addEventListener('resize', v.ajustar);
+  // El contenedor puede cambiar de tamaño sin que cambie la ventana (hoja de estilos que llega tarde,
+  // rejilla que se recoloca): se vigila el propio contenedor.
+  const ro = new ResizeObserver(() => v.ajustar()); ro.observe(host);
   raf = requestAnimationFrame(bucle);
   // Libera la GPU al salir del laboratorio: bucle, oyentes, geometrías, materiales, texturas y contexto
   v.destruir = () => {
-    vivo = false; cancelAnimationFrame(raf); window.removeEventListener('resize', v.ajustar); controls.dispose();
+    vivo = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', v.ajustar); controls.dispose();
     const vistos = new Set();
     scene.traverse(o => {
       if (o.geometry && !vistos.has(o.geometry)) { vistos.add(o.geometry); o.geometry.dispose(); }
