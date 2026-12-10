@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>SoundLab · Propagación · pruebas de audio</title>
+<body style="font:14px monospace;background:#111;color:#ddd"><h1>Pruebas de audio (OfflineAudioContext)</h1><pre id="out">Ejecutando…</pre>
+<script type="module">
+// Renderiza el mismo grafo que la página (MotorAudio) sin tarjeta de sonido y mide valores eficaces y picos.
+import {MotorAudio} from '../audio.js';
+import {levelAtDistance, roomAt} from '../fisica.js';
+const SR = 48000, out = [], ok = [];
+const dbr = (a, b) => 20 * Math.log10(a / b);
+function rmsDe(buf, desde = 0, hasta = Infinity) { let s = 0, n = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = Math.floor(desde * SR); i < Math.min(x.length, hasta * SR); i++) { s += x[i] * x[i]; n++; } } return Math.sqrt(s / n); }
+function picoDe(buf) { let p = 0; for (let c = 0; c < buf.numberOfChannels; c++) for (const v of buf.getChannelData(c)) p = Math.max(p, Math.abs(v)); return p; }
+async function render({offset, fuente, sala = false, directo, rev = -Infinity, modo = 'ambos', tr = 1, seg = 6, escucha = 0}) {
+  const ctx = new OfflineAudioContext(2, SR * seg, SR);
+  const m = new MotorAudio({offsetDb: offset, fuente, conSala: sala, contexto: ctx, escuchaDb: escucha});
+  m.tr = tr; await m.play(); m.modoEscucha(modo); m.niveles(directo, rev); m._aplicar(true);
+  return ctx.startRendering();
+}
+function check(nombre, valor, esperado, tol, unidad = 'dB') { const bien = Math.abs(valor - esperado) <= tol; ok.push(bien); out.push((bien ? 'OK   ' : 'FALLA') + ' ' + nombre + ': ' + valor.toFixed(3) + ' ' + unidad + ' (esperado ' + esperado + ' ± ' + tol + ')'); }
+try {
+  // 1. Festival: −6 dB (puntual) y −3 dB (lineal ideal) al doblar la distancia, con música y con ruido rosa
+  for (const f of ['musica', 'rosa']) for (const [src, esp] of [['point', -6.0206], ['line', -3.0103]]) {
+    const a = await render({offset: 120, fuente: f, directo: levelAtDistance(src, 100, 10, 10)});
+    const b = await render({offset: 120, fuente: f, directo: levelAtDistance(src, 100, 10, 20)});
+    check(`festival ${f} ${src} 10→20 m`, dbr(rmsDe(b), rmsDe(a)), esp, 0.05);
+  }
+  // 2. Nivel digital = nivel del modelo − 120 con REF_RMS = −20 dBFS: 100 dB → −40 dBFS
+  { const a = await render({offset: 120, fuente: 'rosa', directo: 100}); check('festival 100 dB → dBFS eficaces', 20 * Math.log10(rmsDe(a)), -40, 0.1, 'dBFS'); }
+  // 3. Peor caso del festival: música a 1 m (120 dB) con escucha +12 dB → informa del pico
+  { const a = await render({offset: 120, fuente: 'musica', directo: 120, escucha: 12}); out.push('INFO  pico peor caso festival (1 m, escucha +12 dB): ' + (20 * Math.log10(picoDe(a))).toFixed(1) + ' dBFS (por encima de 0 la página avisa: «Satura»)'); }
+  { const a = await render({offset: 120, fuente: 'musica', directo: 120, escucha: 0}); const p = 20 * Math.log10(picoDe(a)); const bien = p <= -1; ok.push(bien); out.push((bien ? 'OK   ' : 'FALLA') + ' pico festival a 1 m con escucha 0 dB: ' + p.toFixed(2) + ' dBFS (debe ser ≤ −1 dBFS)'); }
+  // 4. Sala en la distancia crítica: directo = reverberante y la suma +3 dB (ruido rosa, régimen estable)
+  for (const [nombre, rev, tr] of [['sin tratar', 77, 1.6], ['tratada', 69, 0.6]]) {
+    const q = roomAt({directAt1mDb: 80, reverberantLevelDb: rev, distanceM: roomAt({directAt1mDb: 80, reverberantLevelDb: rev, distanceM: 1}).criticalDistanceM});
+    const base = {offset: 104, fuente: 'rosa', sala: true, directo: q.directLevelDb, rev: q.reverberantLevelDb, tr, seg: 8};
+    const d = rmsDe(await render({...base, modo: 'directo'}), 2.5), r = rmsDe(await render({...base, modo: 'reverberante'}), 2.5), t = rmsDe(await render({...base, modo: 'ambos'}), 2.5);
+    check(`sala ${nombre}: sala − directo en Dc`, dbr(r, d), 0, 0.15);
+    check(`sala ${nombre}: total − directo en Dc`, dbr(t, d), 3.0103, 0.2);
+  }
+  { // la voz cambia en el tiempo: se compara un periodo completo del bucle (21,5 s) ya en régimen
+    const q = {offset: 104, fuente: 'voz', sala: true, directo: 77, rev: 77, tr: 1.6, seg: 26};
+    const P = 3 + 21.564, d = rmsDe(await render({...q, modo: 'directo'}), 3, P), r = rmsDe(await render({...q, modo: 'reverberante'}), 3, P);
+    check('sala con voz: sala − directo a igual nivel', dbr(r, d), 0, 0.3); }
+  // 5. Subir el volumen 6 dB sube todo 6 dB (y no cambia la relación directo/sala)
+  { const base = {offset: 104, fuente: 'rosa', sala: true, directo: 70, rev: 72, tr: 1.1, seg: 8};
+    const a = rmsDe(await render(base), 2.5), b = rmsDe(await render({...base, directo: 76, rev: 78}), 2.5);
+    check('sala: +6 dB de ganancia', dbr(b, a), 6, 0.05); }
+  // 6. El convolver no normaliza: la salida reverberante tiene el valor eficaz que fija su ganancia
+  { const r = rmsDe(await render({offset: 104, fuente: 'rosa', sala: true, directo: -Infinity, rev: 104, tr: 1.6, seg: 8}), 2.5);
+    check('sala: reverberante a 104 dB → −20 dBFS eficaces', 20 * Math.log10(r), -20, 0.15, 'dBFS'); }
+} catch (e) { out.push('ERROR ' + e.message); ok.push(false); }
+out.push('', ok.every(Boolean) ? `TODAS CORRECTAS (${ok.length})` : `HAY FALLOS (${ok.filter(x => !x).length} de ${ok.length})`);
+document.getElementById('out').textContent = out.join('\n'); window.RESULTADO = out.join('\n');
+</script>

@@ -2,10 +2,13 @@
    Modelo de los apuntes (diap. 74–77): el directo baja 6 dB al doblar la distancia, el reverberante
    es igual en toda la sala, el total es su suma energética y la distancia crítica es donde se cruzan.
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
-   Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones. Audio: pendiente. */
+   Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones.
+   Se monta con crearSala(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
 import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
+import {montarPracticas} from './practicas.js';
+import {MotorAudio, CREDITO} from './audio.js';
 
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
@@ -18,17 +21,72 @@ const SALA = {nombre: 'Sala de conferencias', ancho: 14, fondo: 10, alto: 5, dir
   }};
 const DIRECTIVIDAD = {omni: {nombre: 'Omnidireccional', db: 0}, directivo: {nombre: 'Directivo', db: 6}};
 const SRC = {x: 2.9, z: -3.4, y: 2.3};
-const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 8.5, z: 0.6}, mapa: true};
-
-const fmt = (v, d = 1) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+// Coma decimal, signo menos tipográfico y sin «−0,0»
+const fmt = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
 const $ = id => document.getElementById(id);
 const rOf = (x, z) => Math.max(0.3, Math.hypot(x - SRC.x, z - SRC.z));
+const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
+<div class="labhead"><span class="kicker">PARTE 02 · PROPAGACIÓN</span><h2>Distancia crítica</h2><p>En una sala llegan el sonido directo y el reverberante. Cerca manda el directo; lejos, la sala. Sonoriza una conferencia y busca dónde se igualan.</p></div>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">
+<div class="box2"><h4>Distancia</h4><p class="f">ΔL = 20 · log (d₂ / d₁)</p><p>El directo pierde 6 dB al doblar la distancia. El reverberante es casi igual en toda la sala.</p></div>
+<div class="box2"><h4>Distancia (al revés)</h4><p class="f">d₂ = d₁ · 10^(ΔL / 20)</p><p>Sirve para encontrar dónde el directo baja hasta el nivel de la sala.</p></div>
+<div class="box2"><h4>Suma de niveles</h4><p class="f">L = 10 · log (10^(L₁/10) + 10^(L₂/10))</p><p>Directo y reverberante no son coherentes: dos iguales suman +3 dB.</p></div>
+<div class="box2"><h4>Distancia crítica</h4><p class="f">Directo = reverberante</p><p>Ahí el total es 3 dB mayor que cada uno. Crece con más absorción y con un altavoz más directivo. Subir el volumen no la cambia.</p></div>
+</div></details>
+<div id="dcGuide"></div>
+<div class="panel"><h3>Banco de simulación · Sala de conferencias</h3>
+<div class="pg-stagegrid">
+  <div class="pg-view">
+    <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D de la sala de conferencias. Arrastra el sonómetro o usa el control de distancia."></div>
+    <div class="pg-viewbar">
+      <div class="pg-seg" id="pgViews" role="group" aria-label="Cámara"><button data-v="persp" aria-pressed="true">Perspectiva</button><button data-v="planta" aria-pressed="false">Planta</button><button data-v="corte" aria-pressed="false">Corte</button></div>
+      <label class="pg-chk"><input type="checkbox" id="pgMap" checked> Mapa de nivel</label>
+    </div>
+    <div class="pg-legend" id="pgLegend" aria-hidden="true"><span class="pg-legend-t">Directo − reverberante (dB) · azul: manda el directo · naranja: manda la sala</span><div class="pg-legend-bar" id="pgLegendBar"></div><div class="pg-legend-ticks" id="pgLegendTicks"></div></div>
+    <p class="pg-nogl" id="pgNoGL" hidden>Este navegador no puede mostrar la escena 3D. La gráfica, el sonómetro y el audio siguen funcionando.</p>
+  </div>
+  <aside class="pg-side">
+    <div class="pg-block"><h3>Acondicionamiento</h3><div class="pg-seg" id="dcTrat" role="group" aria-label="Acondicionamiento"><button data-t="sin" aria-pressed="true">Sin tratar</button><button data-t="cortinas" aria-pressed="false">Cortinas</button><button data-t="tratada" aria-pressed="false">Tratada</button></div></div>
+    <div class="pg-block"><h3>Altavoz</h3><div class="pg-seg" id="dcDirSel" role="group" aria-label="Directividad"><button data-d="omni" aria-pressed="true">Omnidireccional</button><button data-d="directivo" aria-pressed="false">Directivo</button></div><p class="pg-note">Apunta siempre al sonómetro. El directivo da 6 dB más de directo hacia él.</p></div>
+    <div class="pg-block"><h3>Volumen del sistema</h3><label class="pg-range">Ganancia <b id="dcGainV">0 dB</b><input type="range" id="dcGain" min="-12" max="12" step="1" value="0"></label></div>
+    <div class="pg-meter" aria-live="polite">
+      <div class="pg-meter-head"><span>Sonómetro · total</span><span class="pg-meter-r" id="pgMeterR"></span></div>
+      <div class="pg-meter-lcd"><b id="pgMeterL">--</b><small>dB SPL</small></div>
+      <label class="pg-range">Distancia al altavoz<input type="range" id="pgDist" min="0.5" max="12" step="0.05" value="6.6" aria-describedby="pgMeterR"></label>
+      <button class="pg-btn dc-ir" id="dcIr">Ir a la distancia crítica</button><p class="pg-note" id="dcIrNota"></p>
+      <dl class="dc-read"><dt><i style="background:#338ced"></i>Directo</dt><dd id="dcDir"></dd><dt><i style="background:#e76624"></i>Reverberante</dt><dd id="dcRev"></dd><dt>Distancia crítica</dt><dd id="dcDc"></dd><dt>TR orientativo</dt><dd id="dcTr"></dd></dl>
+      <p class="dc-quien" id="dcQuien"></p>
+    </div>
+    <div class="pg-block pg-audio"><h3>Escuchar</h3>
+      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="voz" aria-pressed="true">Voz</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
+      <div class="pg-seg dc-modo" id="dcModo" role="group" aria-label="Qué escuchar"><button data-m="ambos" aria-pressed="true">Directo + sala</button><button data-m="directo" aria-pressed="false">Solo directo</button><button data-m="reverberante" aria-pressed="false">Solo sala</button></div>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">+12 dB</b><input type="range" id="pgVol" min="-12" max="30" step="1" value="12"></label>
+      <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
+    </div>
+  </aside>
+<div class="pg-chartbox">
+  <div class="pg-chart-head"><h3>Directo, reverberante y total frente a distancia</h3><div class="pg-chart-legend" id="pgChartLegend"></div></div>
+  <div class="pg-chart-wrap"><canvas id="pgChart" role="img" aria-label="Gráfica de nivel directo, reverberante y total frente a la distancia"></canvas><div class="pg-tip" id="pgTip" hidden></div></div>
+  <p class="pg-caveat">El directo baja 6 dB al doblar la distancia y el reverberante es igual en toda la sala (diap. 74–75). Escala vertical fija: al subir el volumen todo sube y la distancia crítica no se mueve. <b>Datos didácticos:</b> los niveles de cada acondicionamiento son valores de ejemplo, no mediciones de una sala real.</p>
+</div>
+</div>
+</div>
+<h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
+<div id="dcEx"></div>
+<p class="safety">Escucha segura: empieza con el volumen físico bajo, sobre todo con el ruido rosa.</p>
+<p class="pg-credit">${CREDITO} Reverberación: respuesta al impulso sintética con el TR orientativo de cada acondicionamiento.</p>
+</section>`;
+
+export function crearSala(raiz) {
+const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 8.5, z: 0.6}, mapa: true};
+
 function datos(r) {
   const t = SALA.tratamientos[st.trat];
   return roomAt({directAt1mDb: SALA.directo1m + DIRECTIVIDAD[st.dir].db + st.ganancia, reverberantLevelDb: t.rev + st.ganancia, distanceM: r});
 }
 
 // ---------- Escena: sala de conferencias ----------
+raiz.innerHTML = PLANTILLA;
 const host = $('pgCanvas');
 const v = crearVisor(host, {fondo: '#10161d', niebla: [70, 160]});
 const has3D = !!v;
@@ -203,6 +261,7 @@ function actualizar() {
     v.pedir();
   }
   dibujar();
+  audio.niveles(q.directLevelDb, q.reverberantLevelDb); comprobarPractica(q, r);
 }
 
 const cv = $('pgChart'), cx = cv.getContext('2d'), tip = $('pgTip');
@@ -258,7 +317,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; di
 // ---------- Controles ----------
 function seg(id, attr, fn) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $(id).querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); fn(b.dataset[attr]); }); }
 function setView(n, inst) { for (const b of $('pgViews').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === n); if (has3D) v.vista(n, inst); }
-function aplicarTrat() { if (has3D) S.setTrat(st.trat); paintMap(); actualizar(); }
+function aplicarTrat() { if (has3D) S.setTrat(st.trat); audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr); paintMap(); actualizar(); }
 seg('dcTrat', 't', x => { st.trat = x; aplicarTrat(); });
 seg('dcDirSel', 'd', x => { st.dir = x; paintMap(); actualizar(); });
 seg('pgViews', 'v', x => setView(x));
@@ -277,9 +336,59 @@ $('dcIr').addEventListener('click', () => {
   $('pgLegendTicks').innerHTML = '<span style="left:0%;transform:none">+12</span><span style="left:50%">0</span><span style="left:100%;transform:translateX(-100%)">−12</span>';
   $('pgChartLegend').innerHTML = `<span><i style="background:${COL.dir}"></i>Directo</span><span><i style="background:${COL.rev}"></i>Reverberante</span><span><i style="background:${COL.tot}"></i>Total</span>`;
 })();
-window.addEventListener('resize', () => { if (has3D) v.ajustar(); dibujar(); });
-window.PG = {st, setView, setOyente, cam(p, q) { v.camera.position.set(...p); v.controls.target.set(...q); v.controls.update(); v.pedir(); }};
+const alRedimensionar = () => { if (has3D) v.ajustar(); dibujar(); };
+window.addEventListener('resize', alRedimensionar);
+
+// ---------- Audio: voz seca, directo y reverberante con las mismas reglas de nivel ----------
+const audio = new MotorAudio({offsetDb: 104, fuente: 'voz', conSala: true, escuchaDb: 12});
+audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr);
+$('pgPlay').addEventListener('click', async () => {
+  const b = $('pgPlay');
+  if (audio.sonando) { audio.stop(); b.textContent = '▶ Escuchar'; b.setAttribute('aria-pressed', 'false'); return; }
+  b.textContent = 'Cargando…';
+  try { await audio.play(); audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr); actualizar(); b.textContent = '■ Parar'; b.setAttribute('aria-pressed', 'true'); }
+  catch (e) { b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
+});
+seg('pgFuente', 'f', x => audio.fuente(x));
+seg('dcModo', 'm', x => audio.modoEscucha(x));
+$('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
+let clipHasta = 0;
+audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
+
+// ---------- Prácticas guiadas: se comprueban con el estado del simulador ----------
+const BUTACA = {x: 4.6 + 4 * 0.95, z: -D / 2 + 0.9 + 6 * 0.56};      // fila 5, butaca junto al pasillo
+let usoIr = false, g0 = 0;
+$('dcIr').addEventListener('click', () => { usoIr = true; });
+const practicas = montarPracticas($('dcGuide'), [
+  {titulo: 'Encuentra la distancia crítica', objetivo: 'Sin usar «Ir a la distancia crítica», mueve el sonómetro hasta que el directo y el reverberante se igualen (±0,5 dB). Mira cuánto marca el total.',
+    empezar: () => { usoIr = false; },
+    ok: e => !usoIr && Math.abs(e.dr) < 0.5,
+    resultado: e => 'A ' + fmt(e.r, 2) + ' m directo y sala valen lo mismo y el total marca 3 dB más que cada uno.'},
+  {titulo: 'Más volumen no es la solución', objetivo: 'Colócate en la distancia crítica y sube la ganancia al menos 6 dB. ¿Se mueve la distancia crítica? ¿Cambia la diferencia entre directo y sala?',
+    empezar: () => { g0 = st.ganancia; },
+    ok: e => e.g >= g0 + 6 && Math.abs(e.dr) < 0.5,
+    resultado: e => 'Todo ha subido ' + (e.g - g0) + ' dB, pero directo − sala sigue en ' + fmt(e.dr) + ' dB y Dc sigue en ' + fmt(e.dc, 2) + ' m. Suena más fuerte e igual de confuso.'},
+  {titulo: 'Que la quinta fila entienda la charla', objetivo: 'El sonómetro está en la quinta fila. Sin tocar el volumen, consigue que allí mande el directo (directo ≥ sala) cambiando el acondicionamiento y el altavoz.',
+    empezar: () => { setOyente(BUTACA.x, BUTACA.z); },
+    ok: e => Math.hypot(e.x - BUTACA.x, e.z - BUTACA.z) < 0.7 && e.dr >= 0,
+    resultado: e => 'Con la sala ' + SALA.tratamientos[st.trat].nombre.toLowerCase() + ' y el altavoz ' + DIRECTIVIDAD[st.dir].nombre.toLowerCase() + ', Dc = ' + fmt(e.dc, 2) + ' m llega hasta la quinta fila.'},
+  {titulo: 'Micrófono para grabar la charla', objetivo: 'Busca un sitio en el público donde el directo supere a la sala en 6 dB o más: ahí un micrófono capta la charla y no la sala. Puedes cambiar el acondicionamiento y el altavoz.',
+    ok: e => e.dr >= 6,
+    resultado: e => 'A ' + fmt(e.r, 2) + ' m el directo va ' + fmt(e.dr) + ' dB por encima. Con 6 dB estás a la mitad de la distancia crítica (' + fmt(e.dc, 2) + ' m): el directo pierde 6 dB al doblar la distancia.'},
+]);
+function comprobarPractica(q, r) { practicas.comprobar({dr: q.directLevelDb - q.reverberantLevelDb, dc: q.criticalDistanceM, r, g: st.ganancia, x: st.oyente.x, z: st.oyente.z}); }
+
+window.PG = {info: () => has3D ? {...v.renderer.info.render, geometrias: v.renderer.info.memory.geometries, texturas: v.renderer.info.memory.textures} : null, st, setView, setOyente, audio, cam(p, q) { v.camera.position.set(...p); v.controls.target.set(...q); v.controls.update(); v.pedir(); }};
 
 montarEjercicios($('dcEx'), 'dc');
 if (has3D) { v.ajustar(); setView('persp', true); }
 aplicarTrat(); setOyente(st.oyente.x, st.oyente.z);
+
+return {
+  desmontar() {
+    audio.cerrar(); window.removeEventListener('resize', alRedimensionar);
+    if (has3D) v.destruir();
+    if (window.PG && window.PG.st === st) delete window.PG;
+  },
+};
+}

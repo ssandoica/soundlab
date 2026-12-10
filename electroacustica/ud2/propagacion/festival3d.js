@@ -2,25 +2,23 @@
    Escena con el kit común (../comun3d/kit3d.js), sonómetro, memorias A/B, mapa de nivel y gráfica.
    Toda la física sale de fisica.js (GPT): levelAtDistance (igual nivel a 10 m) e
    intensityAt + intensityToLevelDb (igual potencia). En campo libre el nivel de intensidad y el de
-   presión coinciden en la práctica (diap. 175, EJ. 32). Audio: pendiente. */
+   presión coinciden en la práctica (diap. 175, EJ. 32).
+   Se monta con crearFestival(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
 import {T, crearVisor, terreno, escenario, mat, caja, Tubos, lineArray, cajaPuntual, carpaControl, publico, sonometro, letra, crearFrentes} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
+import {montarPracticas} from './practicas.js';
+import {MotorAudio, CREDITO} from './audio.js';
 
 // ---------- Modelo (solo datos; las fórmulas están en fisica.js) ----------
 const M = {refLevel: 100, refDist: 10, powerW: 10, lineL: 6, rMin: 1, lMin: 75, lMax: 120};
 const FIELD = {x0: -2, x1: 120, z0: -50, z1: 50};
 const SRC = {x: -0.3, z: 0};
-const st = {source: 'point', exp: 'nivel', meter: {x: 25, z: 7}, memA: null, memB: null, fronts: true, mapa: true, view: 'persp'};
 const NOMBRE = {point: 'puntual', line: 'lineal ideal'};
 
 const rOf = (x, z) => Math.hypot(x - SRC.x, z - SRC.z);
-function levelAt(source, r) {
-  r = Math.max(M.rMin, r);
-  if (st.exp === 'nivel') return levelAtDistance(source, M.refLevel, M.refDist, r);
-  return intensityToLevelDb(intensityAt(source, M.powerW, r, M.lineL));
-}
-const fmt = (v, d = 1) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+// Coma decimal, signo menos tipográfico y sin «−0,0»
+const fmt = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
 const $ = id => document.getElementById(id);
 
 // ---------- Escala de color fija (un solo tono, azul OKLCH h = 250, L 0,20 → 0,92) ----------
@@ -32,7 +30,67 @@ function rampColor(L) {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 
+const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
+<div class="labhead"><span class="kicker">PARTE 02 · PROPAGACIÓN</span><h2>Propagación al aire libre</h2><p>La misma potencia se reparte en una superficie cada vez mayor. Mueve el sonómetro por el festival y compara una fuente puntual con una fuente lineal ideal.</p></div>
+<details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">
+<div class="box2"><h4>Intensidad (fuente puntual)</h4><p class="f">I = W / (4 · π · r²)</p><p>Doblar distancia = ¼ de intensidad: −6 dB.</p></div>
+<div class="box2"><h4>Intensidad (fuente lineal)</h4><p class="f">I = W / (2 · π · r · L)</p><p>Doblar distancia = ½ de intensidad: −3 dB. Es un modelo ideal.</p></div>
+<div class="box2"><h4>Distancia</h4><p class="f">Puntual: ΔL = 20 · log (d₂ / d₁) · lineal: ΔL = 10 · log (d₂ / d₁)</p><p>−6 dB o −3 dB por duplicación.</p></div>
+<div class="box2"><h4>dB SIL</h4><p class="f">LI = 10 · log (I / 10⁻¹²)</p><p>En campo libre sale prácticamente igual que los dB SPL.</p></div>
+</div></details>
+<div id="pgGuide"></div>
+<div class="panel"><h3>Banco de simulación · Festival al aire libre</h3>
+<div class="pg-stagegrid">
+  <div class="pg-view">
+    <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D del festival. Arrastra el sonómetro o usa el control de distancia."></div>
+    <div class="pg-viewbar">
+      <div class="pg-seg" id="pgViews" role="group" aria-label="Cámara"><button data-v="persp" aria-pressed="true">Perspectiva</button><button data-v="planta" aria-pressed="false">Planta</button><button data-v="corte" aria-pressed="false">Corte</button></div>
+      <label class="pg-chk"><input type="checkbox" id="pgMap" checked> Mapa de nivel</label>
+      <label class="pg-chk"><input type="checkbox" id="pgFronts" checked> Frentes de onda <small>(ralentizados)</small></label>
+    </div>
+    <div class="pg-legend" id="pgLegend" aria-hidden="true"><span class="pg-legend-t">dB SPL · escala fija · isolíneas cada 3 dB</span><div class="pg-legend-bar" id="pgLegendBar"></div><div class="pg-legend-ticks" id="pgLegendTicks"></div></div>
+    <p class="pg-nogl" id="pgNoGL" hidden>Este navegador no puede mostrar la escena 3D. La gráfica, el sonómetro y el audio siguen funcionando.</p>
+  </div>
+  <aside class="pg-side">
+    <div class="pg-block"><h3>Fuente</h3><div class="pg-seg" id="pgSource" role="group" aria-label="Tipo de fuente"><button data-s="point" aria-pressed="true">Puntual</button><button data-s="line" aria-pressed="false">Lineal ideal</button></div></div>
+    <div class="pg-block"><h3>Experimento</h3><div class="pg-seg" id="pgExp" role="group" aria-label="Experimento"><button data-e="nivel" aria-pressed="true">Igual nivel a 10 m</button><button data-e="potencia" aria-pressed="false">Igual potencia</button></div><p class="pg-note" id="pgExpNote"></p></div>
+    <div class="pg-meter" aria-live="polite">
+      <div class="pg-meter-head"><span>Sonómetro</span><span class="pg-meter-r" id="pgMeterR"></span></div>
+      <div class="pg-meter-lcd"><b id="pgMeterL">--</b><small>dB SPL</small></div>
+      <label class="pg-range">Distancia a la fuente<input type="range" id="pgDist" min="1" max="110" step="0.5" value="25" aria-describedby="pgMeterR"></label>
+      <div class="pg-mem"><button class="pg-btn" id="pgSaveA">Guardar en A</button><button class="pg-btn" id="pgSaveB">Guardar en B</button></div>
+      <div class="pg-memout" id="pgMemOut">Guarda dos medidas para compararlas.</div>
+    </div>
+    <div class="pg-block pg-audio"><h3>Escuchar</h3>
+      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">+12 dB</b><input type="range" id="pgVol" min="-12" max="30" step="1" value="12"></label>
+      <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. El volumen de escucha es el mismo para todo el recinto.</p>
+      <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
+    </div>
+    <div class="pg-warn" id="pgLineWarn" hidden><b>Ojo</b> La propagación cilíndrica es un modelo ideal. Un line array real tiene longitud finita y tiende al comportamiento puntual a suficiente distancia.</div>
+  </aside>
+<div class="pg-chartbox">
+  <div class="pg-chart-head"><h3>Nivel frente a distancia</h3><div class="pg-chart-legend" id="pgChartLegend"></div></div>
+  <div class="pg-chart-wrap"><canvas id="pgChart" role="img" aria-label="Gráfica de nivel frente a distancia para fuente puntual y lineal ideal"></canvas><div class="pg-tip" id="pgTip" hidden></div></div>
+  <p class="pg-caveat">Modelo ideal en campo libre, sin reflexiones. Distancia medida en horizontal desde la fuente. Eje de distancia en escala logarítmica: cada duplicación ocupa lo mismo.</p>
+</div>
+</div>
+</div>
+<h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3>
+<div id="pgEx"></div>
+<p class="safety">Escucha segura: empieza con el volumen físico bajo. Cerca de la fuente el nivel es mucho mayor que al fondo.</p>
+<p class="pg-credit">${CREDITO}</p>
+</section>`;
+
+export function crearFestival(raiz) {
+const st = {source: 'point', exp: 'nivel', meter: {x: 25, z: 7}, memA: null, memB: null, fronts: true, mapa: true, view: 'persp'};
+function levelAt(source, r) {
+  r = Math.max(M.rMin, r);
+  if (st.exp === 'nivel') return levelAtDistance(source, M.refLevel, M.refDist, r);
+  return intensityToLevelDb(intensityAt(source, M.powerW, r, M.lineL));
+}
 // ---------- Escena ----------
+raiz.innerHTML = PLANTILLA;
 const host = $('pgCanvas');
 const v = crearVisor(host);
 const has3D = !!v;
@@ -112,7 +170,7 @@ function buildMap() {
   const W = FIELD.x1 - FIELD.x0, D = FIELD.z1 - FIELD.z0, cv = document.createElement('canvas'); cv.width = 732; cv.height = 600;
   S.map = {cv, ctx: cv.getContext('2d'), tex: new T.CanvasTexture(cv)};
   S.map.tex.colorSpace = T.SRGBColorSpace; S.map.tex.anisotropy = v.renderer.capabilities.getMaxAnisotropy();
-  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.38, depthWrite: false});
+  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.72, depthWrite: false});
   const plane = new T.Mesh(new T.PlaneGeometry(W, D), m);
   plane.rotation.x = -Math.PI / 2; plane.position.set((FIELD.x0 + FIELD.x1) / 2, 0.03, (FIELD.z0 + FIELD.z1) / 2); plane.renderOrder = 1;
   v.scene.add(plane); S.map.mesh = plane;
@@ -182,6 +240,7 @@ function updateReadout() {
   if (has3D) { S.meter.tag.userData.pintar(fmt(L) + ' dB'); v.pedir(); }
   const slider = $('pgDist'); if (document.activeElement !== slider) slider.value = Math.min(110, r).toFixed(1);
   renderMem(); drawChart();
+  audio.niveles(L); comprobarPractica();
 }
 function memText(k, m) {
   if (!m) return k + ': sin medida';
@@ -201,7 +260,7 @@ function saveMem(k) {
   const m = {r: meterR(), x: st.meter.x, z: st.meter.z, source: st.source};
   if (k === 'A') st.memA = m; else st.memB = m;
   if (has3D) { S.pins[k].visible = true; S.pins[k].position.set(m.x, 0, m.z); v.pedir(); }
-  renderMem(); drawChart();
+  renderMem(); drawChart(); comprobarPractica();
 }
 
 // ---------- Controles ----------
@@ -306,10 +365,56 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 
 function resize() { if (has3D) v.ajustar(); drawChart(); }
 window.addEventListener('resize', resize);
+const audio = new MotorAudio({offsetDb: 120, fuente: 'musica', escuchaDb: 12});
+const parar = [];
+
+// ---------- Audio: el nivel del sonómetro, sin normalizar ----------
+$('pgPlay').addEventListener('click', async () => {
+  const b = $('pgPlay');
+  if (audio.sonando) { audio.stop(); b.textContent = '▶ Escuchar'; b.setAttribute('aria-pressed', 'false'); return; }
+  b.textContent = 'Cargando…'; try { await audio.play(); b.textContent = '■ Parar'; b.setAttribute('aria-pressed', 'true'); } catch (e) { b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
+});
+seg('pgFuente', 'f', x => audio.fuente(x));
+$('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
+let clipHasta = 0;
+audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
+
+// ---------- Prácticas guiadas: se comprueban con las medidas guardadas, no con clics ----------
+const near = (a, b, t) => Math.abs(a - b) <= t;
+const par = (m, f) => m.memA && m.memB && m.memA.source === f && m.memB.source === f;
+const practicas = montarPracticas($('pgGuide'), [
+  {titulo: 'Doble distancia, ¿cuántos dB?', objetivo: 'Con la fuente puntual, guarda en A una medida a 5 m o más y en B otra al doble de distancia (±5 %). ¿Cuánto baja?',
+    ok: e => par(e, 'point') && e.memA.r >= 5 && near(e.memB.r / e.memA.r, 2, 0.1),
+    resultado: e => 'B − A = ' + fmt(levelAt('point', e.memB.r) - levelAt('point', e.memA.r)) + ' dB. Cada vez que doblas la distancia, la puntual pierde 6 dB.'},
+  {titulo: 'Lo mismo con la lineal ideal', objetivo: 'Repite la medida doble con la fuente lineal ideal: A a 5 m o más y B al doble (±5 %).',
+    ok: e => par(e, 'line') && e.memA.r >= 5 && near(e.memB.r / e.memA.r, 2, 0.1),
+    resultado: e => 'B − A = ' + fmt(levelAt('line', e.memB.r) - levelAt('line', e.memA.r)) + ' dB: la mitad que la puntual. La lineal ideal pierde 3 dB por duplicación.'},
+  {titulo: 'Diez veces más lejos', objetivo: 'Fuente puntual: guarda A a cualquier distancia y B a 10 veces esa distancia (±5 %). Compara con el EJ. 52.',
+    ok: e => par(e, 'point') && near(e.memB.r / e.memA.r, 10, 0.5),
+    resultado: e => 'B − A = ' + fmt(levelAt('point', e.memB.r) - levelAt('point', e.memA.r)) + ' dB. 20 · log 10 = 20 dB.'},
+  {titulo: 'Al fondo del festival', objetivo: 'Igual nivel a 10 m. Guarda en A la puntual y en B la lineal ideal, las dos a 80 m (±2 m). ¿Cuánto gana la lineal al fondo?',
+    empezar: () => { if (st.exp !== 'nivel') $('pgExp').querySelector('[data-e=nivel]').click(); },
+    ok: e => e.exp === 'nivel' && e.memA && e.memB && e.memA.source === 'point' && e.memB.source === 'line' && near(e.memA.r, 80, 2) && near(e.memB.r, 80, 2),
+    resultado: e => 'La lineal ideal da ' + fmt(levelAt('line', e.memB.r) - levelAt('point', e.memA.r)) + ' dB más a 80 m, como la tabla de la diapositiva 57.'},
+  {titulo: 'Igual potencia: ¿dónde empatan?', objetivo: 'Igual potencia (10 W, L = 6 m). Busca con el sonómetro la distancia a la que la puntual y la lineal ideal dan el mismo nivel (±0,3 dB). Usa la gráfica.',
+    empezar: () => { if (st.exp !== 'potencia') $('pgExp').querySelector('[data-e=potencia]').click(); },
+    ok: e => e.exp === 'potencia' && near(levelAt('point', e.r), levelAt('line', e.r), 0.3),
+    resultado: e => 'A unos ' + fmt(e.r) + ' m empatan. Más cerca da más la puntual; más lejos, la lineal ideal reparte la potencia en menos superficie.'},
+]);
+function comprobarPractica() { practicas.comprobar({memA: st.memA, memB: st.memB, exp: st.exp, source: st.source, r: meterR()}); }
 
 // Para las capturas automáticas: congela los frentes en un instante concreto.
-window.PG = {st, setView, setMeter, saveMem, freeze(t) { st.fronts = true; updateFronts(t); v && v.pedir(); },
+window.PG = {info: () => has3D ? {...v.renderer.info.render, geometrias: v.renderer.info.memory.geometries, texturas: v.renderer.info.memory.textures} : null, st, setView, setMeter, saveMem, audio, freeze(t) { st.fronts = true; updateFronts(t); v && v.pedir(); },
   cam(p, q) { v.camera.position.set(...p); v.controls.target.set(...q); v.controls.update(); v.pedir(); }};
 
 resize(); setView('persp', true); applyExp(); applySource(); setMeter(st.meter.x, st.meter.z);
 montarEjercicios($('pgEx'), 'prop');
+
+return {
+  desmontar() {
+    audio.cerrar(); window.removeEventListener('resize', resize);
+    if (has3D) v.destruir();
+    if (window.PG && window.PG.st === st) delete window.PG;
+  },
+};
+}

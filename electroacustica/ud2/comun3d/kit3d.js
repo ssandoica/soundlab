@@ -28,7 +28,7 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   const pocos = Math.min(window.innerWidth, window.innerHeight) < 600;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pocos ? 1.5 : 1.75));
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = sombras && !pocos; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = sombras && !pocos; renderer.shadowMap.type = T.PCFShadowMap;
   host.appendChild(renderer.domElement);
   const scene = new T.Scene(); scene.background = new T.Color(fondo); scene.fog = new T.Fog(fondo, niebla[0], niebla[1]);
   const camera = new T.PerspectiveCamera(42, 1, 0.3, 900);
@@ -60,8 +60,10 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   };
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   v.rayo = e => { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray; };
+  let raf = 0, vivo = true;
   function bucle(ahora) {
-    requestAnimationFrame(bucle);
+    if (!vivo) return;
+    raf = requestAnimationFrame(bucle);
     if (v.tween) {
       const k = Math.min(1, (ahora - v.tween.t0) / 650), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       camera.position.lerpVectors(v.tween.p0, v.tween.p1, e); controls.target.lerpVectors(v.tween.q0, v.tween.q1, e);
@@ -72,7 +74,19 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
     if (v.necesita && !document.hidden) { renderer.render(scene, camera); v.necesita = false; }
   }
   window.addEventListener('resize', v.ajustar);
-  requestAnimationFrame(bucle);
+  raf = requestAnimationFrame(bucle);
+  // Libera la GPU al salir del laboratorio: bucle, oyentes, geometrías, materiales, texturas y contexto
+  v.destruir = () => {
+    vivo = false; cancelAnimationFrame(raf); window.removeEventListener('resize', v.ajustar); controls.dispose();
+    const vistos = new Set();
+    scene.traverse(o => {
+      if (o.geometry && !vistos.has(o.geometry)) { vistos.add(o.geometry); o.geometry.dispose(); }
+      for (const m of [].concat(o.material || [])) if (!vistos.has(m)) { vistos.add(m); for (const k of ['map']) if (m[k]) m[k].dispose(); m.dispose(); }
+    });
+    _mats.clear(); _rejilla = null;
+    renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
+    if (_visor === v) _visor = null;
+  };
   return v;
 }
 
@@ -230,8 +244,8 @@ export function publico(v, {n = 900, dentro, semilla: s = 7} = {}) {
   semilla(s);
   const ropa = ['#5d6b7c', '#7a5c4e', '#4f6152', '#8a8170', '#6a5a78', '#3f4a5c', '#9a6b4f', '#56636b', '#b7ab94', '#384150'];
   const piel = ['#c9a185', '#a7795b', '#e0bea2', '#7d5640', '#d6ad8e'];
-  const cuerpo = new T.InstancedMesh(new T.CapsuleGeometry(0.2, 0.85, 3, 8), new T.MeshStandardMaterial({roughness: 0.9}), n);
-  const cabeza = new T.InstancedMesh(new T.SphereGeometry(0.12, 10, 8), new T.MeshStandardMaterial({roughness: 0.8}), n);
+  const cuerpo = new T.InstancedMesh(new T.CapsuleGeometry(0.2, 0.85, 2, 6), new T.MeshStandardMaterial({roughness: 0.9}), n);   // poco detalle: se ven de lejos y son miles
+  const cabeza = new T.InstancedMesh(new T.SphereGeometry(0.12, 7, 5), new T.MeshStandardMaterial({roughness: 0.8}), n);
   const o = new T.Object3D(), c = new T.Color(); let k = 0, intentos = 0;
   while (k < n && intentos++ < n * 20) {
     const p = dentro(azar, azar); if (!p) continue;
