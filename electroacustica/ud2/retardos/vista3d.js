@@ -3,10 +3,10 @@ import {T,crearVisor,caja,mat,matTex,Tubos,lineArray,gente,pantallaLogo,focos} f
 const CY='#36e2e8',OR='#ffa44a',WHITE='#e9f6ff';
 const names={torre:'Festival',teatro:'Teatro',eco:'Eco',micros:'Dos micros'};
 export function montar(host,change){
- let v=null,kind=null,objects={},labels=[],waves=[],footprints=[],drag=null,st=null,dead=false,cut=false,ortho=null,cutWidth=0,cutX=0,cutY=0,cutModel=null,cutTime=null,decor=[],cutOnly=[],normalFog=null,normalShadows=false;
- const canvasHost=document.createElement('div');canvasHost.style.cssText='position:absolute;inset:0;touch-action:none';
+ let v=null,kind=null,objects={},labels=[],waves=[],footprints=[],drag=null,st=null,dead=false,cut=false,ortho=null,cutWidth=0,cutX=0,cutY=0,cutModel=null,cutTime=null,decor=[],cutOnly=[],normalFog=null,normalShadows=false,micPaths=[];
+ const canvasHost=document.createElement('div');canvasHost.style.cssText='position:absolute;inset:0;touch-action:none;z-index:0';
  host.append(canvasHost);
- const drawing=document.createElement('canvas');drawing.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:1';host.append(drawing);
+ const drawing=document.createElement('canvas');drawing.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:1;background:transparent';host.append(drawing);
  const overlay=document.createElement('div');overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2';host.append(overlay);
  const bar=document.createElement('div');bar.style.cssText='position:absolute;top:8px;left:8px;display:flex;gap:5px;z-index:3';
  host.append(bar);
@@ -45,7 +45,7 @@ export function montar(host,change){
  caja(.08,6.2,11,pantallaLogo(v,'Electroacústica · UD2 · Retardos'),-13.55,8.2,0,scene);
  decor.push(focos(v,{origenes:[-11,-6.5,-2,2,6.5,11].map(z=>[-1.5,14.2,z]),direccion:i=>[.9,1.25,[-.55,-.3,-.1,.1,.3,.55][i]],largo:38,radio:3.6,opacidad:.07}));
  // The side pillars are outside the cut; draw a section outline of the actual roof support at their real x and height.
- const frame=new T.Group();for(const x of [-13.4,-.6])caja(.5,13.5,.5,medio,x,7.5,0,frame);frame.visible=false;v.scene.add(frame);cutOnly.push(frame);}
+ const frame=new T.Group();for(const x of [-13.4,-.6])caja(.5,13.5,.5,medio,x,7.5,0,frame);caja(14,1.5,.45,claro,-7,.75,0,frame);caja(14.6,.35,.45,medio,-7,14.4,0,frame);caja(.4,12,.45,oscuro,-13.8,7.5,0,frame);frame.visible=false;v.scene.add(frame);cutOnly.push(frame);}
  function crowd(){
    const narrow=Math.min(window.innerWidth,window.innerHeight)<600;
    gente(v,{n:narrow?1200:2200,mira:[-2,0],semilla:5,
@@ -77,7 +77,7 @@ export function montar(host,change){
  let seed=3;const occupied=positions.filter(([x])=>{seed=seed*16807%2147483647;return seed/2147483647<.42-(x-3)*.012}).map(([x,z])=>[x+.06,z]);
  gente(v,{puntos:occupied,sentado:true,giro:.15,mira:[-40,0],semilla:9,colores:['#5d6b7c','#6a5a78','#4f6152','#7a5c4e','#3f4a5c','#8a8170','#56636b','#384150']});
  }
- function make(p){v?.destruir();overlay.replaceChildren();labels=[];waves=[];footprints=[];objects={};decor=[];cutOnly=[];kind=p;cut=false;ortho=null;cutWidth=0;
+ function make(p){v?.destruir();overlay.replaceChildren();labels=[];waves=[];footprints=[];objects={};decor=[];cutOnly=[];micPaths=[];kind=p;cut=false;ortho=null;cutWidth=0;
  v=crearVisor(canvasHost,{fondo:'#0e161d',niebla:[220,420],sombras:true});if(!v)return false;
  v.renderer.domElement.style.cssText='display:block;width:100%;height:100%;max-width:100%;touch-action:none';
  // Directional-light shadow camera is a genuine OrthographicCamera in the bundled Three build.
@@ -94,13 +94,13 @@ export function montar(host,change){
  const speaker=cabinet(OR);speaker.position.y=1.5;add('dT',speaker,'Refuerzo',OR,.75);
  const listener=person(true,-1,true);seat(0,0,listener);add('dL',listener,'Espectador',OR,1.75);axis(0,24,1.5);
  }else if(p==='eco'){span=76;mid=33;baseGrid(75,5,12,-5);add('source',person(false,1,true),'Palmada / oído',CY,1.9);const wall=new T.Group();caja(.35,6,12,mat('#c5d0da',.85),.175,3,0,wall);for(let z=-5;z<=5;z+=2)caja(.02,6,.035,mat('#50565b'),-.01,3,z,wall);add('dW',wall,'Pared reflectante',OR,6.2);axis(0,70,1.5);
- }else{span=2.1;mid=.65;baseGrid(2,.1,.7,-.4);const drum=new T.Group();const shell=new T.Mesh(new T.CylinderGeometry(.175,.175,.16,48),mat('#48525e',.45,.3));shell.rotation.z=Math.PI/2;shell.position.set(-.087,.55,0);drum.add(shell);
+ }else{span=2.1;mid=.65;baseGrid(2,.1,1.8,-.4);const drum=new T.Group();const shell=new T.Mesh(new T.CylinderGeometry(.175,.175,.16,48),mat('#48525e',.45,.3));shell.rotation.z=Math.PI/2;shell.position.set(-.087,.55,0);drum.add(shell);
  const head=new T.Mesh(new T.CylinderGeometry(.175,.175,.012,48),mat('#d7dee4',.85));head.rotation.z=Math.PI/2;head.position.set(-.006,.55,0);drum.add(head);
  for(const x of [-.168,-.015]){const rim=new T.Mesh(new T.TorusGeometry(.176,.009,8,48),mat('#8e9aa5',.35,.65));rim.rotation.y=Math.PI/2;rim.position.set(x,.55,0);drum.add(rim)}
  const t=new Tubos(.009,'#8e9aa5');for(let j=0;j<8;j++){const q=j*Math.PI/4,y=.55+.18*Math.cos(q),z=.18*Math.sin(q);t.seg([-.16,y,z],[-.015,y,z])}t.seg([-.09,.37,0],[-.09,.12,0]);for(const z of [-.17,.17])t.seg([-.09,.12,0],[-.22,.01,z]);t.seg([-.09,.12,0],[.02,.01,0]);t.construir(drum);add('source',drum,'Tambor',WHITE,1.05);
  for(const [key,col,title] of [['m1',OR,'Micro cercano'],['m2',CY,'Micro lejano']]){const g=new T.Group(),t=new Tubos(.006,'#646f7a');t.seg([.14,0,.13],[.14,.42,.13]);t.seg([.14,.42,.13],[.07,.55,0]);for(const q of [0,2*Math.PI/3,4*Math.PI/3])t.seg([.14,.035,.13],[.14+.09*Math.cos(q),.008,.13+.09*Math.sin(q)]);t.construir(g);
  const body=new T.Mesh(new T.CylinderGeometry(.013,.013,.105,16),mat('#303840',.5,.25));body.rotation.z=Math.PI/2;body.position.set(.065,.55,0);g.add(body);const capsule=new T.Mesh(new T.CylinderGeometry(.015,.015,.015,16),mat('#9aa3ad',.55,.45));capsule.rotation.z=Math.PI/2;capsule.position.set(.0075,.55,0);g.add(capsule);caja(.02,.028,.028,mat(col),.105,.55,0,g);add(key,g,title,col,key==='m1'?.68:.82)}
- axis(0,1.5,.55);const tick=new Tubos(.0018,'#8496a6');for(let j=0;j<=15;j++)tick.seg([j*.1,.015,-.025],[j*.1,.015,.025]);tick.construir(scene);}
+ for(const col of [OR,CY]){const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(0,.55,0),new T.Vector3(0,.55,0)]);const line=new T.Line(geo,new T.LineDashedMaterial({color:col,transparent:true,opacity:.65,dashSize:.035,gapSize:.025,depthTest:false}));line.frustumCulled=false;line.renderOrder=6;scene.add(line);micPaths.push(line)}const tick=new Tubos(.0018,'#8496a6');for(let j=0;j<=15;j++)tick.seg([j*.1,.015,-.025],[j*.1,.015,.025]);tick.construir(scene);}
  const festival=['torre','calle','medida'].includes(p);const h=p==='micros'?.48:festival?3:1.5;
  const pos=p==='micros'?[1.55,1.12,2.15]:festival?[55,90,142]:p==='teatro'?[35,15,19]:[mid+span*.22,span*.48,span*.78];
  v.alejarMovil=festival?1:.45;v.controls.minDistance=p==='micros'?.3:2;v.controls.maxDistance=280;
@@ -160,8 +160,9 @@ export function montar(host,change){
  const dims=kind==='micros'?[[0,objects.m1.position.x,OR],[0,objects.m2.position.x,CY]]:kind==='eco'?[[0,s.dW,OR]]:kind==='medida'?[[0,s.dM,CY]]:[[0,s.dL,CY],[s.dT,s.dL,OR]];
  dims.forEach(([p,q,col],i)=>{const y=ground+41+i*22,x0=X(p),x1=X(q);g.strokeStyle=col;g.fillStyle=col;g.beginPath();g.moveTo(x0,y-3);g.lineTo(x0,y+3);g.moveTo(x0,y);g.lineTo(x1,y);g.moveTo(x1,y-3);g.lineTo(x1,y+3);g.stroke();g.font='bold 10px system-ui';const d=kind==='micros'?(i===0?s.m1:s.m2):Math.abs(q-p);g.fillText(fmt(d)+' m · '+fmt(d/m.c*1000)+' ms',Math.max(49,Math.min(w-49,(x0+x1)/2)),y-6)})}
  if(kind==='eco'){g.strokeStyle='#c5d0da';g.lineWidth=3;g.beginPath();g.moveTo(X(s.dW),Y(6));g.lineTo(X(s.dW),ground);g.stroke()}if(t==null)return;
- g.save();g.beginPath();g.rect(0,0,w,Math.min(h,Math.max(0,ground)));g.clip();
- function arc(x,r,col,clipX=null,alpha=.9){if(!(r>0)||!Number.isFinite(r))return;g.save();if(clipX!=null){g.beginPath();g.rect(0,0,Math.max(0,Math.min(w,X(clipX))),h);g.clip()}g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=2;g.beginPath();g.arc(X(x),Y(ey),r*scale,0,Math.PI*2);g.stroke();g.restore()}
+ g.fillStyle='#b8cbd8';g.font='11px system-ui';g.textAlign='right';g.fillText('t = '+fmt(Math.max(0,t))+' ms',w-10,32);
+ g.save();g.beginPath();g.rect(0,0,w,Math.min(h,Math.max(0,ground+1)));g.clip();
+ function arc(x,r,col,clipX=null,alpha=.9){if(!(r>0)||!Number.isFinite(r))return;g.save();if(clipX!=null){g.beginPath();g.rect(0,0,Math.max(0,Math.min(w,X(clipX))),h);g.clip()}g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=2.5;g.beginPath();g.arc(X(x),Y(ey),r*scale,0,Math.PI*2);g.stroke();if(fest){const py=Y(ey);for(const q of [x-r,x+r]){const px=X(q);if(px>=0&&px<=w){g.beginPath();g.moveTo(px,py-5);g.lineTo(px,py+5);g.stroke()}}}g.restore()}
  const radius=e=>(t-e)*m.c/1000;
  if(kind==='eco'){const r=radius(0);arc(0,r,CY,s.dW,r>s.dW?.5:1);if(r>s.dW)arc(2*s.dW,r,OR,s.dW)}
  else{const sources=kind==='micros'||kind==='medida'?[[0,0,CY]]:[[0,0,CY],[s.dT,m.ch[1].emit||0,OR]];for(const [x,e,col] of sources){let r=radius(e);if(s.tone){const lam=m.c/s.freq,max=Math.hypot(cutWidth,cutWidth*h/w);r-=Math.max(0,Math.ceil((r-max)/lam))*lam;if(lam*scale>=3)for(let i=0;i<8&&r>0;i++,r-=lam)arc(x,r,col,null,.48)}else arc(x,r,col)}}
@@ -172,7 +173,7 @@ export function montar(host,change){
  function wave(i,center,r,col,y,clip,opacity=1){const l=waves[i];if(!l||r<=0||!Number.isFinite(r))return;l.visible=true;l.material.color.set(col);l.material.opacity=opacity;const a=l.geometry.attributes.position;for(let j=0;j<=128;j++){const theta=j/128*Math.PI*2;let x=center+Math.cos(theta)*r,z=Math.sin(theta)*r;if(clip!=null)x=Math.min(clip,x);a.setXYZ(j,x,y,z)}a.needsUpdate=true;const ring=footprints[i];if(ring){ring.visible=true;ring.position.set(center,.06,0);ring.scale.setScalar(r);ring.material.color.set(col);ring.material.opacity=opacity*.24}}
  function update(s,m,t){if(dead)return false;st=s;if(!names[s.p]&&s.p!=='calle'&&s.p!=='medida')return false;if(!v||kind!==s.p){if(!make(s.p))return false}cutModel=m;cutTime=t;setCut(!!s.view2d);
  for(const k of ['dT','dL','dW'])if(objects[k])objects[k].position.x=s[k];
- if(s.p==='micros')for(const k of ['m1','m2']){const a=s[k+'Angle']||0,o=objects[k];o.position.set(s[k]*Math.cos(a),0,s[k]*Math.sin(a));o.rotation.y=-a;}
+ if(s.p==='micros')for(const k of ['m1','m2']){const a=s[k+'Angle']||0,o=objects[k];o.position.set(s[k]*Math.cos(a),0,s[k]*Math.sin(a));o.rotation.y=-a;const line=micPaths[k==='m1'?0:1];if(line){line.visible=!cut&&!s.hidden;line.geometry.attributes.position.setXYZ(1,o.position.x,.55,o.position.z);line.geometry.attributes.position.needsUpdate=true;line.computeLineDistances()}}
  if(s.p==='medida'){objects.dT.visible=false;objects.dL.position.x=s.dM;labels.find(a=>a.key==='dT').el.style.display='none';labels.find(a=>a.key==='dL').title='Micro de medida'}
  for(const a of labels){if(a.key==='source')continue;const val=s[s.p==='medida'&&a.key==='dL'?'dM':a.key];a.el.textContent=(s.hidden||!Number.isFinite(val))?a.title:a.title+' · '+val.toLocaleString('es-ES',{maximumFractionDigits:2})+' m'}
  waves.forEach(l=>l.visible=false);footprints.forEach(l=>l.visible=false);
@@ -180,6 +181,6 @@ export function montar(host,change){
  if(s.p==='eco'){const r=rad(0);if(r<=s.dW)wave(i++,0,r,CY,y,s.dW);else{wave(i++,0,r,CY,y,s.dW,.25);/* Reflected front is an arc from the image source; no physical emitter at the wall. */const l=waves[i++],a=l.geometry.attributes.position;let angle=Math.acos(Math.min(1,s.dW/r));for(let j=0;j<=128;j++){const q=Math.PI-angle+2*angle*j/128;a.setXYZ(j,2*s.dW+r*Math.cos(q),y,r*Math.sin(q))}a.needsUpdate=true;l.material.color.set(OR);l.material.opacity=.95;l.visible=true}}
  else{const src=s.p==='micros'||s.p==='medida'?[[0,0,CY]]:[[0,0,CY],[s.dT,m.ch[1].emit||0,OR]];for(const [x,e,col] of src){const r=rad(e);if(s.tone){const lam=c/s.freq;const max=s.p==='micros'?2:Math.max(30,s.dL+15);let rr=r-Math.max(0,Math.ceil((r-max)/lam))*lam;for(let n=0;n<8&&rr>0;n++,rr-=lam)wave(i++,x,rr,col,y,null,.48)}else wave(i++,x,r,col,y,null,.9)}}
  }
- if(cut)drawCut(canvasHost.clientWidth,canvasHost.clientHeight);v.pedir();return true}
+ if(cut){sizeCut();drawCut(canvasHost.clientWidth,canvasHost.clientHeight)}v.pedir();return true}
  return {update,destroy(){dead=true;v?.destruir();v=null;host.replaceChildren()}};
 }
