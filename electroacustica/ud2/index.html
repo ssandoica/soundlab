@@ -2079,14 +2079,17 @@ function dlFreq(){return dlTw()?DL.f:DL.fm}
 // ---------- audio ----------
 function dlAudio(){if(!dlCtx){dlCtx=new (window.AudioContext||window.webkitAudioContext)();dlMaster=dlCtx.createGain();dlMaster.gain.value=DL.vol;dlMaster.connect(dlCtx.destination)}
  if(dlCtx.state!=='running')dlCtx.resume();return dlCtx}
-function dlBuf(){if(dlBufC&&dlBufC.sampleRate===dlCtx.sampleRate)return dlBufC;const sr=dlCtx.sampleRate,n=Math.round(sr*.16),b=dlCtx.createBuffer(1,n,sr),x=b.getChannelData(0);let s=12345;
+// Sonido del Golpe: diapasón de retardos/sonidos.js (se carga al abrir el laboratorio); mientras tanto, el golpe corto de antes
+let dlSon=null,dlSrcs=[];import('./retardos/sonidos.js?v=1').then(m=>{dlSon=m}).catch(e=>console.error(e));
+function dlBuf(){if(dlSon)return dlSon.golpeBuffer(dlCtx,DL.p);if(dlBufC&&dlBufC.sampleRate===dlCtx.sampleRate)return dlBufC;const sr=dlCtx.sampleRate,n=Math.round(sr*.16),b=dlCtx.createBuffer(1,n,sr),x=b.getChannelData(0);let s=12345;
  for(let i=0;i<n;i++){const t=i/sr;s=(s*1103515245+12345)&0x7fffffff;const nz=s/0x3fffffff-1;x[i]=.75*nz*Math.exp(-t/.010)+.55*Math.sin(TP*165*t)*Math.exp(-t/.045)}
  x[0]=0;return dlBufC=b}
 function dlGains(){return [DL.out==='S'||DL.out==='0'?1:0,DL.out==='S'||DL.out==='1'?1:0]}
 function dlGolpe(fromRep){const m=dlModel();dlFlags.golpe=true;dlAnimStart();if(DL.spd!=='real'){dlCheck();return}
  const ctx=dlAudio(),sr=ctx.sampleRate,b=dlBuf(),g=dlGains(),mn=Math.min(m.ch[0].arr,m.ch[1].arr),t0=ctx.currentTime+.06;
+ dlSrcs.forEach(({s,gn})=>{gn.gain.cancelScheduledValues(t0-.05);gn.gain.setValueAtTime(gn.gain.value,t0-.05);gn.gain.linearRampToValueAtTime(0,t0);try{s.stop(t0+.01)}catch(e){}});dlSrcs=[];
  m.ch.forEach((q,i)=>{if(!g[i])return;const s=ctx.createBufferSource(),gn=ctx.createGain();s.buffer=b;gn.gain.value=.42;s.connect(gn);gn.connect(dlMaster);
-  s.start(t0+Math.round((q.arr-mn)/1000*sr)/sr)});if(!fromRep)dlCheck()}
+  s.start(t0+Math.round((q.arr-mn)/1000*sr)/sr);dlSrcs.push({s,gn});s.onended=()=>{s.disconnect();gn.disconnect()}});if(!fromRep)dlCheck()}
 function dlToneDelays(){const m=dlModel(),mn=Math.min(m.ch[0].arr,m.ch[1].arr);return m.ch.map(q=>(q.arr-mn)/1000)}
 function dlToneOn(){const ctx=dlAudio(),o=ctx.createOscillator(),sum=ctx.createGain(),dl=[],gs=[],d=dlToneDelays(),g=dlGains();o.type='sine';o.frequency.value=dlFreq();sum.gain.value=0;
  for(let i=0;i<2;i++){const dn=ctx.createDelay(1),gn=ctx.createGain();dn.delayTime.value=d[i];gn.gain.value=.3*g[i];o.connect(dn);dn.connect(gn);gn.connect(sum);dl.push(dn);gs.push(gn)}
