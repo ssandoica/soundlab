@@ -20,10 +20,10 @@ const SR_DESTINO = 48000;
 export const DESPLAZAMIENTO = {festival: 121, sala: 105};
 const FUENTES = {
   voz: {nombre: 'Voz hablada', archivos: ['./audio/voz_hablada.mp3']},
-  musica: {nombre: 'Música', archivos: ['../../../ces/ud3/audio/mezcla/voz.mp3', '../../../ces/ud3/audio/mezcla/guitarra.mp3', '../../../ces/ud3/audio/mezcla/bajo.mp3']},
+  musica: {nombre: 'Música', archivos: ['./audio/musica_rock.mp3']},
   rosa: {nombre: 'Ruido rosa', archivos: []},
 };
-export const CREDITO_MUSICA = 'Música (voz, guitarra y bajo): AlbumDB, de Tom McKenzie, Thomas McKenzie, Eloi Moliner Juanpere y Alec Wright (2026), CC BY 4.0 (doi.org/10.5281/zenodo.19683001). Adaptación: mezcla en mono y en bucle.';
+export const CREDITO_MUSICA = 'Música: «Ciptuned Rock tune», de bertsz (OpenGameArt, CC0). Adaptación: fragmento de 16 compases en mono y en bucle.';
 export const CREDITO_VOZ = 'Voz hablada: LibriSpeech 3436-172162-0000, «The Age of Chivalry» leído por Anders Lankford (openslr.org/12, vía github.com/librosa/data), CC BY 4.0. Adaptación: silencios recortados, mono, en bucle.';
 const BASE = new URL('./', import.meta.url);
 
