@@ -48,7 +48,7 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
   controls.addEventListener('change', () => { v.necesita = true; });
   v.pedir = () => { v.necesita = true; };
   v.render = () => renderer.render(scene, camera);
-  v.ajustar = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); v.necesita = true; };
+  v.ajustar = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); v.necesita = true; };
   v.definirVistas = vistas => { v.vistas = vistas; };
   v.vista = (nombre, inmediata) => {
     const to0 = v.vistas[nombre]; if (!to0) return;
@@ -74,10 +74,13 @@ export function crearVisor(host, {fondo = '#0c151d', niebla = [160, 360], sombra
     if (v.necesita && !document.hidden) { renderer.render(scene, camera); v.necesita = false; }
   }
   window.addEventListener('resize', v.ajustar);
+  // El contenedor puede cambiar de tamaño sin que cambie la ventana (hoja de estilos que llega tarde,
+  // rejilla que se recoloca): se vigila el propio contenedor.
+  const ro = new ResizeObserver(() => v.ajustar()); ro.observe(host);
   raf = requestAnimationFrame(bucle);
   // Libera la GPU al salir del laboratorio: bucle, oyentes, geometrías, materiales, texturas y contexto
   v.destruir = () => {
-    vivo = false; cancelAnimationFrame(raf); window.removeEventListener('resize', v.ajustar); controls.dispose();
+    vivo = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', v.ajustar); controls.dispose();
     const vistos = new Set();
     scene.traverse(o => {
       if (o.geometry && !vistos.has(o.geometry)) { vistos.add(o.geometry); o.geometry.dispose(); }
@@ -310,7 +313,8 @@ function alambreCilindro() {
   for (let m = 0; m < 24; m++) { const a = m / 24 * 6.283; p.push(Math.cos(a), -0.5, Math.sin(a), Math.cos(a), 0.5, Math.sin(a)); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); return g;
 }
-export function crearFrentes(v, {n = 4} = {}) {
+// lineas / superficie: opacidad máxima del alambre y de la superficie (cada laboratorio decide cuánta presencia)
+export function crearFrentes(v, {n = 4, lineas = 0.45, superficie = 0.1, huella = 0.01} = {}) {
   const lin = () => new T.LineBasicMaterial({color: COLOR.onda, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false});
   const sup = () => new T.MeshBasicMaterial({color: COLOR.onda, transparent: true, opacity: 0.06, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false});
   const gE = alambreEsfera(), gC = alambreCilindro(), sE = new T.SphereGeometry(1, 40, 20), sC = new T.CylinderGeometry(1, 1, 1, 64, 1, true);
@@ -318,8 +322,10 @@ export function crearFrentes(v, {n = 4} = {}) {
   for (let i = 0; i < n; i++) {
     const esfera = new T.Group(); esfera.add(new T.LineSegments(gE, lin()), new T.Mesh(sE, sup()));
     const cilindro = new T.Group(); cilindro.add(new T.LineSegments(gC, lin()), new T.Mesh(sC, sup()));
-    const huella = new T.Mesh(new T.RingGeometry(0.99, 1, 160), sup()); huella.rotation.x = -Math.PI / 2;
-    v.scene.add(esfera, cilindro, huella); lista.push({esfera, cilindro, huella, fase: i / n});
+    // La huella en el suelo va con mezcla normal y un cian más claro, para que destaque también sobre el mapa azul
+    const ancho = huella, aro = new T.Mesh(new T.RingGeometry(1 - ancho, 1, 160), new T.MeshBasicMaterial({color: '#9ff8f9', transparent: true, opacity: 0.6, depthWrite: false, side: T.DoubleSide, toneMapped: false}));
+    aro.rotation.x = -Math.PI / 2; aro.renderOrder = 4;   // ancho: fracción del radio
+    v.scene.add(esfera, cilindro, aro); lista.push({esfera, cilindro, huella: aro, fase: i / n});
   }
   // tipo: 'esfera' | 'cilindro'; centro [x,y,z]; largo (cilindro); r(t) lo decide quien llama; opacidad 0..1
   return {
@@ -328,7 +334,7 @@ export function crearFrentes(v, {n = 4} = {}) {
       f.esfera.visible = visible && e; f.cilindro.visible = visible && !e; f.huella.visible = visible;
       const obj = e ? f.esfera : f.cilindro;
       obj.position.set(...centro); obj.scale.set(r, e ? r : largo, r);
-      obj.children[0].material.opacity = Math.min(0.45, opacidad * 0.5); obj.children[1].material.opacity = Math.min(0.1, opacidad * 0.13);
+      obj.children[0].material.opacity = Math.min(lineas, opacidad * lineas); obj.children[1].material.opacity = Math.min(superficie, opacidad * superficie);
       const rs = e ? Math.sqrt(Math.max(0, r * r - centro[1] * centro[1])) : r;          // corte con el suelo
       f.huella.position.set(centro[0], 0.08, centro[2]); f.huella.scale.setScalar(Math.max(0.01, rs)); f.huella.material.opacity = Math.min(0.9, opacidad);
     },

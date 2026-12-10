@@ -1,4 +1,4 @@
-/* SoundLab · UD2 · Distancia crítica · Sala de conferencias en 3D (Claude)
+/* SoundLab · UD2 · Distancia crítica · Sala de actos en 3D (Claude)
    Modelo de los apuntes (diap. 74–77): el directo baja 6 dB al doblar la distancia, el reverberante
    es igual en toda la sala, el total es su suma energética y la distancia crítica es donde se cruzan.
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
@@ -13,14 +13,17 @@ import {MotorAudio, DESPLAZAMIENTO, CREDITO_VOZ} from './audio.js';
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
 // rev: nivel reverberante (igual en toda la sala). tr: tiempo de reverberación orientativo (solo informativo).
-const SALA = {nombre: 'Sala de conferencias', ancho: 14, fondo: 10, alto: 5, directo1m: 80,
+// Sala de actos de 26 × 20 × 9 m (unos 4.700 m³, 420 butacas). Los TR son valores orientativos para una
+// sala de este tamaño; los niveles reverberantes se han elegido para que la distancia crítica sea verosímil
+// para un altavoz omnidireccional en esa sala (2,2 / 2,8 / 3,5 m) y el doble con uno directivo.
+const SALA = {nombre: 'Sala de actos', ancho: 26, fondo: 20, alto: 9, directo1m: 80,
   tratamientos: {
-    sin: {nombre: 'Sin tratar', rev: 77, tr: 1.6},
-    cortinas: {nombre: 'Con cortinas', rev: 73, tr: 1.1},
-    tratada: {nombre: 'Tratada', rev: 69, tr: 0.6},
+    sin: {nombre: 'Sin tratar', rev: 73, tr: 2.2},
+    cortinas: {nombre: 'Con cortinas', rev: 71, tr: 1.5},
+    tratada: {nombre: 'Tratada', rev: 69, tr: 0.9},
   }};
 const DIRECTIVIDAD = {omni: {nombre: 'Omnidireccional', db: 0}, directivo: {nombre: 'Directivo', db: 6}};
-const SRC = {x: 2.9, z: -3.4, y: 2.3};
+const SRC = {x: 5.9, z: -7.2, y: 3.1};
 // Coma decimal, signo menos tipográfico y sin «−0,0»
 const fmt = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
 const $ = id => document.getElementById(id);
@@ -34,10 +37,10 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
 <div class="box2"><h4>Distancia crítica</h4><p class="f">Directo = reverberante</p><p>Ahí el total es 3 dB mayor que cada uno. Crece con más absorción y con un altavoz más directivo. Subir el volumen no la cambia.</p></div>
 </div></details>
 <div id="dcGuide"></div>
-<div class="panel"><h3>Banco de simulación · Sala de conferencias</h3>
+<div class="panel"><h3>Banco de simulación · Sala de actos</h3>
 <div class="pg-stagegrid">
   <div class="pg-view">
-    <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D de la sala de conferencias. Arrastra el sonómetro o usa el control de distancia."></div>
+    <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D de la sala de actos. Arrastra el sonómetro o usa el control de distancia."></div>
     <div class="pg-viewbar">
       <div class="pg-seg" id="pgViews" role="group" aria-label="Cámara"><button data-v="persp" aria-pressed="true">Perspectiva</button><button data-v="planta" aria-pressed="false">Planta</button><button data-v="corte" aria-pressed="false">Corte</button></div>
       <label class="pg-chk"><input type="checkbox" id="pgMap" checked> Mapa de nivel</label>
@@ -52,7 +55,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
     <div class="pg-meter" aria-live="polite">
       <div class="pg-meter-head"><span>Sonómetro · total</span><span class="pg-meter-r" id="pgMeterR"></span></div>
       <div class="pg-meter-lcd"><b id="pgMeterL">--</b><small>dB SPL</small></div>
-      <label class="pg-range">Distancia al altavoz<input type="range" id="pgDist" min="0.5" max="12" step="0.05" value="6.6" aria-describedby="pgMeterR"></label>
+      <label class="pg-range">Distancia al altavoz<input type="range" id="pgDist" min="1.5" max="24" step="0.05" value="13" aria-describedby="pgMeterR"></label>
       <button class="pg-btn dc-ir" id="dcIr">Ir a la distancia crítica</button><p class="pg-note" id="dcIrNota"></p>
       <dl class="dc-read"><dt><i style="background:#338ced"></i>Directo</dt><dd id="dcDir"></dd><dt><i style="background:#e76624"></i>Reverberante</dt><dd id="dcRev"></dd><dt>Distancia crítica</dt><dd id="dcDc"></dd><dt>TR orientativo</dt><dd id="dcTr"></dd></dl>
       <p class="dc-quien" id="dcQuien"></p>
@@ -78,109 +81,127 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
 </section>`;
 
 export function crearSala(raiz) {
-const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 8.5, z: 0.6}, mapa: true};
+const st = {trat: 'sin', dir: 'omni', ganancia: 0, oyente: {x: 15.5, z: 1.4}, mapa: true};
 
 function datos(r) {
   const t = SALA.tratamientos[st.trat];
   return roomAt({directAt1mDb: SALA.directo1m + DIRECTIVIDAD[st.dir].db + st.ganancia, reverberantLevelDb: t.rev + st.ganancia, distanceM: r});
 }
 
-// ---------- Escena: sala de conferencias ----------
+// ---------- Escena: sala de actos / pequeño auditorio (26 × 20 × 9 m) ----------
 raiz.innerHTML = PLANTILLA;
 const host = $('pgCanvas');
-const v = crearVisor(host, {fondo: '#10161d', niebla: [70, 160]});
+const v = crearVisor(host, {fondo: '#0f151c', niebla: [90, 220]});
 const has3D = !!v;
 const S = {};
 const W = SALA.ancho, D = SALA.fondo, H = SALA.alto;
+const ESC = {fondo: 6.5, alto: 0.8};                       // escenario: de x = 0 a 6,5 m
 const madera = () => mat('#6b4a33', 0.62);
-const yeso = (w, h) => matTex('yeso', {color: '#b9b2a6', rough: 0.95, rep: [w / 3, h / 3]});   // una repetición cada 3 m
 
-// Cada pared es un grupo con su normal hacia dentro. Se oculta entero (con sus paneles, cortinas y
-// zócalo) cuando la cámara queda detrás: así se ve el interior desde cualquier ángulo y los elementos
-// pueden tener grosor real.
+// Cada pared es un grupo con su normal hacia dentro y se oculta cuando la cámara queda detrás
 const PAREDES = [];
 function grupoPared(punto, normal) { const g = new T.Group(); v.scene.add(g); PAREDES.push({g, p: new T.Vector3(...punto), n: new T.Vector3(...normal)}); return g; }
 function plano(w, h, m, pos, rot, padre) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.set(...rot); o.receiveShadow = true; padre.add(o); return o; }
 
-if (has3D) {
-  v.alejarMovil = 0.45; v.controls.minDistance = 2; v.controls.maxDistance = 60;
-  // Suelo de madera (escenario) y moqueta (público)
-  const moqueta = new T.Mesh(new T.PlaneGeometry(W, D), matTex('moqueta', {color: '#3a3f4a', rough: 1, rep: [W / 2, D / 2]})); moqueta.rotation.x = -Math.PI / 2; moqueta.position.set(W / 2, 0, 0); moqueta.receiveShadow = true; v.scene.add(moqueta);
-  const base = new T.Mesh(new T.BoxGeometry(W + 0.5, 0.4, D + 0.5), mat('#22272e', 1)); base.position.set(W / 2, -0.21, 0); v.scene.add(base);
+// Pantalla con el logotipo de SoundLab (dibujado con la tipografía de la web)
+function pantallaLogo() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 800;
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  const pintar = () => {
+    const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 1600, 800);
+    g.addColorStop(0, '#0b1a24'); g.addColorStop(1, '#123540'); c.fillStyle = g; c.fillRect(0, 0, 1600, 800);
+    c.font = '800 230px Manrope, Avenir Next, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    const w1 = c.measureText('Sound').width, w2 = c.measureText('Lab').width, x0 = (1600 - w1 - w2) / 2 - 90;
+    c.fillStyle = '#f1f3fc'; c.fillText('Sound', x0, 440); c.fillStyle = '#36e2e8'; c.fillText('Lab', x0 + w1, 440);
+    const alt = [40, 70, 55, 95, 120, 85, 140, 110, 90, 125, 70, 50], col = ['#2fbf71', '#2fbf71', '#58c96a', '#7fd164', '#a5d65c', '#c9d653', '#e3cc4a', '#efb443', '#f2963e', '#ef7639', '#e85a37', '#e04235'];
+    alt.forEach((h, i) => { c.fillStyle = col[i]; c.fillRect(x0 + w1 + w2 + 40 + i * 16, 440 - h, 11, h); });
+    c.font = '600 54px Manrope, system-ui, sans-serif'; c.fillStyle = '#b4bfd2'; c.textAlign = 'center';
+    c.fillText('Electroacústica · UD2 · Distancia crítica', 800, 560);
+    tex.needsUpdate = true; v.pedir();
+  };
+  pintar(); if (document.fonts) document.fonts.load('800 230px Manrope').then(pintar, () => {});
+  return new T.MeshStandardMaterial({map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6});
+}
 
-  // Paredes
+if (has3D) {
+  v.alejarMovil = 0.45; v.controls.minDistance = 3; v.controls.maxDistance = 90;
+  const suelo = new T.Mesh(new T.PlaneGeometry(W, D), matTex('moqueta', {color: '#3a3f4a', rough: 1, rep: [W / 2, D / 2]}));
+  suelo.rotation.x = -Math.PI / 2; suelo.position.set(W / 2, 0, 0); suelo.receiveShadow = true; v.scene.add(suelo);
+  const base = new T.Mesh(new T.BoxGeometry(W + 0.6, 0.5, D + 0.6), mat('#1d2228', 1)); base.position.set(W / 2, -0.26, 0); v.scene.add(base);
+
+  // Paredes: frente oscuro (pantalla), laterales y fondo claros con zócalo alto de listones de madera
   const fr = grupoPared([0, H / 2, 0], [1, 0, 0]), fo = grupoPared([W, H / 2, 0], [-1, 0, 0]);
   const iz = grupoPared([W / 2, H / 2, -D / 2], [0, 0, 1]), de = grupoPared([W / 2, H / 2, D / 2], [0, 0, -1]);
   const te = grupoPared([W / 2, H, 0], [0, -1, 0]);
-  plano(D, H, mat('#2b3038', 0.9), [0, H / 2, 0], [0, Math.PI / 2, 0], fr);
+  const yeso = (w, h) => matTex('yeso', {color: '#bdb5a8', rough: 0.95, rep: [w / 3, h / 3]});
+  plano(D, H, mat('#20252c', 0.95), [0, H / 2, 0], [0, Math.PI / 2, 0], fr);
   plano(D, H, yeso(D, H), [W, H / 2, 0], [0, -Math.PI / 2, 0], fo);
   plano(W, H, yeso(W, H), [W / 2, H / 2, -D / 2], [0, 0, 0], iz);
   plano(W, H, yeso(W, H), [W / 2, H / 2, D / 2], [0, Math.PI, 0], de);
-  plano(W, D, mat('#2a2e35', 1), [W / 2, H, 0], [Math.PI / 2, 0, 0], te);
-  // Zócalo de listones de madera (siempre presente: es la sala). Un plano con textura por pared y un remate.
-  const zocalo = (g, largo, pos, rotY) => { plano(largo, 1.25, matTex('madera_listones', {color: '#6b4a33', rough: 0.6, rep: [largo / 1.5, 1]}), pos, [0, rotY, 0], g);
-    const r = caja(rotY === 0 || rotY === Math.PI ? largo : 0.06, 0.05, rotY === 0 || rotY === Math.PI ? 0.06 : largo, madera(), pos[0], 1.27, pos[2], g); r.castShadow = false; };
-  zocalo(iz, W - 3.2, [W / 2 + 1.6, 0.63, -D / 2 + 0.03], 0);
-  zocalo(de, W - 3.2, [W / 2 + 1.6, 0.63, D / 2 - 0.03], Math.PI);
-  zocalo(fo, D, [W - 0.03, 0.63, 0], -Math.PI / 2);
-  // Pantalla de proyección en la pared frontal y luminarias en el techo
-  caja(0.06, 2.6, 4.6, mat('#e9ecef', 0.5), 0.05, 2.6, 0.6, fr);
-  caja(0.04, 2.8, 4.8, mat('#15181c', 0.6), 0.02, 2.6, 0.6, fr);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) caja(1.2, 0.05, 0.25, new T.MeshStandardMaterial({color: '#fff5e0', emissive: '#ffe9c4', emissiveIntensity: 1.2}), 4 + i * 3.5, H - 0.03, -2 + j * 4, te);
+  plano(W, D, mat('#262b32', 1), [W / 2, H, 0], [Math.PI / 2, 0, 0], te);
+  const listones = largo => matTex('madera_listones', {color: '#6b4a33', rough: 0.6, rep: [largo / 1.5, 2]});
+  const zocalo = (g, largo, pos, rotY) => { plano(largo, 2.6, listones(largo), pos, [0, rotY, 0], g);
+    const r = caja(rotY === 0 || rotY === Math.PI ? largo : 0.08, 0.06, rotY === 0 || rotY === Math.PI ? 0.08 : largo, madera(), pos[0], 2.63, pos[2], g); r.castShadow = false; };
+  zocalo(iz, W, [W / 2, 1.3, -D / 2 + 0.03], 0); zocalo(de, W, [W / 2, 1.3, D / 2 - 0.03], Math.PI); zocalo(fo, D, [W - 0.03, 1.3, 0], -Math.PI / 2);
+  // Luminarias empotradas en el techo
+  const luz = new T.MeshStandardMaterial({color: '#fff6e3', emissive: '#ffe8c0', emissiveIntensity: 1.3});
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) caja(0.5, 0.04, 0.5, luz, 4 + i * 3.8, H - 0.03, -7.5 + j * 5, te);
 
-  // Escenario con atril
-  caja(3.2, 0.5, D - 1, mat('#2a1d14', 0.6), 1.6, 0.25, 0, v.scene);
-  caja(3.22, 0.04, D - 0.98, matTex('tarima', {color: '#4a3526', rough: 0.45, rep: [1.6, (D - 1) / 2]}), 1.6, 0.52, 0, v.scene);
-  const atril = new T.Group(); atril.position.set(1.9, 0.5, -1.4); atril.rotation.y = -0.25; v.scene.add(atril);
+  // Escenario con atril y mesa, pantalla con el logotipo
+  caja(ESC.fondo, ESC.alto, D - 2, mat('#15181c', 0.7), ESC.fondo / 2, ESC.alto / 2, 0, v.scene);
+  caja(ESC.fondo + 0.02, 0.04, D - 1.98, matTex('tarima', {color: '#4a3526', rough: 0.45, rep: [ESC.fondo / 2, (D - 2) / 2]}), ESC.fondo / 2, ESC.alto + 0.02, 0, v.scene);
+  caja(0.06, 4.6, 9.2, pantallaLogo(), 0.1, 4.9, 0, fr);
+  caja(0.04, 4.9, 9.5, mat('#0d0f12', 0.6), 0.06, 4.9, 0, fr);
+  const atril = new T.Group(); atril.position.set(4.6, ESC.alto, 3.2); atril.rotation.y = -0.2; v.scene.add(atril);
   caja(0.45, 1.05, 0.6, madera(), 0, 0.53, 0, atril);
   const tapa = caja(0.55, 0.04, 0.68, mat('#3a2a1e', 0.5), 0.05, 1.1, 0, atril); tapa.rotation.z = -0.3;
   new Tubos(0.008, '#1b1e22').seg([0.1, 1.1, 0.2], [0.35, 1.45, 0.15]).construir(atril);
-  const capsula = new T.Mesh(new T.CylinderGeometry(0.015, 0.012, 0.07, 10), mat('#1b1e22', 0.4, 0.6)); capsula.position.set(0.37, 1.47, 0.15); capsula.rotation.z = 1.2; atril.add(capsula);
+  caja(0.8, 0.75, 2.4, mat('#2a2f36', 0.6), 3.2, ESC.alto + 0.38, -1.2, v.scene);
+  caja(0.85, 0.04, 2.5, mat('#e8e8e4', 0.8), 3.2, ESC.alto + 0.77, -1.2, v.scene);
 
-  // Butacas en filas con pasillo central
-  const n = 9 * 14, asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), matTex('tela_butaca', {color: '#3b4a63', rough: 0.95}), n);
-  const respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.62, 0.5), matTex('tela_butaca', {color: '#3b4a63', rough: 0.95}), n);
-  const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n * 2);
-  const pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
+  // Patio de butacas: 15 filas con dos pasillos
+  const filas = 15, porFila = 28, n = filas * porFila;
+  const tapiz = matTex('tela_butaca', {color: '#5b2a33', rough: 0.95});
+  const asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), tapiz, n), respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.66, 0.5), tapiz, n);
+  const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n), pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
   const o = new T.Object3D(); let k = 0;
-  for (let f = 0; f < 9; f++) for (let c = 0; c < 14; c++) {
-    const x = 4.6 + f * 0.95, z = -D / 2 + 0.9 + c * 0.56 + (c >= 7 ? 1.1 : 0);
-    const put = (im, i, px, py, pz) => { o.position.set(px, py, pz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
-    put(asiento, k, x, 0.45, z); put(respaldo, k, x + 0.27, 0.78, z); put(pie, k, x, 0.21, z);
-    put(brazos, 2 * k, x, 0.65, z - 0.27); put(brazos, 2 * k + 1, x, 0.65, z + 0.27); k++;
+  const put = (im, i, px, py, pz) => { o.position.set(px, py, pz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
+  for (let f = 0; f < filas; f++) for (let c = 0; c < porFila; c++) {
+    const x = 8 + f * 0.95, z = -D / 2 + 1.3 + c * 0.56 + (c >= 7 ? 1.3 : 0) + (c >= 21 ? 1.3 : 0);
+    put(asiento, k, x, 0.45, z); put(respaldo, k, x + 0.27, 0.8, z); put(pie, k, x, 0.21, z); put(brazos, k, x, 0.65, z - 0.27); k++;
   }
   for (const im of [asiento, respaldo, brazos, pie]) { im.castShadow = im.receiveShadow = true; v.scene.add(im); }
 
-  // Control técnico al fondo: murete, mesa, consola y dos monitores
-  const ctl = new T.Group(); ctl.position.set(W - 1.3, 0, 2.6); v.scene.add(ctl);
-  caja(0.12, 1.05, 3.2, madera(), -0.75, 0.53, 0, ctl);
-  caja(0.8, 0.75, 2.6, mat('#202328', 0.7), 0, 0.38, 0, ctl);
-  const consola = caja(0.6, 0.08, 1.4, mat('#2d343d', 0.4, 0.3), -0.05, 0.8, 0, ctl); consola.rotation.z = 0.12;
-  for (const z of [-0.85, 0.85]) { caja(0.06, 0.32, 0.5, mat('#121417', 0.4), 0.25, 1.0, z, ctl); caja(0.01, 0.26, 0.44, new T.MeshStandardMaterial({color: '#20384a', emissive: '#2d5a78', emissiveIntensity: 0.5}), 0.21, 1.0, z, ctl); }
+  // Control técnico al fondo
+  const ctl = new T.Group(); ctl.position.set(W - 1.6, 0, 0); v.scene.add(ctl);
+  caja(0.12, 1.05, 5.2, madera(), -0.95, 0.53, 0, ctl);
+  caja(0.9, 0.75, 4.4, mat('#202328', 0.7), 0, 0.38, 0, ctl);
+  const consola = caja(0.7, 0.08, 2.2, mat('#2d343d', 0.4, 0.3), -0.05, 0.8, 0, ctl); consola.rotation.z = 0.12;
+  for (const z of [-1.6, 1.6]) { caja(0.06, 0.34, 0.55, mat('#121417', 0.4), 0.3, 1.0, z, ctl); caja(0.01, 0.28, 0.48, new T.MeshStandardMaterial({color: '#20384a', emissive: '#2d5a78', emissiveIntensity: 0.5}), 0.26, 1.0, z, ctl); }
 
   // Acondicionamiento (solo visual; el nivel lo dan los datos): cortinas de terciopelo y paneles con grosor
-  S.cortinas = []; S.paneles = [];   // listas (no grupos): cada objeto cuelga de su pared
+  S.cortinas = []; S.paneles = [];
   const terciopelo = largo => matTex('terciopelo', {color: '#4a1d27', rough: 0.98, rep: [largo / 2.5, 1], lado: T.DoubleSide});
-  for (const [g, z, rot] of [[iz, -D / 2 + 0.12, 0], [de, D / 2 - 0.12, Math.PI]]) { const c = new T.Group(); g.add(c); S.cortinas.push(c); plano(W - 3.6, H - 1.5, terciopelo(W - 3.6), [W / 2 + 1.7, 1.35 + (H - 1.5) / 2, z], [0, rot, 0], c); }
-  { const c = new T.Group(); fo.add(c); S.cortinas.push(c); plano(D - 0.4, H - 0.4, terciopelo(D - 0.4), [W - 0.12, (H - 0.4) / 2 + 0.2, 0], [0, -Math.PI / 2, 0], c); }
+  for (const [g, z, rot] of [[iz, -D / 2 + 0.12, 0], [de, D / 2 - 0.12, Math.PI]]) { const c = new T.Group(); g.add(c); S.cortinas.push(c); plano(W - 8, H - 3, terciopelo(W - 8), [W / 2 + 3.5, 2.8 + (H - 3) / 2, z], [0, rot, 0], c); }
+  { const c = new T.Group(); fo.add(c); S.cortinas.push(c); plano(D - 0.6, H - 3, terciopelo(D - 0.6), [W - 0.12, 2.8 + (H - 3) / 2, 0], [0, -Math.PI / 2, 0], c); }
   const tejido = matTex('tela_panel', {color: '#5d6d7e', rough: 1}), marco = mat('#1e2329', 0.7);
-  const panel = (g, x, y, z, rotY) => { const p = new T.Group(); p.position.set(x, y, z); p.rotation.y = rotY; caja(1.2, 1.5, 0.1, marco, 0, 0, 0, p); caja(1.12, 1.42, 0.11, tejido, 0, 0, 0.01, p); g.add(p); S.paneles.push(p); };
-  for (let i = 0; i < 6; i++) { panel(iz, 3.6 + i * 1.7, 2.4, -D / 2 + 0.08, 0); panel(de, 3.6 + i * 1.7, 2.4, D / 2 - 0.08, Math.PI); }
-  for (let i = 0; i < 4; i++) panel(fo, W - 0.08, 2.4, -3.6 + i * 2.4, -Math.PI / 2);
+  const panel = (g, x, y, z, rotY) => { const p = new T.Group(); p.position.set(x, y, z); p.rotation.y = rotY; caja(1.6, 3.2, 0.12, marco, 0, 0, 0, p); caja(1.5, 3.1, 0.13, tejido, 0, 0, 0.01, p); g.add(p); S.paneles.push(p); };
+  for (let i = 0; i < 9; i++) { panel(iz, 6 + i * 2.2, 5, -D / 2 + 0.1, 0); panel(de, 6 + i * 2.2, 5, D / 2 - 0.1, Math.PI); }
+  for (let i = 0; i < 7; i++) panel(fo, W - 0.1, 5, -7.2 + i * 2.4, -Math.PI / 2);
   S.setTrat = t => { S.cortinas.forEach(c => c.visible = t === 'cortinas'); S.paneles.forEach(p => p.visible = t === 'tratada'); v.pedir(); };
 
-  // Altavoz profesional en pie a un lado del escenario; apunta siempre al sonómetro
-  S.fuente = cajaPuntual(); S.fuente.scale.setScalar(0.8); S.fuente.position.set(SRC.x, 0.5, SRC.z); v.scene.add(S.fuente);
-  S.oy = sonometro(); S.oy.grupo.scale.setScalar(0.75); v.scene.add(S.oy.grupo);
-  const pts = []; for (let i = 0; i <= 160; i++) { const a = i / 160 * 6.2832; pts.push(new T.Vector3(Math.cos(a), 0, Math.sin(a))); }
-  S.dc = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: '#f6ecd6', dashSize: 0.06, gapSize: 0.04, toneMapped: false}));
+  // Altavoz en pie en el borde del escenario; apunta siempre al sonómetro
+  S.fuente = cajaPuntual(); S.fuente.position.set(SRC.x, ESC.alto, SRC.z); v.scene.add(S.fuente);
+  S.oy = sonometro(); S.oy.grupo.scale.setScalar(0.8); v.scene.add(S.oy.grupo);
+  const pts = []; for (let i = 0; i <= 200; i++) { const a = i / 200 * 6.2832; pts.push(new T.Vector3(Math.cos(a), 0, Math.sin(a))); }
+  S.dc = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: '#f6ecd6', dashSize: 0.08, gapSize: 0.05, toneMapped: false}));
   S.dc.computeLineDistances(); S.dc.position.set(SRC.x, 0.06, SRC.z); v.scene.add(S.dc);
   S.dcTag = etiqueta({escala: 0.1}); v.scene.add(S.dcTag);
   buildMap();
   v.definirVistas({
-    persp: {pos: [W + 6, 9.5, 11.5], tgt: [W / 2 - 0.5, 0.5, 0]},
-    planta: {pos: [W / 2, 21, 0.01], tgt: [W / 2, 0, 0]},
-    corte: {pos: [W / 2, 2.2, 17], tgt: [W / 2, 1.8, 0]},
+    persp: {pos: [W + 9, 15, 19], tgt: [W / 2 - 1, 1, 0]},
+    planta: {pos: [W / 2, 34, 0.01], tgt: [W / 2, 0, 0]},
+    corte: {pos: [W / 2, 3, 27], tgt: [W / 2, 2.5, 0]},
   });
   const cam = new T.Vector3();
   v.hooks.push(() => { cam.copy(v.camera.position); let cambio = false;
@@ -220,7 +241,7 @@ function paintMap() {
 const floor = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3();
 let drag = false, down = null;
 // El sonómetro se mueve por la zona de público (delante del escenario y antes del control técnico)
-const ZONA = {x0: 3.4, x1: W - 2.3, z0: -D / 2 + 0.4, z1: D / 2 - 0.4};
+const ZONA = {x0: 7.4, x1: W - 3.2, z0: -D / 2 + 0.6, z1: D / 2 - 0.6};
 const enZona = (x, z) => [Math.min(ZONA.x1, Math.max(ZONA.x0, x)), Math.min(ZONA.z1, Math.max(ZONA.z0, z))];
 function aRayo(ray) { if (!ray.ray.intersectPlane(floor, hit)) return; setOyente(...enZona(hit.x, hit.z)); }
 if (has3D) {
@@ -265,7 +286,7 @@ function actualizar() {
 }
 
 const cv = $('pgChart'), cx = cv.getContext('2d'), tip = $('pgTip');
-const CH = {r0: 0.25, r1: 16, l0: 50, l1: 105, padL: 46, padR: 130, padT: 14, padB: 34};
+const CH = {r0: 0.5, r1: 32, l0: 45, l1: 100, padL: 46, padR: 130, padT: 14, padB: 34};
 const COL = {dir: '#338ced', rev: '#e76624', tot: '#00a888'};
 let hoverR = null;
 function geom() {
@@ -281,10 +302,10 @@ function dibujar() {
   const {X, Y} = geom(); cx.font = '11px JetBrains Mono, monospace'; cx.textBaseline = 'middle';
   cx.save(); cx.beginPath(); cx.rect(CH.padL, CH.padT, w - CH.padL - CH.padR, h - CH.padT - CH.padB);
   for (let l = 50; l <= 100; l += 10) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(CH.padL, Y(l)); cx.lineTo(w - CH.padR, Y(l)); cx.stroke(); }
-  for (const r of [0.25, 0.5, 1, 2, 4, 8, 16]) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(X(r), CH.padT); cx.lineTo(X(r), h - CH.padB); cx.stroke(); }
+  for (const r of [0.5, 1, 2, 4, 8, 16, 32]) { cx.strokeStyle = '#2c354880'; cx.beginPath(); cx.moveTo(X(r), CH.padT); cx.lineTo(X(r), h - CH.padB); cx.stroke(); }
   cx.restore();
   cx.fillStyle = '#a1acc3'; cx.textAlign = 'right'; for (let l = 50; l <= 100; l += 10) cx.fillText(l, CH.padL - 6, Y(l));
-  cx.textAlign = 'center'; for (const r of (w < 560 ? [0.25, 1, 4, 16] : [0.25, 0.5, 1, 2, 4, 8, 16])) cx.fillText(fmt(r, r < 1 ? 2 : 0).replace(/,?0+$/, '') + ' m', X(r), h - CH.padB + 14);
+  cx.textAlign = 'center'; for (const r of (w < 560 ? [0.5, 2, 8, 32] : [0.5, 1, 2, 4, 8, 16, 32])) cx.fillText(fmt(r, r < 1 ? 2 : 0).replace(/,?0+$/, '') + ' m', X(r), h - CH.padB + 14);
   cx.save(); cx.translate(12, (h - CH.padB + CH.padT) / 2); cx.rotate(-Math.PI / 2); cx.fillText('dB SPL', 0, 0); cx.restore();
   // zona de la distancia crítica
   const dc = datos(1).criticalDistanceM, xdc = X(Math.min(CH.r1, Math.max(CH.r0, dc)));
@@ -338,6 +359,7 @@ $('dcIr').addEventListener('click', () => {
 })();
 const alRedimensionar = () => { if (has3D) v.ajustar(); dibujar(); };
 window.addEventListener('resize', alRedimensionar);
+const roGraf = new ResizeObserver(() => dibujar()); roGraf.observe(cv);
 
 // ---------- Audio: voz seca, directo y reverberante con las mismas reglas de nivel ----------
 const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
@@ -356,7 +378,8 @@ let clipHasta = 0;
 audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
 
 // ---------- Prácticas guiadas: se comprueban con el estado del simulador ----------
-const BUTACA = {x: 4.6 + 4 * 0.95, z: -D / 2 + 0.9 + 6 * 0.56};      // fila 5, butaca junto al pasillo
+// Butaca de la zona central a 6,4 m del altavoz: solo llega el directo con sala tratada y altavoz directivo (Dc = 7,08 m)
+const BUTACA = (() => { const dx = W / 2 + 1 - SRC.x, dz = 0 - SRC.z, l = Math.hypot(dx, dz); return {x: SRC.x + 6.4 * dx / l, z: SRC.z + 6.4 * dz / l}; })();
 let usoIr = false, g0 = 0;
 $('dcIr').addEventListener('click', () => { usoIr = true; });
 const practicas = montarPracticas($('dcGuide'), [
@@ -368,10 +391,10 @@ const practicas = montarPracticas($('dcGuide'), [
     empezar: () => { g0 = st.ganancia; },
     ok: e => e.g >= g0 + 6 && Math.abs(e.dr) < 0.5,
     resultado: e => 'Todo ha subido ' + (e.g - g0) + ' dB, pero directo − sala sigue en ' + fmt(e.dr) + ' dB y Dc sigue en ' + fmt(e.dc, 2) + ' m. Suena más fuerte e igual de confuso.'},
-  {titulo: 'Que la quinta fila entienda la charla', objetivo: 'El sonómetro está en la quinta fila. Sin tocar el volumen, consigue que allí mande el directo (directo ≥ sala) cambiando el acondicionamiento y el altavoz.',
+  {titulo: 'Que el centro del patio entienda la charla', objetivo: 'El sonómetro está en una butaca del centro del patio. Sin tocar el volumen, consigue que allí mande el directo (directo ≥ sala) cambiando el acondicionamiento y el altavoz.',
     empezar: () => { setOyente(BUTACA.x, BUTACA.z); },
     ok: e => Math.hypot(e.x - BUTACA.x, e.z - BUTACA.z) < 0.7 && e.dr >= 0,
-    resultado: e => 'Con la sala ' + SALA.tratamientos[st.trat].nombre.toLowerCase() + ' y el altavoz ' + DIRECTIVIDAD[st.dir].nombre.toLowerCase() + ', Dc = ' + fmt(e.dc, 2) + ' m llega hasta la quinta fila.'},
+    resultado: e => 'Con la sala ' + SALA.tratamientos[st.trat].nombre.toLowerCase() + ' y el altavoz ' + DIRECTIVIDAD[st.dir].nombre.toLowerCase() + ', Dc = ' + fmt(e.dc, 2) + ' m llega hasta esa butaca.'},
   {titulo: 'Micrófono para grabar la charla', objetivo: 'Busca un sitio en el público donde el directo supere a la sala en 6 dB o más: ahí un micrófono capta la charla y no la sala. Puedes cambiar el acondicionamiento y el altavoz.',
     ok: e => e.dr >= 6,
     resultado: e => 'A ' + fmt(e.r, 2) + ' m el directo va ' + fmt(e.dr) + ' dB por encima. Con 6 dB estás a la mitad de la distancia crítica (' + fmt(e.dc, 2) + ' m): el directo pierde 6 dB al doblar la distancia.'},
@@ -386,7 +409,7 @@ aplicarTrat(); setOyente(st.oyente.x, st.oyente.z);
 
 return {
   desmontar() {
-    audio.cerrar(); window.removeEventListener('resize', alRedimensionar);
+    audio.cerrar(); roGraf.disconnect(); window.removeEventListener('resize', alRedimensionar);
     if (has3D) v.destruir();
     if (window.PG && window.PG.st === st) delete window.PG;
   },

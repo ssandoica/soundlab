@@ -5,10 +5,19 @@ import {crearFestival} from './festival3d.js';
 import {crearSala} from './sala3d.js';
 
 let actual = null;
-export function montar(tipo, raiz) {
-  desmontar();
+let estilos = null;
+function cargarEstilos() {   // se monta cuando la hoja ya está aplicada, para que la escena nazca con su tamaño
+  if (estilos) return estilos;
   const css = new URL('./propagacion.css', import.meta.url).href;
-  if (!document.querySelector(`link[href="${css}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); }
+  let l = document.querySelector(`link[href="${css}"]`);
+  if (l && l.sheet) return (estilos = Promise.resolve());
+  if (!l) { l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); }
+  return (estilos = new Promise(ok => { l.onload = ok; l.onerror = ok; }));
+}
+export async function montar(tipo, raiz) {
+  desmontar();
+  await cargarEstilos();
+  if (!raiz.isConnected) return null;
   actual = tipo === 'dc' ? crearSala(raiz) : crearFestival(raiz);
   return actual;
 }

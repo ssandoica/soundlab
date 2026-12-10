@@ -4,7 +4,7 @@
    intensityAt + intensityToLevelDb (igual potencia). En campo libre el nivel de intensidad y el de
    presión coinciden en la práctica (diap. 175, EJ. 32).
    Se monta con crearFestival(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
-import {T, crearVisor, terreno, escenario, mat, caja, Tubos, lineArray, cajaPuntual, carpaControl, publico, sonometro, letra, crearFrentes} from '../comun3d/kit3d.js';
+import {T, crearVisor, mat, caja, lineArray, cajaPuntual, sonometro, letra, etiqueta, crearFrentes} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
@@ -45,10 +45,10 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
     <div class="pg-canvas" id="pgCanvas" aria-label="Escena 3D del festival. Arrastra el sonómetro o usa el control de distancia."></div>
     <div class="pg-viewbar">
       <div class="pg-seg" id="pgViews" role="group" aria-label="Cámara"><button data-v="persp" aria-pressed="true">Perspectiva</button><button data-v="planta" aria-pressed="false">Planta</button><button data-v="corte" aria-pressed="false">Corte</button></div>
-      <label class="pg-chk"><input type="checkbox" id="pgMap"> Mapa de nivel</label>
+      <label class="pg-chk"><input type="checkbox" id="pgMap" checked> Mapa de nivel</label>
       <label class="pg-chk"><input type="checkbox" id="pgFronts" checked> Frentes de onda <small>(ralentizados)</small></label>
     </div>
-    <div class="pg-legend" id="pgLegend" aria-hidden="true" hidden><span class="pg-legend-t">dB SPL · escala fija · isolíneas cada 3 dB</span><div class="pg-legend-bar" id="pgLegendBar"></div><div class="pg-legend-ticks" id="pgLegendTicks"></div></div>
+    <div class="pg-legend" id="pgLegend" aria-hidden="true"><span class="pg-legend-t">dB SPL · escala fija · isolíneas cada 3 dB</span><div class="pg-legend-bar" id="pgLegendBar"></div><div class="pg-legend-ticks" id="pgLegendTicks"></div></div>
     <p class="pg-nogl" id="pgNoGL" hidden>Este navegador no puede mostrar la escena 3D. La gráfica, el sonómetro y el audio siguen funcionando.</p>
   </div>
   <aside class="pg-side">
@@ -83,7 +83,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
 </section>`;
 
 export function crearFestival(raiz) {
-const st = {source: 'point', exp: 'nivel', meter: {x: 25, z: 7}, memA: null, memB: null, fronts: true, mapa: false, view: 'persp'};
+const st = {source: 'point', exp: 'nivel', meter: {x: 25, z: 7}, memA: null, memB: null, fronts: true, mapa: true, view: 'persp'};
 function levelAt(source, r) {
   r = Math.max(M.rMin, r);
   if (st.exp === 'nivel') return levelAtDistance(source, M.refLevel, M.refDist, r);
@@ -96,69 +96,61 @@ const v = crearVisor(host);
 const has3D = !!v;
 const S = {};
 if (has3D) {
-  terreno(v);
-  // Acabado propio de un gran festival: escenario ancho, tarima negra y césped continuo.
-  // Se conserva x=0 como frente de escenario y no se añaden fuentes acústicas.
-  const esc = escenario(v, {x: -7, ancho: 26, fondo: 14, altoCubierta: 15});
-  const blackDeck = mat('#191b1d', 0.94, 0.02);
-  // Los dos primeros objetos del kit son el cuerpo y el tablero de la tarima.
-  for (const deck of esc.grupo.children.slice(0, 2)) {
-    if (deck.isMesh) deck.material = blackDeck;
+  // Estilo de simulador técnico: base uniforme con retícula, volúmenes mate y sin intento de realismo.
+  // El color de cada fuente es el de su curva en la gráfica (puntual azul, lineal ideal naranja).
+  v.scene.background = new T.Color('#0e161d'); v.scene.fog = new T.Fog('#0e161d', 220, 420);
+  const base = new T.Mesh(new T.PlaneGeometry(700, 700), new T.MeshStandardMaterial({color: '#1a242c', roughness: 1}));
+  base.rotation.x = -Math.PI / 2; base.position.set(50, -0.02, 0); base.receiveShadow = true; v.scene.add(base);
+  {   // retícula cada 10 m
+    const p = [];
+    for (let x = -20; x <= 130; x += 10) p.push(x, 0.01, -60, x, 0.01, 60);
+    for (let z = -60; z <= 60; z += 10) p.push(-20, 0.01, z, 130, 0.01, z);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    v.scene.add(new T.LineSegments(g, new T.LineBasicMaterial({color: '#2b3945', transparent: true, opacity: 0.8})));
   }
-  // Faldón frontal de escenario y divisiones discretas de los módulos de tarima.
-  caja(0.06, esc.altoTarima, 26.1, mat('#111316', 0.97), 0.13, esc.altoTarima/2, 0, esc.grupo);
-  const tr = new Tubos(0.025, '#7b8289');
-  // Valla de seguridad delante del escenario: no representa una fuente ni un obstáculo acústico.
-  tr.seg([3,0.12,-14],[3,0.12,14]).seg([3,1.1,-14],[3,1.1,14]);
-  for(let z=-14;z<=14;z+=2) tr.seg([3,0,z],[3,1.1,z]);
-  tr.construir(esc.grupo);
-  // Iluminación escénica y equipos de producción, puramente visuales.
-  const fixture = mat('#202329', 0.8), lens = mat('#c4c6bf', 0.35);
-  for(let z=-11;z<=11;z+=2.2){
-    caja(0.48,0.5,0.54,fixture,-0.5,14.25,z,esc.grupo);
-    caja(0.06,0.28,0.32,lens,-0.23,14.25,z,esc.grupo);
+  // Anillos de distancia que se doblan (5, 10, 20, 40, 80 m) con su etiqueta: la idea de la diapositiva 57
+  S.anillos = new T.Group(); v.scene.add(S.anillos);
+  for (const r of [5, 10, 20, 40, 80]) {
+    const pts = []; for (let i = 0; i <= 180; i++) { const a = -Math.PI / 2 + i / 180 * Math.PI; pts.push(new T.Vector3(SRC.x + r * Math.cos(a), 0.05, SRC.z + r * Math.sin(a))); }
+    const l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({color: '#a9bccb', dashSize: 0.6, gapSize: 0.5, transparent: true, opacity: 0.55, toneMapped: false}));
+    l.computeLineDistances(); l.renderOrder = 3; S.anillos.add(l);
+    const t = etiqueta({ancho: 128, alto: 64, escala: 0.045}); t.position.set(SRC.x + r * Math.cos(-0.95), 0.1, SRC.z + r * Math.sin(-0.95));
+    t.userData.pintar(r + ' m', {fondo: '#0e161dd9', borde: '#a9bccb', tinta: '#e6eef4'}); S.anillos.add(t);
   }
-  for(const z of [-11.4,11.4]) {
-    caja(1.05,0.82,1.25,fixture,-8,esc.altoTarima+0.41,z,esc.grupo);
-    caja(1.05,0.06,1.25,mat('#686b6d',0.5,0.35),-8,esc.altoTarima+0.84,z,esc.grupo);
-  }
-  S.linea = lineArray(); S.linea.position.set(esc.colgado[0], esc.colgado[1], 0); v.scene.add(S.linea);
-  S.lineaCentro = esc.colgado[1] - S.linea.userData.longitud / 2;
-  S.puntual = cajaPuntual(); S.puntual.position.set(-0.7, esc.altoTarima, 0); v.scene.add(S.puntual);
-  S.puntualCentro = esc.altoTarima + S.puntual.userData.centro;
-  carpaControl(v, 34, 0);
-  const narrow = Math.min(window.innerWidth,window.innerHeight) < 600;
-  // Densidad alta en pista, menor hacia el fondo; una cuadrícula con separación mínima
-  // evita que las figuras se superpongan. Sigue usando solo dos InstancedMesh del kit.
-  const occupied = new Map(), spacing = 0.56;
-  const crowd = publico(v, {n: narrow ? 2200 : 4400, dentro: (a, b) => {
-    const x = 5 + Math.pow(a(), 1.5) * 95;
-    const z = (b() * 2 - 1) * Math.min(46, 15 + x * 0.48);
-    if (Math.abs(x - 34) < 4.8 && Math.abs(z) < 4.8) return null;
-    if (Math.abs(z) < 1.3 && x > 15 && x < 34) return null;
-    if (Math.abs(x - 25) < 0.8 || Math.abs(x - 63) < 1) return null;
-    const ix = Math.floor(x/spacing), iz = Math.floor(z/spacing);
-    for(let i=ix-1;i<=ix+1;i++)for(let j=iz-1;j<=iz+1;j++){
-      const q=occupied.get(i+','+j);
-      if(q && Math.hypot(q[0]-x,q[1]-z)<spacing)return null;
+  // Escenario: plataforma, cubierta fina sobre cuatro pilares y fondo oscuro
+  const claro = mat('#d7dee4', 0.75), medio = mat('#8e9aa5', 0.8), oscuro = mat('#2c3640', 0.9);
+  caja(14, 1.5, 26, claro, -7, 0.75, 0, v.scene);
+  caja(0.4, 12, 26, oscuro, -13.8, 7.5, 0, v.scene);
+  for (const z of [-12.6, 12.6]) for (const x of [-13.4, -0.6]) caja(0.5, 13.5, 0.5, medio, x, 7.5, z, v.scene);
+  caja(14.6, 0.35, 26.6, medio, -7, 14.4, 0, v.scene);
+  const tinta = (g, color) => { const m = mat(color, 0.55, 0.05); g.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.material = m; }); };
+  S.linea = lineArray(); tinta(S.linea, '#e76624'); S.linea.position.set(-0.7, 14.0, 0); v.scene.add(S.linea);
+  S.lineaCentro = 14.0 - S.linea.userData.longitud / 2;
+  S.puntual = cajaPuntual(); tinta(S.puntual, '#338ced'); S.puntual.position.set(-0.7, 1.5, 0); v.scene.add(S.puntual);
+  S.puntualCentro = 1.5 + S.puntual.userData.centro;
+  // Público simplificado: cilindros de un solo tono, más densos cerca del escenario
+  {
+    const narrow = Math.min(window.innerWidth, window.innerHeight) < 600, n = narrow ? 1200 : 2200;
+    const im = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.24, 1.6, 8), mat('#6f8293', 0.85), n), o = new T.Object3D();
+    let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let k = 0, i = 0;
+    while (k < n && i++ < n * 30) {
+      const x = 5 + Math.pow(rnd(), 1.6) * 85, z = (rnd() * 2 - 1) * Math.min(44, 14 + x * 0.42);
+      if (Math.abs(z) < 1.2) continue;                                  // pasillo central
+      o.position.set(x, 0.8, z); o.updateMatrix(); im.setMatrixAt(k++, o.matrix);
     }
-    const key=ix+','+iz;
-    if(occupied.has(key))return null;
-    occupied.set(key,[x,z]);return [x,z];
-  }});
-  // Evitar miles de sombras individuales: el césped y el escenario conservan las suyas.
-  crowd.cuerpo.castShadow = false; crowd.cabeza.castShadow = false;
+    im.count = k; im.castShadow = false; im.receiveShadow = true; v.scene.add(im);
+  }
   buildMap();
   S.meter = sonometro(); v.scene.add(S.meter.grupo);
   S.pins = {}; for (const k of ['A', 'B']) {
-    const g = new T.Group(), poste = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.4), new T.MeshStandardMaterial({color: '#e8e4d8', roughness: 0.6}));
-    poste.position.y = 1.2; g.add(poste); const s = letra(k); s.position.y = 2.7; g.add(s); g.visible = false; v.scene.add(g); S.pins[k] = g;
+    const g = new T.Group(), poste = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.6), new T.MeshStandardMaterial({color: '#f6f1dc', roughness: 0.6}));
+    poste.position.y = 1.3; g.add(poste); const s = letra(k); s.position.y = 2.9; g.add(s); g.visible = false; v.scene.add(g); S.pins[k] = g;
   }
-  S.fr = crearFrentes(v);
+  S.fr = crearFrentes(v, {lineas: 0.62, superficie: 0.1, huella: 0.022});   // más presencia en el suelo, donde se mide
   v.definirVistas({
-    persp: {pos: [100, 46, 72], tgt: [39, 3, 0]},
-    planta: {pos: [55, 170, 0.01], tgt: [55, 0, 0]},
-    corte: {pos: [24, 8, 58], tgt: [24, 6.5, 0]},
+    persp: {pos: [96, 50, 74], tgt: [34, 2, 0]},
+    planta: {pos: [45, 165, 0.01], tgt: [45, 0, 0]},
+    corte: {pos: [26, 9, 62], tgt: [26, 7, 0]},
   });
   v.hooks.push(ahora => { if (!st.fronts) return false; updateFronts((ahora - t0) / 1000); return true; });
 } else {
@@ -170,10 +162,10 @@ function buildMap() {
   const W = FIELD.x1 - FIELD.x0, D = FIELD.z1 - FIELD.z0, cv = document.createElement('canvas'); cv.width = 732; cv.height = 600;
   S.map = {cv, ctx: cv.getContext('2d'), tex: new T.CanvasTexture(cv)};
   S.map.tex.colorSpace = T.SRGBColorSpace; S.map.tex.anisotropy = v.renderer.capabilities.getMaxAnisotropy();
-  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.72, depthWrite: false});
+  const m = new T.MeshBasicMaterial({map: S.map.tex, toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false});
   const plane = new T.Mesh(new T.PlaneGeometry(W, D), m);
   plane.rotation.x = -Math.PI / 2; plane.position.set((FIELD.x0 + FIELD.x1) / 2, 0.03, (FIELD.z0 + FIELD.z1) / 2); plane.renderOrder = 1;
-  v.scene.add(plane); S.map.mesh = plane; plane.visible = st.mapa;   // apagado al empezar: se ve el césped
+  v.scene.add(plane); S.map.mesh = plane; plane.visible = st.mapa;
 }
 function paintGround() {
   if (!has3D) return;
@@ -200,9 +192,11 @@ function updateFronts(t) {
   for (let i = 0; i < S.fr.n; i++) {
     const r = ((t * FRONT.speed / FRONT.rMax + S.fr.fase(i)) % 1) * FRONT.rMax + 1.5;
     // La opacidad sigue a la intensidad relativa: 1/r² en la esfera, 1/r en el cilindro (a 10 m vale la base)
-    const rel = point ? (10 / r) ** 2 : 10 / r;
+    // Se siguen apagando con la intensidad relativa (1/r² o 1/r), pero sin desaparecer: un suelo del 22 %
+    // deja verlas hasta el fondo y la puntual se sigue apagando antes que la lineal.
+    const rel = 0.22 + 0.78 * Math.min(1, point ? (10 / r) ** 2 : 10 / r);
     S.fr.poner(i, {tipo: point ? 'esfera' : 'cilindro', centro: [SRC.x, point ? S.puntualCentro : S.lineaCentro, SRC.z], largo: M.lineL,
-      r, opacidad: Math.min(0.8, 0.32 * rel), visible: st.fronts});
+      r, opacidad: rel, visible: st.fronts});
   }
 }
 
@@ -365,6 +359,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 
 
 function resize() { if (has3D) v.ajustar(); drawChart(); }
+const roGraf = new ResizeObserver(() => drawChart()); roGraf.observe(cv);
 window.addEventListener('resize', resize);
 const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
 const parar = [];
@@ -414,7 +409,7 @@ montarEjercicios($('pgEx'), 'prop');
 
 return {
   desmontar() {
-    audio.cerrar(); window.removeEventListener('resize', resize);
+    audio.cerrar(); roGraf.disconnect(); window.removeEventListener('resize', resize);
     if (has3D) v.destruir();
     if (window.PG && window.PG.st === st) delete window.PG;
   },
