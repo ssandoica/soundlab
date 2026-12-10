@@ -1543,7 +1543,7 @@ document.querySelectorAll('.vi-phase').forEach(box=>{const L=box.dataset.kind===
 <div class="fi-bench"><div class="fi-left"><div class="fi-pane"><h4>01 · Diseño y componentes</h4><div class="fi-config-grid"><div class="fi-config-base"><div class="seg fi-modebar" id="fiEdit" role="group" aria-label="Método de diseño"><button data-edit="parts" aria-pressed="true">Por componentes</button><button data-edit="cut" aria-pressed="false">Por frecuencia</button></div>
 <div class="sl"><label>Impedancia de cada vía <b id="fiZv">8 Ω</b></label><div class="seg fi-z" id="fiZPick"><button data-z="0" aria-pressed="false">4 Ω</button><button data-z="1" aria-pressed="true">8 Ω</button><button data-z="2" aria-pressed="false">16 Ω</button></div></div>
 <div id="fiCutBox" hidden><div class="fi-params"><div class="sl"><label for="fiF"><span id="fiFLabel">Frecuencia de corte</span> <b id="fiFv"></b></label><div class="fi-numrow"><input id="fiF" type="range" min="0" max="1000" step=".1" value="566.3"><input class="el-input" id="fiFExact" type="number" min="20" max="20000" step="1" value="1000" aria-label="Frecuencia de corte en Hz"></div></div><div class="sl" id="fiHighBox" hidden><label for="fiHigh">Corte superior <b id="fiHighV"></b></label><div class="fi-numrow"><input id="fiHigh" type="range" min="0" max="1000" step=".1" value="725.4"><input class="el-input" id="fiHighExact" type="number" min="20" max="20000" step="1" value="3000" aria-label="Corte superior en Hz"></div></div></div><p class="el-note" id="fiCutMsg"></p></div>
-</div><div class="fi-config-parts"><div id="fiParts"></div><p class="el-note" id="fiPartNote"></p></div><div class="fi-config-results"><h4>Frecuencias de corte reales</h4><div class="fi-cuts" id="fiCutsRead"></div><div class="fi-target" id="fiTarget" aria-live="polite"></div><button class="btn ghost" id="fiReset" style="margin-top:6px">Restablecer filtro</button></div></div></div></div>
+</div><div class="fi-config-parts"><div id="fiParts"></div><p class="el-note" id="fiPartNote"></p></div><div class="fi-config-results"><h4>Frecuencias de corte reales</h4><div class="fi-cuts" id="fiCutsRead"></div><div class="fi-target" id="fiTarget" aria-live="polite"></div><button class="btn ghost" id="fiReset" style="margin-top:6px">Restablecer filtro</button></div><div class="fi-listen" id="fiListen"></div></div></div></div>
 <div class="fi-right"><div class="fi-pane"><div class="row" style="justify-content:space-between;align-items:center"><h4 style="margin:0">02 · Circuito</h4><div class="seg" id="fiArt"><button data-art="real" aria-pressed="true">Montaje</button><button data-art="sym" aria-pressed="false">Símbolos</button></div></div><svg class="scene2" id="fiSch" viewBox="0 0 560 200" role="img" aria-label="Circuito del filtro"></svg><p class="el-note">Los componentes de cada rama están en serie con su altavoz. Las ramas se conectan en paralelo al amplificador.</p></div>
 <div class="fi-pane"><h4>03 · Respuesta en frecuencia</h4><svg class="scene2 fi-plot" id="fiSvg" viewBox="0 0 380 300" role="img" aria-label="Respuesta del filtro; pulsa para mover el cursor"></svg><div class="fi-legend" id="fiLegend"></div><div class="sl fi-probe-row"><label for="fiProbe">Cursor <b id="fiProbeV"></b></label><input id="fiProbe" type="range" min="0" max="1000" step="1" value="566"></div><div class="fi-read" id="fiRead" aria-live="polite"></div><p class="el-note" id="fiExplain"></p></div></div></div>
 <p class="el-note">Modelo ideal: los altavoces se tratan como resistencias, todos con la misma sensibilidad y a la misma distancia. No es una simulación con altavoces reales (los archivos FRD/ZMA de VituixCAD).</p></div>
@@ -1551,6 +1551,54 @@ document.querySelectorAll('.vi-phase').forEach(box=>{const L=box.dataset.kind===
 <div class="panel"><div class="row" style="justify-content:space-between"><h3 id="fiTitle" style="margin:0"></h3><button class="btn ghost" id="fiNew">Otro ejercicio</button></div>
 <p class="statement" id="fiSt" style="margin-top:10px"></p><div id="fiFig"></div><div class="mini" id="fiIn"></div>
 <div class="row" style="margin-top:12px"><button class="btn primary" id="fiCheck">Comprobar</button><button class="btn alt" id="fiSol">Ver la resolución</button></div><div id="fiMsg"></div></div>
+<style>
+#lab-filtros .fi-listen{grid-column:1/-1;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
+#lab-filtros .fi-listen h4{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#lab-filtros .fi-ops{display:flex;flex-wrap:wrap;gap:6px;width:100%}#lab-filtros .fi-ops .btn{padding:6px 12px;font-size:13px}#lab-filtros .fi-ops .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06222a}
+#lab-filtros .fi-listen .row{gap:10px;align-items:center;flex-wrap:wrap}
+#lab-filtros .fi-listen input[type=range]{width:140px}
+</style>
+<script>
+/* Escuchar el crossover diseñado con ruido rosa.
+   Mismo modelo que el banco: cada vía es su componente en serie con el altavoz
+   tratado como resistencia Z (igual sensibilidad y distancia).
+     Woofer  (L + Z):     H(s) = 1 / (1 + s·L/Z)                 paso bajo 1.er orden
+     Tweeter (C + Z):     H(s) = s·Z·C / (1 + s·Z·C)              paso alto 1.er orden
+     Medios  (C + L + Z): H(s) = s·(Z/L) / (s² + s·(Z/L) + 1/(LC)) pasabanda
+   Paso a digital por transformación bilineal con prewarp en la frecuencia de corte.
+   Volumen de partida 10 %, rampas de 60 ms, una sola fuente y todo se desconecta al parar. */
+(()=>{const box=document.getElementById('fiListen');if(!box)return;
+let ctx=null,noise=null,graph=null,sel=null;let vol=.1;
+const AC=window.AudioContext||window.webkitAudioContext;
+const rosa=()=>{const sr=ctx.sampleRate,n=sr*4,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,pk=0;
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362;b6=w*.115926;pk=Math.max(pk,Math.abs(d[i]))}
+ const fade=Math.round(sr*.01);for(let i=0;i<fade;i++){const g=i/fade;d[i]*=g;d[n-1-i]*=g}for(let i=0;i<n;i++)d[i]*=.5/pk;return b};
+const bil=(type,w,Z,L,C,sr)=>{
+ if(type==='lp'||type==='hp'){const K=w/Math.tan(w/(2*sr)),a1=(w-K)/(K+w);return type==='lp'?{b:[w/(K+w),w/(K+w)],a:[1,a1]}:{b:[K/(K+w),-K/(K+w)],a:[1,a1]}}
+ const w0=1/Math.sqrt(L*C),be=Z/L,K=w0/Math.tan(w0/(2*sr)),a0=K*K+be*K+w0*w0;
+ return {b:[be*K/a0,0,-be*K/a0],a:[1,(2*w0*w0-2*K*K)/a0,(K*K-be*K+w0*w0)/a0]}};
+const vias=(sr=48000)=>{if(typeof fiBranches!=='function')return[];const Z=ZS[fiZIndex];return fiBranches(fiM,Z,fiVals).map(w=>{const L=w.els.find(e=>e.type==='L')?.v,C=w.els.find(e=>e.type==='C')?.v;
+ const k=L&&C?'bp':L?'lp':'hp',wc=k==='lp'?Z/L:k==='hp'?1/(Z*C):0;return {name:w.name,col:w.col,c:bil(k,wc,Z,L,C,sr)}})};
+const para=(rapido)=>{if(!graph)return;const g=graph,t0=ctx.currentTime,r=rapido?.02:.06;g.out.gain.cancelScheduledValues(t0);g.out.gain.setValueAtTime(g.out.gain.value,t0);g.out.gain.linearRampToValueAtTime(0,t0+r);
+ graph=null;setTimeout(()=>{try{g.src.stop()}catch(e){}g.nodes.forEach(n=>{try{n.disconnect()}catch(e){}})},(r+.05)*1000)};
+const suena=()=>{if(!sel||sel==='stop')return;ctx=ctx||new AC();if(ctx.state!=='running')ctx.resume();noise=noise||rosa();
+ const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;const out=ctx.createGain();out.gain.value=0;const nodes=[src,out];
+ const vs=vias(ctx.sampleRate);const usar=sel==='plano'?[]:sel==='suma'?vs:vs.filter(v=>v.name===sel);
+ if(sel==='plano')src.connect(out);else usar.forEach(v=>{const f=ctx.createIIRFilter(v.c.b,v.c.a);src.connect(f);f.connect(out);nodes.push(f)});
+ out.connect(ctx.destination);src.start();const t0=ctx.currentTime;out.gain.setValueAtTime(0,t0);out.gain.linearRampToValueAtTime(vol,t0+.06);graph={src,out,nodes}};
+const pinta=()=>{const vs=vias();const ops=[['plano','Sin filtro'],...vs.map(v=>[v.name,v.name]),...(vs.length>1?[['suma','Suma de vías']]:[]),['stop','■ Parar']];
+ if(sel&&sel!=='stop'&&!ops.some(o=>o[0]===sel)){para(true);sel=null}
+ box.innerHTML='<h4>Escuchar el filtro · ruido rosa</h4><div class="row"><div class="fi-ops" role="group" aria-label="Qué escuchar">'+ops.map(([k,l])=>'<button type="button" class="btn ghost" data-k="'+k+'" aria-pressed="'+(sel===k)+'">'+l+'</button>').join('')+'</div><label style="font-size:13px;color:var(--muted)">Volumen <input type="range" min="0" max="40" step="1" value="'+Math.round(vol*100)+'"> <b>'+Math.round(vol*100)+' %</b></label></div><p class="el-note" style="margin:6px 0 0">Empieza con el volumen del ordenador bajo. Altavoces ideales con la misma sensibilidad: es el filtro del banco, no un altavoz real.</p>';
+ box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;para(false);sel=k==='stop'||k===sel?null:k;if(sel)suena();pinta()});
+ const r=box.querySelector('input');r.oninput=()=>{vol=+r.value/100;box.querySelector('label b').textContent=r.value+' %';if(graph){const t0=ctx.currentTime;graph.out.gain.setTargetAtTime(vol,t0,.03)}}};
+let firma='';const cambia=()=>{const s=JSON.stringify([typeof fiM!=='undefined'?fiM:'',typeof fiZIndex!=='undefined'?fiZIndex:'',typeof fiVals!=='undefined'?fiVals:{}]);if(s===firma)return;firma=s;
+ if(graph&&sel){para(true);setTimeout(suena,40)}pinta()};
+new MutationObserver(cambia).observe(document.getElementById('fiCutsRead'),{childList:true,subtree:true,characterData:true});
+addEventListener('hashchange',()=>{if(location.hash!=='#filtros'){para(false);sel=null;pinta()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&graph){para(false);sel=null;pinta()}});
+window.__fiListenDebug=()=>({sel,playing:!!graph,nodes:graph?graph.nodes.length:0,vol,sr:ctx?ctx.sampleRate:48000,vias:vias(ctx?ctx.sampleRate:48000).map(v=>({n:v.name,b:v.c.b,a:v.c.a}))});
+cambia()})();
+</script>
 </section>
 
 
