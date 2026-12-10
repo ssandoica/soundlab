@@ -23,7 +23,7 @@ const FUENTES = {
   musica: {nombre: 'Música', archivos: ['./audio/musica_rock.mp3']},
   rosa: {nombre: 'Ruido rosa', archivos: []},
 };
-export const CREDITO_MUSICA = 'Música: «Ciptuned Rock tune», de bertsz (OpenGameArt, CC0). Adaptación: fragmento de 16 compases en mono y en bucle.';
+export const CREDITO_MUSICA = 'Música: «Ciptuned Rock tune», de bertsz (OpenGameArt, CC0). Adaptación: fragmento de 32 compases en mono y en bucle.';
 export const CREDITO_VOZ = 'Voz hablada: LibriSpeech 3436-172162-0000, «The Age of Chivalry» leído por Anders Lankford (openslr.org/12, vía github.com/librosa/data), CC BY 4.0. Adaptación: silencios recortados, mono, en bucle.';
 const BASE = new URL('./', import.meta.url);
 
