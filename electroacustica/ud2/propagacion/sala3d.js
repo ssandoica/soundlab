@@ -4,7 +4,7 @@
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
    Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones.
    Se monta con crearSala(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
-import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
+import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta, pantallaLogo, gente} from '../comun3d/kit3d.js';
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
@@ -104,26 +104,6 @@ const PAREDES = [];
 function grupoPared(punto, normal) { const g = new T.Group(); v.scene.add(g); PAREDES.push({g, p: new T.Vector3(...punto), n: new T.Vector3(...normal)}); return g; }
 function plano(w, h, m, pos, rot, padre) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); o.rotation.set(...rot); o.receiveShadow = true; padre.add(o); return o; }
 
-// Pantalla con el logotipo de SoundLab (dibujado con la tipografía de la web)
-function pantallaLogo() {
-  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 800;
-  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
-  const pintar = () => {
-    const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, 1600, 800);
-    g.addColorStop(0, '#0b1a24'); g.addColorStop(1, '#123540'); c.fillStyle = g; c.fillRect(0, 0, 1600, 800);
-    c.font = '800 230px Manrope, Avenir Next, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    const w1 = c.measureText('Sound').width, w2 = c.measureText('Lab').width, x0 = (1600 - w1 - w2) / 2 - 90;
-    c.fillStyle = '#f1f3fc'; c.fillText('Sound', x0, 440); c.fillStyle = '#36e2e8'; c.fillText('Lab', x0 + w1, 440);
-    const alt = [40, 70, 55, 95, 120, 85, 140, 110, 90, 125, 70, 50], col = ['#2fbf71', '#2fbf71', '#58c96a', '#7fd164', '#a5d65c', '#c9d653', '#e3cc4a', '#efb443', '#f2963e', '#ef7639', '#e85a37', '#e04235'];
-    alt.forEach((h, i) => { c.fillStyle = col[i]; c.fillRect(x0 + w1 + w2 + 40 + i * 16, 440 - h, 11, h); });
-    c.font = '600 54px Manrope, system-ui, sans-serif'; c.fillStyle = '#b4bfd2'; c.textAlign = 'center';
-    c.fillText('Electroacústica · UD2 · Distancia crítica', 800, 560);
-    tex.needsUpdate = true; v.pedir();
-  };
-  pintar(); if (document.fonts) document.fonts.load('800 230px Manrope').then(pintar, () => {});
-  return new T.MeshStandardMaterial({map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6});
-}
-
 if (has3D) {
   v.alejarMovil = 0.45; v.controls.minDistance = 3; v.controls.maxDistance = 90;
   const suelo = new T.Mesh(new T.PlaneGeometry(W, D), matTex('moqueta', {color: '#3a3f4a', rough: 1, rep: [W / 2, D / 2]}));
@@ -151,7 +131,7 @@ if (has3D) {
   // Escenario con atril y mesa, pantalla con el logotipo
   caja(ESC.fondo, ESC.alto, D - 2, mat('#15181c', 0.7), ESC.fondo / 2, ESC.alto / 2, 0, v.scene);
   caja(ESC.fondo + 0.02, 0.04, D - 1.98, matTex('tarima', {color: '#4a3526', rough: 0.45, rep: [ESC.fondo / 2, (D - 2) / 2]}), ESC.fondo / 2, ESC.alto + 0.02, 0, v.scene);
-  caja(0.06, 4.6, 9.2, pantallaLogo(), 0.1, 4.9, 0, fr);
+  caja(0.06, 4.6, 9.2, pantallaLogo(v, 'Electroacústica · UD2 · Distancia crítica'), 0.1, 4.9, 0, fr);
   caja(0.04, 4.9, 9.5, mat('#0d0f12', 0.6), 0.06, 4.9, 0, fr);
   const atril = new T.Group(); atril.position.set(4.6, ESC.alto, 3.2); atril.rotation.y = -0.2; v.scene.add(atril);
   caja(0.45, 1.05, 0.6, madera(), 0, 0.53, 0, atril);
@@ -165,12 +145,16 @@ if (has3D) {
   const tapiz = matTex('tela_butaca', {color: '#5b2a33', rough: 0.95});
   const asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), tapiz, n), respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.66, 0.5), tapiz, n);
   const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n), pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
-  const o = new T.Object3D(); let k = 0;
+  const o = new T.Object3D(); let k = 0; const ocupadas = []; let sem = 3;
   const put = (im, i, px, py, pz) => { o.position.set(px, py, pz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
   for (let f = 0; f < filas; f++) for (let c = 0; c < porFila; c++) {
     const x = 8 + f * 0.95, z = -D / 2 + 1.3 + c * 0.56 + (c >= 7 ? 1.3 : 0) + (c >= 21 ? 1.3 : 0);
     put(asiento, k, x, 0.45, z); put(respaldo, k, x + 0.27, 0.8, z); put(pie, k, x, 0.21, z); put(brazos, k, x, 0.65, z - 0.27); k++;
+    sem = (sem * 16807) % 2147483647; if (sem / 2147483647 < 0.42 - f * 0.012) ocupadas.push([x + 0.06, z]);   // más gente delante
   }
+  // Público sentado (unas 140 personas) mirando al escenario
+  gente(v, {puntos: ocupadas, sentado: true, giro: 0.15, mira: [-40, 0], semilla: 9,
+    colores: ['#5d6b7c', '#6a5a78', '#4f6152', '#7a5c4e', '#3f4a5c', '#8a8170', '#56636b', '#384150']});
   for (const im of [asiento, respaldo, brazos, pie]) { im.castShadow = im.receiveShadow = true; v.scene.add(im); }
 
   // Control técnico al fondo

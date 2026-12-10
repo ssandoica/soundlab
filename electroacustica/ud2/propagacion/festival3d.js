@@ -4,7 +4,7 @@
    intensityAt + intensityToLevelDb (igual potencia). En campo libre el nivel de intensidad y el de
    presión coinciden en la práctica (diap. 175, EJ. 32).
    Se monta con crearFestival(raiz) y se libera con desmontar() (audio, GPU y oyentes). */
-import {T, crearVisor, mat, caja, lineArray, cajaPuntual, sonometro, letra, etiqueta, crearFrentes} from '../comun3d/kit3d.js';
+import {T, crearVisor, mat, caja, lineArray, cajaPuntual, sonometro, letra, etiqueta, crearFrentes, gente, pantallaLogo, focos} from '../comun3d/kit3d.js';
 import {levelAtDistance, intensityAt, intensityToLevelDb} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
@@ -128,18 +128,19 @@ if (has3D) {
   S.lineaCentro = 14.0 - S.linea.userData.longitud / 2;
   S.puntual = cajaPuntual(); tinta(S.puntual, '#338ced'); S.puntual.position.set(-0.7, 1.5, 0); v.scene.add(S.puntual);
   S.puntualCentro = 1.5 + S.puntual.userData.centro;
-  // Público simplificado: cilindros de un solo tono, más densos cerca del escenario
+  // Público: figuras sencillas con forma de persona mirando al escenario, más densas delante.
+  // Cerca del escenario hay más gente con los brazos en alto. Tonos apagados para que el mapa siga mandando.
   {
-    const narrow = Math.min(window.innerWidth, window.innerHeight) < 600, n = narrow ? 1200 : 2200;
-    const im = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.24, 1.6, 8), mat('#6f8293', 0.85), n), o = new T.Object3D();
-    let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let k = 0, i = 0;
-    while (k < n && i++ < n * 30) {
-      const x = 5 + Math.pow(rnd(), 1.6) * 85, z = (rnd() * 2 - 1) * Math.min(44, 14 + x * 0.42);
-      if (Math.abs(z) < 1.2) continue;                                  // pasillo central
-      o.position.set(x, 0.8, z); o.updateMatrix(); im.setMatrixAt(k++, o.matrix);
-    }
-    im.count = k; im.castShadow = false; im.receiveShadow = true; v.scene.add(im);
+    const narrow = Math.min(window.innerWidth, window.innerHeight) < 600;
+    gente(v, {
+      n: narrow ? 1200 : 2200, mira: [-2, 0], semilla: 5,
+      dentro: rnd => { const x = 5 + Math.pow(rnd(), 1.6) * 85, z = (rnd() * 2 - 1) * Math.min(44, 14 + x * 0.42); return Math.abs(z) < 1.2 ? null : [x, z]; },
+      arriba: x => x < 30 ? 0.3 : x < 55 ? 0.1 : 0.03,
+    });
   }
+  // Pantalla de fondo con el logotipo y haces de luz desde la cubierta (decoración)
+  caja(0.08, 6.2, 11, pantallaLogo(v, 'Electroacústica · UD2 · Propagación'), -13.55, 8.2, 0, v.scene);
+  focos(v, {origenes: [-11, -6.5, -2, 2, 6.5, 11].map(z => [-1.5, 14.2, z]), direccion: i => [0.9, 1.25, [-0.55, -0.3, -0.1, 0.1, 0.3, 0.55][i]], largo: 38, radio: 3.6});
   buildMap();
   S.meter = sonometro(); v.scene.add(S.meter.grupo);
   S.pins = {}; for (const k of ['A', 'B']) {
