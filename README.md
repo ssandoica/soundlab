@@ -1,16 +1,16 @@
-# Capturas · Propagación al aire libre y Distancia crítica (beta 08bef1a)
+# Capturas · revisión de enfoque (beta 944a190)
 
-Chromium sin GPU (SwiftShader), Playwright, página real de la UD2 (`electroacustica/ud2/#prop` y `#dc`). Sin errores de consola.
+Chromium sin GPU (SwiftShader), página real de la UD2 en beta. Sin errores de consola.
 
 | Vista | Captura |
 |---|---|
-| Propagación al aire libre, escritorio | ![](f-prop.png) |
-| Distancia crítica, sala tratada en Dc | ![](f-dc.png) |
-| Propagación, móvil 390 px | ![](f-prop-m.png) |
-| Distancia crítica, móvil 390 px | ![](f-dc-m.png) |
-| Ejercicio de nivel 3 con resolución | ![](f-ex.png) |
-| Ejercicio de opciones | ![](f-exc.png) |
-| Hoja de texturas 2 × 2 | ![](texturas.png) |
-| Festival con el mapa apagado (inicio) | ![](g-prop.png) |
-| Festival móvil (revisión final) | ![](h-prop-m.png) |
-| Distancia crítica móvil (revisión final) | ![](h-dc-m.png) |
+| Festival técnico: puntual, mapa y anillos que se doblan | ![](n-prop.png) |
+| Festival técnico: lineal ideal con memorias A y B | ![](n-prop-line.png) |
+| Escenario y line array de cerca | ![](n-prop-close.png) |
+| Festival en móvil | ![](n-prop-m.png) |
+| Festival, página completa | ![](n-prop-full.png) |
+| Sala de actos 26 × 20 × 9 m, banco completo | ![](n-dc.png) |
+| Sala tratada, sin mapa | ![](n-dc-trat.png) |
+| Escenario y pantalla con el logotipo (cortinas) | ![](n-dc-close.png) |
+| Sala en móvil | ![](n-dc-m.png) |
+| Sala, página completa | ![](n-dc-full.png) |
