@@ -63,7 +63,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
     </div>
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
       <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
-      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="0"></label>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">+18 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="18"></label>
       <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. Cada vez que duplicas la distancia baja 6 dB (3 dB con el line array): de 5 a 80 m son 24 dB menos. Si al fondo oyes poco, sube el volumen de escucha; afecta igual a todo el recinto.</p>
       <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
     </div>
@@ -362,7 +362,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 function resize() { if (has3D) v.ajustar(); drawChart(); }
 const roGraf = new ResizeObserver(() => drawChart()); roGraf.observe(cv);
 window.addEventListener('resize', resize);
-const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
+const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
 const parar = [];
 
 // ---------- Audio: el nivel del sonómetro, sin normalizar ----------

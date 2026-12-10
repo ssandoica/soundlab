@@ -28,7 +28,7 @@ try {
   // 3. Margen de 3 dB en el peor caso, con el volumen de escucha al máximo (0 dB), para cada señal
   const margen = (nombre, buf) => { const p = 20 * Math.log10(picoDe(buf)); const bien = p <= -3; ok.push(bien); out.push((bien ? 'OK   ' : 'FALLA') + ' ' + nombre + ': pico ' + p.toFixed(2) + ' dBFS (debe ser ≤ −3 dBFS)'); };
   for (const f of ['musica', 'rosa']) margen('peor caso festival, ' + f + ' a 1 m (120 dB)', await render({offset: OF, fuente: f, directo: 120, seg: 22}));
-  for (const f of ['voz', 'rosa']) margen('peor caso sala, ' + f + ' a 0,5 m, directivo, +12 dB, sin tratar', await render({offset: OS, fuente: f, sala: true, directo: 80 + 6 + 12 + 6.0206, rev: 77 + 12, tr: 1.6, seg: 18}));
+  for (const f of ['voz', 'rosa']) margen('peor caso sala, ' + f + ' a 0,5 m, directivo (+12 dB), +12 dB, sin tratar', await render({offset: OS, fuente: f, sala: true, directo: 80 + 12 + 12 + 6.0206, rev: 77 + 12, tr: 1.6, seg: 18}));
   // 4. Sala en la distancia crítica: directo = reverberante y la suma +3 dB (ruido rosa, régimen estable)
   for (const [nombre, rev, tr] of [['sin tratar', 77, 1.6], ['tratada', 69, 0.6]]) {
     const q = roomAt({directAt1mDb: 80, reverberantLevelDb: rev, distanceM: roomAt({directAt1mDb: 80, reverberantLevelDb: rev, distanceM: 1}).criticalDistanceM});
