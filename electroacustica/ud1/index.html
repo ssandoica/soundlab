@@ -1517,7 +1517,7 @@ document.querySelectorAll('.card[data-lab]').forEach(b=>b.onclick=()=>{location.
    En la web publicada solo se abren los laboratorios de SL_OPEN; el resto aparece «En preparación».
    En la vista previa (/beta/) y en local se ve todo. Para abrir un laboratorio, añade su clave aquí. */
 const SL_OPEN=['ohm','circuitos','polimetro','cuadro','colores','tierra','ipik','reparto','linea','caida','reto','resist','bobina','conden','filtros','lpad','orden'];
-const SL_UD2_OPEN=['wave','phase','comb','endfire','delay'];
+const SL_UD2_OPEN=['wave','phase','comb','endfire','delay','prop','dc'];
 const SL_CES_OPEN=['../../ces/ud3/#binaural','../../ces/ud3/mezcla.html'];
 const SL_ALL=location.protocol==='file:'||/\/beta\//.test(location.pathname);
 const slOk=k=>SL_ALL||SL_OPEN.includes(k);
