@@ -1,0 +1,76 @@
+/* SoundLab · UD2 · Retardos (rediseño) · ESTILOS PROVISIONALES — los rehace GPT.
+   Solo dejan usable el prototipo: pasos, escena, acciones, panel de cada paso, calculadora, analizador y DSP. */
+.rt{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.rt-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rt-cab h2{display:inline;margin:0 0 0 8px;font-size:24px}
+.rt-num{font:800 13px var(--mono);color:var(--muted)}
+.rt-modo,.rt-solo{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px}
+.rt-modo button,.rt-solo button{border:0;background:none;color:var(--text);border-radius:999px;padding:5px 12px;font:700 12.5px var(--ui);cursor:pointer}
+.rt-modo button[aria-pressed=true],.rt-solo button[aria-pressed=true]{background:#d7e3ea;color:#0b141b}
+.rt-pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rt-pasos button{border:1px solid var(--line2);background:var(--inset);color:var(--muted);border-radius:10px;padding:10px;font:600 13.5px var(--ui);cursor:pointer}
+.rt-pasos button[aria-selected=true]{background:#2f4b55;color:#fff;border-color:#2f4b55}
+.rt-pasos button.hecho::after{content:' ✓';color:#5dff9a}
+.rt-escena{position:relative}
+.rt-cv{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#0a0f14;touch-action:pan-y}
+.rt-reloj{position:absolute;right:10px;top:8px;font:700 12px var(--mono);color:#e9f6ff;background:#0a0f14cc;padding:3px 8px;border-radius:6px}
+.rt-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rt-btn{border:1px solid var(--line2);background:var(--inset);color:var(--text);border-radius:10px;padding:9px 16px;font:700 13.5px var(--ui);cursor:pointer}
+.rt-btn-pri{background:#d7e3ea;color:#0b141b;border-color:#d7e3ea}
+.rt-vol{margin-left:auto;display:flex;gap:6px;align-items:center;font:600 12px var(--ui);color:var(--muted)}
+.rt-panel{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.rt-que h3{margin:0 0 4px;font-size:17px}.rt-que p{margin:0;color:var(--muted);line-height:1.5}
+.rt-preg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rt-chip{border:1px solid var(--line2);background:none;color:var(--text);border-radius:999px;padding:5px 14px;font:600 13px var(--ui);cursor:pointer}
+.rt-chip[aria-pressed=true]{border-color:#d7e3ea;background:#d7e3ea22}
+.rt-msg{margin:0;font-size:13.5px;color:var(--muted);flex-basis:100%}.rt-msg.ok{color:#5dff9a;font-weight:700}.rt-msg.bad{color:#ffb0b0}
+.rt-msg ul{margin:4px 0 0;padding-left:18px}
+.rt-sig{align-self:flex-end;border:0;background:none;color:var(--muted);font:600 13.5px var(--ui);cursor:pointer}
+.rt-calc h4{margin:0 0 6px}
+.rt-datos{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 6px;font-size:13px}.rt-datos dt{color:var(--muted)}.rt-datos dd{margin:0;font-family:var(--mono)}
+.rt-form{margin:0 0 6px;font-family:var(--mono);font-size:13px}.rt-form b{font-family:var(--ui);color:var(--muted);margin-right:6px}
+.rt-prec{margin:0 0 8px;font-size:12px;color:var(--muted);border-left:2px solid #8fa6b4;padding-left:8px}
+.rt-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px}
+.rt-campos label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.rt-campos input,.rt-lcd input{background:#0a0f18;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;color:var(--text);font:600 13px var(--mono)}
+.rt-campos input.ok{border-color:#5dff9a}.rt-campos input.bad{border-color:#ff7a7a}
+.rt-fila{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rt-sol{display:flex;flex-direction:column;gap:4px;font-size:13px}.rt-sol div{display:grid;grid-template-columns:110px 1fr;gap:8px}.rt-sol b{font-size:11px;text-transform:uppercase;color:var(--muted)}.rt-sol span{font-family:var(--mono)}
+.rt-ana-cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.rt-dt{font:800 15px var(--mono);color:#5dff9a;margin-left:auto}
+.rt-zoom button{border:1px solid var(--line2);background:none;color:var(--text);border-radius:6px;padding:2px 9px;cursor:pointer}
+.rt-ana-pie{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.rt-dsp{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 18px;border:1px solid #3a444c;border-radius:10px;background:linear-gradient(#22292f,#161b20)}
+.rt-dsp-id{display:flex;flex-direction:column}.rt-dsp-id b{letter-spacing:1px}.rt-dsp-id span{font-size:10.5px;letter-spacing:2px;color:#a9b3ba}.rt-dsp-id small{font-size:11px;color:#8b969e;margin-top:4px}
+.rt-lcd{display:flex;align-items:baseline;gap:6px;background:#0c1410;border:2px solid #5b6b5f;border-radius:8px;padding:6px 10px}
+.rt-lcd-l{font:700 10.5px var(--mono);color:#9fd6b4;display:block;width:100%}
+.rt-lcd{flex-wrap:wrap;width:220px}.rt-lcd input{width:150px;font-size:26px;background:none;border:0;color:#bff5d3;padding:0}.rt-lcd-u{font:700 18px var(--mono);color:#bff5d3}
+.rt-enc{display:flex;gap:4px}.rt-enc button{border:1px solid #4a555d;background:#1d2329;color:#e3e9ed;border-radius:8px;padding:8px 10px;font:700 13px var(--mono);cursor:pointer}
+.rt-byp{display:flex;flex-direction:column;align-items:center;gap:6px}.rt-byp button{border:1px solid #6b767e;background:#1d2329;color:#e3e9ed;border-radius:6px;padding:8px 14px;font:800 13px var(--ui);cursor:pointer}.rt-byp button[aria-pressed=true]{background:#ffa44a;color:#1d0f02}
+.rt-led{width:10px;height:10px;border-radius:50%;background:#3b474f}.rt-led.on{background:#5dff9a}.rt-led.byp{background:#ffa44a}
+.rt-comp{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:620px){.rt-pasos button{font-size:12px;padding:8px 4px}.rt-vol{margin-left:0}.rt-lcd{width:100%}}
+
+
+/* Teatro · acabado de instrumentación y sección arquitectónica */
+.rt{gap:10px}.rt-cab h2{font-size:25px}.rt-num{color:#8cd6d8}.rt-pasos button{border-radius:8px;text-align:left;padding:10px 14px}.rt-pasos button b{font-family:var(--mono);color:#92a7b3}.rt-pasos button[aria-selected=true]{background:#203c44;border-color:#50999e}.rt-pasos button[aria-selected=true] b{color:#7de0e3}
+.rt-theatre{position:relative;overflow:hidden;border:1px solid #495966;border-radius:10px;background:#141d25}.rt-theatre svg{display:block;width:100%;height:auto;touch-action:pan-y}.rt-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rt-scene-note{margin:5px 0 0;color:var(--muted);font-size:11.5px}.rt-reloj{top:5px;right:5px;font-size:11px;z-index:2}
+.rt-acc{padding:7px 0}.rt-btn{border-radius:7px}.rt-btn-pri{background:#75c8cc;border-color:#75c8cc}.rt-panel{padding:13px 15px;border-radius:10px}.rt-que h3{color:#dcebef}.rt-sig{color:#84d5d8}.rt-campos input{min-width:0;width:100%;box-sizing:border-box}.rt-ana{border:1px solid #43545e;background:#111a22;padding:10px;border-radius:8px}.rt-ana .rt-cv{border-radius:4px;border-color:#344550}.rt-dt{font-size:16px;color:#b5e0dc}.rt-zoom{display:flex;gap:4px}.rt-zoom button{min-height:28px}.rt-ana-pie{color:#adbec9}
+.rt-dsp{position:relative;display:grid;grid-template-columns:8px minmax(100px,1fr) minmax(150px,1.3fr) 92px 84px 8px;gap:12px;padding:12px 8px;border:1px solid #67737a;border-radius:5px;background:linear-gradient(180deg,#454c52 0%,#292f34 9%,#1d2227 91%,#353b40 100%);box-shadow:inset 0 1px #8a9399,inset 0 -2px #11181d}.rt-rack-ear{align-self:stretch;position:relative;background:#141a1f;border-radius:3px}.rt-rack-ear:before,.rt-rack-ear:after{content:'';position:absolute;left:1px;width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#9aa3aa 48%,#343d45 49%,#343d45 59%,#79868e 60%)}.rt-rack-ear:before{top:3px}.rt-rack-ear:after{bottom:3px}.rt-dsp-id b{font-size:13px;color:#e3e9ed}.rt-dsp-id span{letter-spacing:1px;font-size:9px}.rt-lcd{width:auto;min-width:0;gap:4px;border-radius:4px;box-shadow:inset 0 2px 6px #000;background:#10231b}.rt-lcd input{width:0;flex:1;min-width:0;font-size:clamp(17px,2.4vw,27px);outline-offset:3px}.rt-lcd-u{font-size:13px}.rt-enc{display:flex;flex-direction:column;align-items:center;gap:4px}.rt-knob{width:58px;height:58px;position:relative;border-radius:50%;background:radial-gradient(circle,#515b63 0 46%,#343b42 48% 59%,transparent 60%),repeating-conic-gradient(#4b535a 0deg 5deg,#1d2329 5deg 10deg);border:2px solid #78828a;box-shadow:0 3px 6px #0008;cursor:ns-resize;touch-action:none}.rt-knob i{position:absolute;inset:4px;border-radius:50%;transform:rotate(var(--rt-angle,0deg))}.rt-knob i:before{content:'';position:absolute;left:calc(50% - 1px);top:1px;height:10px;width:2px;background:#e4edf1;border-radius:1px}.rt-enc small,.rt-byp small{font-size:9px;letter-spacing:1px;color:#c2cbd0}.rt-enc span{font-size:8px;color:#b4bec5;white-space:nowrap}.rt-byp button{min-height:34px;padding:6px 9px;font-size:11px}.rt-led.on{background:#80c8a6}.rt-led.byp{background:#f0b066}.rt button:focus-visible,.rt input:focus-visible,.rt-knob:focus-visible{outline:2px solid #83d6da;outline-offset:2px}
+@media(max-width:620px){.rt-pasos button{text-align:center;padding:8px 3px;font-size:11px}.rt-panel{padding:10px}.rt-theatre svg{min-height:155px}.rt-reloj{font-size:9px;max-width:95%}.rt-dsp{grid-template-columns:6px 1fr 1fr 6px;gap:8px}.rt-dsp-id{grid-column:2/4}.rt-lcd{grid-column:2/4}.rt-enc{grid-column:2}.rt-byp{grid-column:3}.rt-rack-ear:first-child{grid-column:1;grid-row:1/4}.rt-rack-ear:last-child{grid-column:4;grid-row:1/4}.rt-lcd input{font-size:26px}.rt-campos{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}}
+
+
+/* Acabado de instrumentos: materiales, jerarquía y contraste sin resplandor ornamental. */
+.rt-instrument-tag{display:block;color:#8da2af;font:600 9px var(--mono);letter-spacing:1.6px;margin-top:3px}
+.rt-ana{background:linear-gradient(180deg,#26343e,#141e27 68%);border-color:#52616c;padding:12px;box-shadow:inset 0 1px #ffffff12}
+.rt-dt{background:#0b141b;border:1px solid #536a73;border-radius:4px;padding:8px 11px;color:#c5eae2;font-size:15px;letter-spacing:-.3px}
+.rt-ana .rt-cv{box-shadow:inset 0 1px 5px #0005}
+.rt-dsp{background:repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),linear-gradient(180deg,#626a70 0%,#41494f 4%,#32393f 22%,#252b30 84%,#161d23 98%);border-color:#879099;box-shadow:inset 0 1px #b1b8bd,inset 0 -2px #12191e,0 5px 12px #0004}
+.rt-dsp-id b{font-size:15px;letter-spacing:1.4px}.rt-dsp-id small{color:#bac5cd;line-height:1.35}
+.rt-lcd{background:linear-gradient(165deg,#172e24,#0c1a14 74%);border:3px solid #11181a;outline:1px solid #75827d;padding:8px 10px;box-shadow:inset 0 3px 8px #0009}
+.rt-lcd-l{letter-spacing:.6px;color:#97c8ae}.rt-lcd input{color:#c3e7d2;text-shadow:0 0 5px #bff5d31a}
+.rt-knob{width:64px;height:64px;background:radial-gradient(circle,#656d74 0%,#535c64 24%,#333b43 48%,#151b20 53%,transparent 55%),repeating-conic-gradient(#6c737a 0deg 4deg,#252c32 4deg 9deg);box-shadow:0 4px 7px #0009,inset 0 1px #b3bac0}
+.rt-byp button{background:linear-gradient(#434b52,#242a30);box-shadow:0 2px 3px #0006}.rt-byp button[aria-pressed=true]{background:linear-gradient(#e0b27d,#b67a43);color:#25180b}
+.rt-led{box-shadow:inset 0 1px 2px #ffffff55,0 0 0 2px #11181d}
+.rt-scene-note{color:#aebdc5}.rt-theatre{border-color:#65717a;box-shadow:0 3px 12px #0002}
+@media(max-width:620px){.rt-dt{font-size:12px;padding:6px 8px;margin-left:0}.rt-ana{padding:7px}.rt-instrument-tag{font-size:8px}}
