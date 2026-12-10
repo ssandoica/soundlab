@@ -46,3 +46,15 @@ export function sumEnergyLevelsDb(levelsDb){if(!Array.isArray(levelsDb))throw ne
 export function dbToAmplitudeRatio(deltaDb){return 10**(validLevel(deltaDb)/20)}
 
 export function roomAt({directAt1mDb,reverberantLevelDb,distanceM}){if(!Number.isFinite(directAt1mDb)||!Number.isFinite(reverberantLevelDb))throw new RangeError("La sala requiere niveles de referencia finitos");const directLevelDb=levelAtDistance("point",directAt1mDb,1,distanceM);return {directLevelDb,reverberantLevelDb,totalLevelDb:sumEnergyLevelsDb([directLevelDb,reverberantLevelDb]),criticalDistanceM:distanceForLevel(directAt1mDb,1,reverberantLevelDb)}}
+
+// REV10, EJ. 33: atajo de campo libre puntual; 11 dB literal de los apuntes.
+// No sustituye al cálculo geométrico exacto mediante I y SIL.
+export function levelFromSwlDb(lwDb,distanceM){return validLevel(lwDb)-20*Math.log10(positive(distanceM,"Distancia"))-11}
+
+export function swlForLevelDb(levelDb,distanceM){return validLevel(levelDb)+20*Math.log10(positive(distanceM,"Distancia"))+11}
+
+// EJ. 62: fuentes iguales no coherentes. EJ. 64: restar energías, no dB.
+// La resta usa expm1 para conservar precisión cuando los niveles son próximos.
+export function equalSourcesLevelDb(levelDb,n){validLevel(levelDb);if(!Number.isSafeInteger(n)||n<1)throw new RangeError("Número de fuentes: entero positivo");return levelDb+10*Math.log10(n)}
+
+export function subtractEnergyLevelsDb(totalDb,knownDb){validLevel(totalDb);validLevel(knownDb);if(knownDb>totalDb)throw new RangeError("La contribución conocida supera el total");if(knownDb===totalDb)return -Infinity;if(knownDb===-Infinity)return totalDb;return totalDb+10*Math.log10(-Math.expm1((knownDb-totalDb)*Math.LN10/10))}
