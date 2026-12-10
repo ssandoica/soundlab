@@ -30,10 +30,11 @@
           <button data-v="planta" aria-pressed="false">Planta</button>
           <button data-v="corte" aria-pressed="false">Corte</button>
         </div>
-        <label class="pg-chk"><input type="checkbox" id="pgFronts" checked> Frentes de onda <small>(animación ralentizada)</small></label>
+        <label class="pg-chk"><input type="checkbox" id="pgMap" checked> Mapa de nivel</label>
+        <label class="pg-chk"><input type="checkbox" id="pgFronts" checked> Frentes de onda <small>(ralentizados)</small></label>
       </div>
-      <div class="pg-legend" aria-hidden="true">
-        <span class="pg-legend-t">Nivel en el suelo · isolíneas cada 3 dB</span>
+      <div class="pg-legend" id="pgLegend" aria-hidden="true">
+        <span class="pg-legend-t">dB SPL · escala fija · isolíneas cada 3 dB</span>
         <div class="pg-legend-bar" id="pgLegendBar"></div>
         <div class="pg-legend-ticks" id="pgLegendTicks"></div>
       </div>
@@ -45,7 +46,7 @@
         <h3>Fuente</h3>
         <div class="pg-seg" id="pgSource" role="group" aria-label="Tipo de fuente">
           <button data-s="point" aria-pressed="true">Puntual</button>
-          <button data-s="line" aria-pressed="false">Lineal (line array)</button>
+          <button data-s="line" aria-pressed="false">Lineal ideal</button>
         </div>
       </div>
       <div class="pg-block">
