@@ -2052,7 +2052,7 @@ const UD2_OPEN=['wave','phase','comb','endfire'],UD2_PREVIEW=/\/beta\//.test(loc
 // la señal eléctrica llega al instante; cada sistema llega al punto de escucha con el mismo nivel (modelo simplificado).
 const DL_C=T=>331+0.6*T;
 const DL_SC={medida:{x0:-4,x1:110,lo:10,hi:100,st:.5},calle:{x0:-6,x1:112,lo:1,hi:110,st:.5},teatro:{x0:-1.6,x1:25,lo:.5,hi:23,st:.1},eco:{x0:-3,x1:72,lo:6,hi:68,st:.5},torre:{x0:-8,x1:132,lo:1,hi:125,st:.5},micros:{x0:-.12,x1:1.62,lo:.02,hi:1.5,st:.01}};
-const DL={store:{},dW:34,dM:60,cl:{s:25,del:[0,0,0],k:0,w:0},mis:null,p:'torre',T:20,dT:68,dL:90,dly:0,adjustedAt:null,m1:.10,m2:1.10,m1Angle:0,m2Angle:0,mdly:0,byp:false,f:174,fm:171,out:'S',spd:'real',vol:.3,rep:false,
+const DL={store:{},dW:34,dM:60,cl:{s:25,del:[0,0,0],k:0,w:0},mis:null,p:'torre',T:20,dT:68,dL:90,dly:0,adjustedAt:null,m1:.10,m2:1.10,m1Angle:0,m2Angle:0,mdly:0,byp:false,f:177,fm:171,out:'S',spd:'real',vol:.3,rep:false,
  ca:null,cb:null,v0:0,v1:null,anim:null,paused:false,tone:false};
 let dlCtx=null,dlMaster=null,dlTn=null,dlRepT=0,dlRaf=0,dlGuide=null,dlFlags={golpe:false,moved:false,cmp:false,meas:false},dlBufC=null,dlDrag=null,dlAnaDrag=null;
 // en este laboratorio se redondea (con redondeo): 2,92 ms, 0,00292 s
@@ -2092,13 +2092,13 @@ function dlGolpe(fromRep){const m=dlModel();dlFlags.golpe=true;dlAnimStart();if(
   s.start(t0+Math.round((q.arr-mn)/1000*sr)/sr);dlSrcs.push({s,gn});s.onended=()=>{s.disconnect();gn.disconnect()}});if(!fromRep)dlCheck()}
 function dlToneDelays(){const m=dlModel(),mn=Math.min(m.ch[0].arr,m.ch[1].arr);return m.ch.map(q=>(q.arr-mn)/1000)}
 function dlToneOn(){const ctx=dlAudio(),o=ctx.createOscillator(),sum=ctx.createGain(),dl=[],gs=[],d=dlToneDelays(),g=dlGains();o.type='sine';o.frequency.value=dlFreq();sum.gain.value=0;
- for(let i=0;i<2;i++){const dn=ctx.createDelay(1),gn=ctx.createGain();dn.delayTime.value=d[i];gn.gain.value=.3*g[i];o.connect(dn);dn.connect(gn);gn.connect(sum);dl.push(dn);gs.push(gn)}
+ for(let i=0;i<2;i++){const dn=ctx.createDelay(1),gn=ctx.createGain();dn.delayTime.value=d[i];gn.gain.value=.5*g[i];o.connect(dn);dn.connect(gn);gn.connect(sum);dl.push(dn);gs.push(gn)}
  sum.connect(dlMaster);const t=ctx.currentTime;sum.gain.setValueAtTime(0,t);sum.gain.linearRampToValueAtTime(1,t+.08);o.start(t);dlTn={o,sum,dl,gs};DL.tone=true;dlAnimStart(true)}
 function dlToneOff(){if(!dlTn)return;const {o,sum}=dlTn,t=dlCtx.currentTime;sum.gain.cancelScheduledValues(t);sum.gain.setValueAtTime(sum.gain.value,t);sum.gain.linearRampToValueAtTime(0,t+.05);o.stop(t+.07);setTimeout(()=>{try{sum.disconnect()}catch(e){}},150);dlTn=null;DL.tone=false}
 // cambios con fundido corto: nunca se arrastra un retardo mientras suena (evita el cambio de tono)
 function dlToneApply(){if(!dlTn)return;const {o,sum,dl,gs}=dlTn,t=dlCtx.currentTime,d=dlToneDelays(),g=dlGains();
  sum.gain.cancelScheduledValues(t);sum.gain.setValueAtTime(sum.gain.value,t);sum.gain.linearRampToValueAtTime(0,t+.03);
- dl.forEach((dn,i)=>dn.delayTime.setValueAtTime(d[i],t+.035));gs.forEach((gn,i)=>gn.gain.setValueAtTime(.3*g[i],t+.035));o.frequency.setValueAtTime(dlFreq(),t+.035);
+ dl.forEach((dn,i)=>dn.delayTime.setValueAtTime(d[i],t+.035));gs.forEach((gn,i)=>gn.gain.setValueAtTime(.5*g[i],t+.035));o.frequency.setValueAtTime(dlFreq(),t+.035);
  sum.gain.setValueAtTime(0,t+.045);sum.gain.linearRampToValueAtTime(1,t+.11)}
 let dl3=null,dl3pending=false,dl3enabled=true,dl3request=0,dlView2D=false;
 function dl3Stop(){dl3request++;dl3?.destroy();dl3=null;dl3pending=false}
@@ -2111,7 +2111,7 @@ function dl3Draw(ts){
  if(dl3){try{if(!dl3.update({...DL,view2d:dlView2D,locked:!!DL.mis?.lock,hidden:!!DL.mis?.hide?.pos,freq:dlFreq(),visualCycles:DL.anim?.visualCycles||0},dlModel(),ts))throw new Error('No se pudo iniciar WebGL');const n=$('dl3Status');if(n)n.textContent='';return true}catch(e){fail(e);return false}}
  if(!dl3pending){dl3pending=true;const request=++dl3request;const n=$('dl3Status');if(n)n.textContent='Cargando vista 3D…';
  host.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#aabdc8;font-size:13px" role="status">Cargando escena 3D…</div>';
- import('./retardos/vista3d.js?v=16').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{if(v&&typeof v==='object'&&(k==='m1'||k==='m2')){dlMoveMic(k,v);dlToneApply()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false)}dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
+ import('./retardos/vista3d.js?v=17').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{if(v&&typeof v==='object'&&(k==='m1'||k==='m2')){dlMoveMic(k,v);dlToneApply()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false)}dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
  return true
 }
 function dlStop(){dl3Stop();if(dlRaf)cancelAnimationFrame(dlRaf);dlRaf=0;if(dlRepT){clearInterval(dlRepT);dlRepT=0}DL.rep=false;dlToneOff()}
