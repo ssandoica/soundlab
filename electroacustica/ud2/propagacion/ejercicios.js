@@ -5,13 +5,14 @@ export const LEVELS=[{id:1,label:'Básico'},{id:2,label:'Intermedio'},{id:3,labe
 const PI=3.1416;
 const t2=x=>Math.trunc((x+Math.sign(x)*Number.EPSILON*Math.max(1,Math.abs(x)))*100)/100;
 function small(x){if(x===0)return 0;const e=Math.floor(Math.log10(Math.abs(x)));return t2(x/10**e)*10**e;}
-const fmt=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('es-ES',{useGrouping:false,maximumFractionDigits:d});
-function mag(x){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return Math.abs(x)<.001?fmt(x/10**e,2)+' × 10^'+e:Number(x.toPrecision(3)).toLocaleString('es-ES',{useGrouping:false,maximumFractionDigits:12});}
+const fmt=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('es-ES',{useGrouping:true,maximumFractionDigits:d});
+function mag(x){if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return Math.abs(x)<.001?fmt(x/10**e,2)+' × 10^'+e:Number(x.toPrecision(3)).toLocaleString('es-ES',{useGrouping:true,maximumFractionDigits:12});}
 const choice=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
 const rand=(a,b,r)=>a+Math.min(b-a,Math.floor(r()*(b-a+1)));
 const field=(id,label,unit,exact,shown=exact,alternatives=[],wrong=[])=>({id,label,unit,kind:unit.startsWith('dB')?'db':'linear',exact,shown,alternatives,wrong});
 function display(a){return a.kind==='choice'?a.shown:a.kind==='linear'?mag(a.shown):fmt(a.shown);}
 function make(id,lab,level,reference,title,statement,formula,substitution,fields,why){return {id,lab,level,reference,title,statement,fields,solution:{datos:statement,formula,sustituimos:substitution,resultado:fields.map(a=>a.label+' = '+display(a)+(a.unit?' '+a.unit:'')).join(' · '),porQue:why}};}
+const round1=x=>Math.round(x*10)/10;
 const logT=x=>t2(Math.log10(x));
 const distanceT=(c,L,d1,d2)=>t2(L-t2(c*logT(t2(d2/d1))));
 const totalT=(a,b)=>t2(10*logT(10**t2(a/10)+10**t2(b/10)));
@@ -28,10 +29,10 @@ function intensity(r,level,line){
 function distance(r,level,compare){
  const d1=choice([5,10,15,20,25],r),factor=level===1?choice([2,4,8],r):choice([1.5,2,3,4,5,8,10],r),d2=d1*factor,L=rand(85,110,r);
  const types=compare?['point','line']:[choice(['point','line'],r)];
- const fields=types.map(s=>{const c=s==='point'?20:10,ex=F.levelAtDistance(s,L,d1,d2),did=distanceT(c,L,d1,d2),approx=L-(c===20?6:3)*Math.log2(factor);return field(s,compare?(s==='point'?'Puntual':'Lineal ideal'):'Nivel final','dB SPL',ex,level===1?approx:did,level===1?[did]:[],[{value:L+F.distanceLossDb(s,d1,d2),feedback:'Al alejarte, resta la pérdida al nivel de partida.'}]);});
+ const fields=types.map(s=>{const c=s==='point'?20:10,ex=F.levelAtDistance(s,L,d1,d2),did=distanceT(c,L,d1,d2),approx=L-(c===20?6:3)*Math.log2(factor);return field(s,compare?(s==='point'?'Puntual':'Lineal ideal'):'Nivel final','dB SPL',ex,level===1?approx:round1(ex),[did],[{value:L+F.distanceLossDb(s,d1,d2),feedback:'Al alejarte, resta la pérdida al nivel de partida.'}]);});
  const st=(compare?'Una fuente puntual y otra lineal ideal dan ':'Una fuente '+(types[0]==='point'?'puntual':'lineal ideal')+' da ')+L+' dB SPL a '+fmt(d1)+' m. ¿Qué nivel '+(compare?'da cada una':'da')+' a '+fmt(d2)+' m? '+(level===1?'Usa la regla aproximada por duplicación.':'Utiliza la ley de distancia.');
  const subst=types.map(s=>{const c=s==='point'?20:10;return (s==='point'?'Puntual':'Lineal')+': '+L+' − '+(level===1?Math.log2(factor)+' × '+(c===20?6:3):c+' × log ('+fmt(d2)+' / '+fmt(d1)+') = '+L+' − '+fmt(L-fields.find(a=>a.id===s).shown));}).join('; ');
- return make(compare?'distance-compare':'distance','prop',level,compare?(level===1?15:56):level===1?51:52,'Nivel frente a distancia',st,level===1?'Puntual: −6 dB / duplicación; lineal ideal: −3 dB / duplicación':types.map(s=>'ΔL = '+(s==='point'?20:10)+' · log (d₂ / d₁)').join('; ')+'; nivel final = nivel inicial − ΔL',subst,fields,'La fuente lineal ideal pierde menos nivel con la distancia que la puntual.');
+ return make(compare?'distance-compare':'distance','prop',level,compare?(level===1?15:56):level===1?51:52,'Nivel frente a distancia',st,level===1?'Puntual: −6 dB / duplicación; lineal ideal: −3 dB / duplicación':types.map(s=>'ΔL = '+(s==='point'?20:10)+' · log (d₂ / d₁)').join('; ')+'; nivel final = nivel inicial − ΔL',subst,fields,compare?'La fuente lineal ideal pierde menos nivel con la distancia que la puntual.':types[0]==='point'?'En campo libre, una fuente puntual pierde aproximadamente 6 dB por duplicación de la distancia.':'La fuente lineal ideal pierde aproximadamente 3 dB por duplicación de la distancia.');
 }
 function inverse(r){
  const L=rand(90,110,r),d=choice([2,5,10,15],r),loss=choice([6,8,10,12,16,20],r),target=L-loss,v=t2(d*t2(10**t2(loss/20)));
@@ -74,18 +75,43 @@ function subtract(r){
 }
 const banks={prop:{1:[r=>intensity(r,1,false),r=>distance(r,1,true),r=>distance(r,1,false),r=>power(r,1),r=>swl(r,1)],2:[r=>intensity(r,2,true),r=>distance(r,2,true),r=>distance(r,2,false),r=>power(r,2)],3:[inverse,r=>swl(r,3),chain,r=>power(r,3)]},dc:{1:[r=>room(r,1),r=>sum(r,1)],2:[r=>room(r,2),r=>sum(r,2)],3:[r=>room(r,3),subtract]}};
 export function generateExercise(lab,level,rng=Math.random){const key=lab==='festival'||lab==='lab-prop'?'prop':lab==='sala'||lab==='lab-dc'?'dc':lab;const bank=banks[key]?.[Number(level)];if(!bank)throw new RangeError('Laboratorio o nivel desconocido');return choice(bank,rng)(rng);}
-export function parseAnswer(raw){
+// Locale es-ES: 1.000 = mil, 0.123 = decimal, 1.5 = decimal;
+// la mantisa científica admite punto decimal. El campo determina unidades admitidas.
+export function parseAnswer(raw, expectedUnit){
  if(typeof raw==='number')return Number.isFinite(raw)?raw:NaN;
  if(typeof raw!=='string')return NaN;
  const supers={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
- let s=raw.trim().replace(/−/g,'-').replace(/([×·*]\s*10)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>a+'^'+[...b].map(c=>supers[c]).join('')).replace(/\s+/g,'');
- s=s.replace(/(?:×|·|\*)10\^?\(?([+-]?\d+)\)?$/i,'e$1');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
- if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return NaN;const n=Number(s);return Number.isFinite(n)?n:NaN;
+ let s=raw.trim().replace(/−/g,'-').replace(/μ/g,'µ');
+ let scale=1;
+ const suffix=s.match(/(mW|µW|uW|nW|W)(?:\s*\/\s*m(?:²|\^2|2))?$|(?:dB(?:\s+(?:SPL|SIL|SWL))?|m)$/i);
+ if(suffix){
+  const u=suffix[0].replace(/\s+/g,'').replace(/m\^?2$/,'m²');
+  const w=u.match(/^(m|µ|u|n)?W(\/m²)?$/);
+  if(w){
+   const base=w[2]?'W/m²':'W';
+   if(expectedUnit&&expectedUnit!==base)return NaN;
+   scale=({m:1e-3,'µ':1e-6,u:1e-6,n:1e-9})[w[1]]??1;
+  }else if(expectedUnit){
+   const wanted=expectedUnit.replace(/\s+/g,'').toLowerCase(),got=u.toLowerCase();
+   if(got!==wanted&&!(got==='db'&&wanted.startsWith('db')))return NaN;
+  }
+  s=s.slice(0,suffix.index).trim();
+ }
+ s=s.replace(/([×·*]\s*10)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g,(_,a,b)=>a+'^'+[...b].map(c=>supers[c]).join('')).replace(/\s+/g,'');
+ s=s.replace(/(?:×|·|\*)10\^?\(?([+-]?\d+)\)?$/i,'e$1');
+ if(s.includes(',')){
+  if(s.includes('.')&&!/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+,\d+(?:e[+-]?\d+)?$/i.test(s))return NaN;
+  s=s.replace(/\./g,'').replace(',','.');
+ }else if(!/e/i.test(s)&&/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(s)){
+  s=s.replace(/\./g,'');
+ }
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return NaN;
+ const n=Number(s)*scale;return Number.isFinite(n)?n:NaN;
 }
 export function checkAnswer(a,raw){
  if(a.kind==='choice'){const ok=raw===a.exact;return {ok,feedback:ok?'Correcto.':'Revisa cómo se desplazan las curvas del directo y del reverberante.'};}
- const n=parseAnswer(raw);if(!Number.isFinite(n))return {ok:false,feedback:'Introduce un número válido. Puedes usar coma decimal o notación científica.'};
- const refs=[a.exact,a.shown,parseAnswer(display(a)),...(a.alternatives||[])].filter(Number.isFinite);
+ const n=parseAnswer(raw,a.unit);if(!Number.isFinite(n))return {ok:false,feedback:'Introduce un número válido. Puedes usar coma decimal o notación científica.'};
+ const refs=[a.exact,a.shown,parseAnswer(display(a),a.unit),...(a.alternatives||[])].filter(Number.isFinite);
  const close=(x,y)=>a.kind==='db'?Math.abs(x-y)<=.050000001:Math.abs(x-y)<=Math.max(Math.abs(y)*.01,1e-12);
  let ok=refs.some(v=>close(n,v));if(!ok&&a.kind==='linear'&&n!==0)for(let k=2;k<=6;k++)if(n===Number(a.exact.toPrecision(k))){ok=true;break;}
  if(a.kind==='linear'&&a.exact>0&&n<=0)ok=false;
