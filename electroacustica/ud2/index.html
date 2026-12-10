@@ -2097,7 +2097,10 @@ function dlToneApply(){if(!dlTn)return;const {o,sum,dl,gs}=dlTn,t=dlCtx.currentT
  sum.gain.cancelScheduledValues(t);sum.gain.setValueAtTime(sum.gain.value,t);sum.gain.linearRampToValueAtTime(0,t+.03);
  dl.forEach((dn,i)=>dn.delayTime.setValueAtTime(d[i],t+.035));gs.forEach((gn,i)=>gn.gain.setValueAtTime(.3*g[i],t+.035));o.frequency.setValueAtTime(dlFreq(),t+.035);
  sum.gain.setValueAtTime(0,t+.045);sum.gain.linearRampToValueAtTime(1,t+.11)}
-function dlStop(){if(dlRaf)cancelAnimationFrame(dlRaf);dlRaf=0;if(dlRepT){clearInterval(dlRepT);dlRepT=0}DL.rep=false;dlToneOff()}
+let dl3=null,dl3pending=false,dl3enabled=true;
+function dl3Stop(){dl3?.destroy();dl3=null;dl3pending=false}
+function dl3Draw(ts){const host=$('dl3Host'),cv=$('dlScene');if(!host||!cv)return false;if(!dl3enabled){host.hidden=true;cv.hidden=false;return false}if(dl3){try{const ok=dl3.update({...DL,locked:!!DL.mis?.lock,hidden:!!DL.mis?.hide?.pos,freq:dlFreq()},dlModel(),ts);host.hidden=!ok;cv.hidden=ok;return ok}catch(e){console.error(e);dl3Stop();dl3enabled=false;host.hidden=true;cv.hidden=false;return false}}if(!dl3pending){dl3pending=true;import('./retardos/vista3d.js').then(m=>{if($('dl3Host')!==host||!dl3enabled)return;dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false);dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{console.error(e);dl3pending=false;dl3enabled=false;host.hidden=true;cv.hidden=false})}return false}
+function dlStop(){dl3Stop();if(dlRaf)cancelAnimationFrame(dlRaf);dlRaf=0;if(dlRepT){clearInterval(dlRepT);dlRepT=0}DL.rep=false;dlToneOff()}
 // ---------- animación ----------
 function dlSlow(){const m=dlModel(),t=Math.max(m.ch[0].arr,m.ch[1].arr,.5),k=3200/t,steps=[1,2,5,10,20,50,100,200,500,1000,2000,5000];return steps.reduce((a,s)=>Math.abs(Math.log(s/k))<Math.abs(Math.log(a/k))?s:a,1)}
 function dlAnimStart(tone){DL.anim={t0:performance.now(),k:DL.spd==='real'?1:dlSlow(),tone:!!tone||DL.tone,pz:0};DL.paused=false;dlPauseBtn();if(!dlRaf)dlRaf=requestAnimationFrame(dlFrame)}
@@ -2144,7 +2147,7 @@ function dlHalo(x,cx,cy,col,act,pulse){const a=act?.16:.03+.12*pulse;if(a<.02)re
 function dlBubble(x,cx,y,txt,col){x.save();x.font='700 11px JetBrains Mono,monospace';const tw=x.measureText(txt).width+12;x.fillStyle='#050b10';x.strokeStyle=col;x.lineWidth=1.2;x.beginPath();x.roundRect(cx-tw/2,y-13,tw,17,8);x.fill();x.stroke();x.fillStyle=col;x.textAlign='center';x.fillText(txt,cx,y);x.restore()}
 function dlCota(x,X1,X2,y,txt,col){if(Math.abs(X2-X1)<4)return;x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.globalAlpha=.85;x.beginPath();x.moveTo(X1,y);x.lineTo(X2,y);x.moveTo(X1,y-4);x.lineTo(X1,y+4);x.moveTo(X2,y-4);x.lineTo(X2,y+4);x.stroke();
  x.font='600 10.5px JetBrains Mono,monospace';x.textAlign='center';const tw=x.measureText(txt).width+8,mx=(X1+X2)/2;x.fillStyle='#050b10';x.fillRect(mx-tw/2,y-7,tw,14);x.fillStyle=col;x.fillText(txt,mx,y+4);x.restore()}
-function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{X,ey,gy,S}=G,m=dlModel(),c=m.c,nar=w<520,pulse=dlPulse();x.clearRect(0,0,w,h);
+function dlScene(ts){if(dl3Draw(ts))return;const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{X,ey,gy,S}=G,m=dlModel(),c=m.c,nar=w<520,pulse=dlPulse();x.clearRect(0,0,w,h);
  const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#263541');bg.addColorStop(.75,'#17242e');bg.addColorStop(1,'#111a22');x.fillStyle=bg;x.fillRect(0,0,w,h);
  const span=S.x1-S.x0,ppm=(w-2*G.pad)/span,stp=dlLb().grid.find(s=>s*ppm>=40)||dlLb().grid[2];x.font='600 9.5px JetBrains Mono,monospace';x.textAlign='center';
  const hidG=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){const px=X(v);x.strokeStyle='#354653';x.lineWidth=1;x.beginPath();x.moveTo(px,16);x.lineTo(px,gy);x.stroke();x.fillStyle='#a1b0ba';if(v>=-1e-9)x.fillText(stp>=1?Math.round(v)+' m':fmt(v,1)+' m',px,11)}
@@ -2602,7 +2605,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
 <div class="dlm-card" id="dlMisCard" hidden></div>
 <div class="dl-strip"><div class="dl-tempc"><label for="dlTr">Temperatura</label><input id="dlTr" type="range" min="-5" max="40" step="1"><input class="dl-in" id="dlTn" inputmode="decimal" autocomplete="off" aria-label="Temperatura en °C"><span>°C</span><small id="dlC"></small></div>
 <div class="dl-btns"><div class="dl-seg" id="dlSpd" role="group" aria-label="Velocidad de la animación"><button data-s="real">Tiempo real</button><button data-s="lenta">Cámara lenta</button></div><button class="dl-ic" id="dlPause" hidden>⏸ Pausa</button></div></div>
-<div class="dl-cvwrap"><canvas class="dl-canvas" id="dlScene" role="img" aria-label="Escena lateral: fuentes, receptores y frentes de onda sobre un mismo eje"></canvas><span class="dl-hint" id="dlHint"></span></div>
+<div style="display:flex;justify-content:flex-end;gap:6px;margin:6px 0"><button type="button" class="dl-ic" id="dlViewToggle" aria-pressed="true">Vista 3D / 2D</button></div><div class="dl-cvwrap"><div id="dl3Host" hidden style="position:relative;height:clamp(300px,38vw,460px);overflow:hidden;border-radius:12px;background:#18242e"></div><canvas class="dl-canvas" id="dlScene" role="img" aria-label="Escena lateral: fuentes, receptores y frentes de onda sobre un mismo eje"></canvas><span class="dl-hint" id="dlHint"></span></div>
 <div class="dl-act"><button class="dl-go" id="dlGolpe">▶ Golpe</button><button class="dl-ic" id="dlRep" aria-pressed="false" title="Repetir el golpe cada 1,5 s">↻ Repetir</button>
 <div class="dl-seg dl-ab" id="dlByp" role="group" aria-label="Comparar"><button data-b="1">Sin delay</button><button data-b="0">Con delay</button></div>
 <span class="dl-sep" aria-hidden="true"></span><button class="dl-ic" id="dlToneB" aria-pressed="false">♪ Tono</button><label class="dl-hz" id="dlHzL"><input class="dl-in" id="dlF" inputmode="decimal" autocomplete="off" aria-label="Frecuencia del tono en Hz"> Hz</label>
@@ -2647,6 +2650,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
  $('dlDrum').onclick=()=>{DL.m1=.10;DL.m2=1.10;DL.T=20;dlSync();dlCommit()};
  $('dlAnaBox').addEventListener('toggle',()=>{if(dlAnaOpen())dlAna(null)});
  document.querySelectorAll('#lab-dl [data-z]').forEach(b=>b.onclick=()=>dlZoom(b.dataset.z));
+ $('dlViewToggle').onclick=()=>{dl3enabled=!dl3enabled;$('dlViewToggle').setAttribute('aria-pressed',String(dl3enabled));if(!dl3enabled)dl3Stop();dlScene(dlNow())};
  dlScenePtr();dlAnaPtr();DL.mis=null;dlMisList();
  dlGuide=gpMake('dl',DL_TASKS,t=>{dlFlags.golpe=false;if(t.c!==DL.p)dlCase(t.c);dlPred(t);if(t.meas)dlOpenAna(true)});
  DL.intro=performance.now();dlSync();dlRedraw();dlIntro();dxMount();
