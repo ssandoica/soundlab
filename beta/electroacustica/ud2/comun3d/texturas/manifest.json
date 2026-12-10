@@ -1,0 +1,18 @@
+{
+  "nota": "Lista de texturas disponibles en esta carpeta. La mantiene GPT. El kit 3D solo carga las que aparecen aquí; si una falta, usa su color o textura procedural de respaldo.",
+  "texturas": [
+    "hierba_color.webp",
+    "tierra_color.webp",
+    "tarima_color.webp",
+    "lona_color.webp",
+    "rejilla_color.webp",
+    "acero_color.webp",
+    "moqueta_color.webp",
+    "madera_listones_color.webp",
+    "tela_panel_color.webp",
+    "terciopelo_color.webp",
+    "yeso_color.webp",
+    "tela_butaca_color.webp",
+    "telon_color.webp"
+  ]
+}
