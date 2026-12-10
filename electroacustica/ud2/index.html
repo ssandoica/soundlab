@@ -2111,7 +2111,7 @@ function dl3Draw(ts){
  if(dl3){try{if(!dl3.update({...DL,view2d:dlView2D,locked:!!DL.mis?.lock,hidden:!!DL.mis?.hide?.pos,freq:dlFreq()},dlModel(),ts))throw new Error('No se pudo iniciar WebGL');const n=$('dl3Status');if(n)n.textContent='';return true}catch(e){fail(e);return false}}
  if(!dl3pending){dl3pending=true;const request=++dl3request;const n=$('dl3Status');if(n)n.textContent='Cargando vista 3D…';
  host.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#aabdc8;font-size:13px" role="status">Cargando escena 3D…</div>';
- import('./retardos/vista3d.js?v=13').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{if(v&&typeof v==='object'&&(k==='m1'||k==='m2')){dlMoveMic(k,v);dlToneApply()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false)}dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
+ import('./retardos/vista3d.js?v=14').then(m=>{if(request!==dl3request||$('dl3Host')!==host||!dl3enabled)return;host.replaceChildren();dl3=m.montar(host,(k,v,end)=>{if(DL.mis?.lock||DL.mis?.hide?.pos)return;if(end){dlFlags.moved=true;dlSync();dlCommit()}else{if(v&&typeof v==='object'&&(k==='m1'||k==='m2')){dlMoveMic(k,v);dlToneApply()}else{const step=DL_SC[DL.p].st;dlSet(k,+(Math.round(v/step)*step).toFixed(2),false)}dlRedraw()}});dl3pending=false;dlScene(dlNow())}).catch(e=>{if(request!==dl3request||$('dl3Host')!==host)return;fail(e);dlScene(dlNow())})}
  return true
 }
 function dlStop(){dl3Stop();if(dlRaf)cancelAnimationFrame(dlRaf);dlRaf=0;if(dlRepT){clearInterval(dlRepT);dlRepT=0}DL.rep=false;dlToneOff()}
@@ -2283,7 +2283,7 @@ function dlCommit(){dlToneApply();dlRedraw();dlCheck()}
 function dlRedraw(){if(!DL.anim){dlScene(null);dlAna(null)}dlSay()}
 const DL_IN={dlTr:'T',dlDT:'dT',dlDL:'dL',dlDly:'dly',dlM1:'m1',dlM2:'m2',dlMDly:'mdly',dlF:'f'};
 function dlSync(skip){const v={dlTr:DL.T,dlTn:DL.T,dlDT:DL.dT,dlDL:DL.dL,dlDly:DL.dly,dlM1:DL.m1,dlM2:DL.m2,dlMDly:DL.mdly,dlDW:DL.dW,dlF:dlFreq()};
- for(const id in v){const e=$(id);if(!e||document.activeElement===e)continue;e.value=id==='dlTr'?v[id]:String(+v[id].toFixed(id==='dlF'?1:id==='dlTn'?1:4)).replace('.',',')}
+ for(const id in v){const e=$(id);if(!e||document.activeElement===e)continue;e.value=id==='dlTr'?v[id]:String(+v[id].toFixed(id==='dlF'?1:id==='dlTn'?1:id==='dlM1'||id==='dlM2'?2:4)).replace('.',',')}
  $('dlC').textContent='c = '+fmt(DL_C(DL.T),1)+' m/s';
  if(DL.mis&&DL.mis.hideT){$('dlTn').value='?';$('dlC').textContent='c = ?';$('dlTr').style.visibility='hidden'}else $('dlTr').style.visibility='';
  const hidPos=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;document.querySelectorAll('#lab-dl [data-p]').forEach(e=>e.hidden=!e.dataset.p.split(' ').includes(DL.p)||(hidPos&&e.hasAttribute('data-pos'))||(!!DL.mis&&e.hasAttribute('data-free')));
@@ -2658,7 +2658,7 @@ function renderDelay(){dl3enabled=true;dlView2D=false;document.title='SoundLab �
 <div class="panel" id="dxBox"></div>
 <p class="safety">Escucha segura: empieza con el volumen físico bajo. Para los graves de 57 Hz hacen falta auriculares o altavoces que los reproduzcan.</p>
 </section>`;
- const bindNum=(id,k)=>{const e=$(id);const go=c=>{const v=parse(e.value);if(isFinite(v)){dlSet(k,v,c);if(!c)dlRedraw()}};e.addEventListener('input',()=>go(false));e.addEventListener('change',()=>{go(true);if(k!=='T')dlFlags.moved=true;if(k==='m1'||k==='m2')e.value=String(+DL[k].toFixed(4)).replace('.',',');dlSync()});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){e.blur()}})};
+ const bindNum=(id,k)=>{const e=$(id);const go=c=>{const v=parse(e.value);if(isFinite(v)){dlSet(k,v,c);if(!c)dlRedraw()}};e.addEventListener('input',()=>go(false));e.addEventListener('change',()=>{go(true);if(k!=='T')dlFlags.moved=true;if(k==='m1'||k==='m2')e.value=String(+DL[k].toFixed(2)).replace('.',',');dlSync()});e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){e.blur()}})};
  bindNum('dlTn','T');bindNum('dlDT','dT');bindNum('dlDL','dL');bindNum('dlDly','dly');bindNum('dlM1','m1');bindNum('dlM2','m2');bindNum('dlMDly','mdly');bindNum('dlDW','dW');
  {const e=$('dlF');e.addEventListener('change',()=>{const v=parse(e.value);if(isFinite(v))dlSet(dlTw()?'f':'fm',v,true);dlSync()})}
  $('dlTr').addEventListener('input',()=>{DL.T=+$('dlTr').value;dlSync();dlRedraw()});$('dlTr').addEventListener('change',()=>{DL.T=+$('dlTr').value;dlSync();dlCommit()});
