@@ -8,7 +8,7 @@ import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiquet
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 import {montarPracticas} from './practicas.js';
-import {MotorAudio, DESPLAZAMIENTO, ESCUCHA_INICIAL, UMBRAL_LIMITADOR, CREDITO_VOZ} from './audio.js';
+import {MotorAudio, DESPLAZAMIENTO, CREDITO_VOZ} from './audio.js';
 
 // ---------- Datos didácticos (Sergio decide los definitivos) ----------
 // directo1m: nivel del directo a 1 m con el altavoz omnidireccional y el volumen en 0 dB.
@@ -63,9 +63,8 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-dc">
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
       <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="voz" aria-pressed="true">Voz</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
       <div class="pg-seg dc-modo" id="dcModo" role="group" aria-label="Qué escuchar"><button data-m="ambos" aria-pressed="true">Directo + sala</button><button data-m="directo" aria-pressed="false">Solo directo</button><button data-m="reverberante" aria-pressed="false">Solo sala</button></div>
-      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="0"></label>
-      <p class="pg-note">Si lejos oyes poco, sube el volumen de escucha: afecta igual a toda la sala.</p>
-      <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
+      <label class="pg-range">Volumen de escucha <b id="pgVolV">0 dB</b><input type="range" id="pgVol" min="-30" max="0" step="1" value="0"></label>
+      <p class="pg-clip" id="pgClip" hidden>Satura: baja el volumen de escucha.</p>
     </div>
   </aside>
 <div class="pg-chartbox">
@@ -363,7 +362,7 @@ window.addEventListener('resize', alRedimensionar);
 const roGraf = new ResizeObserver(() => dibujar()); roGraf.observe(cv);
 
 // ---------- Audio: voz seca, directo y reverberante con las mismas reglas de nivel ----------
-const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL, offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
+const audio = new MotorAudio({offsetDb: DESPLAZAMIENTO.sala, fuente: 'voz', conSala: true});
 audio.tiempoReverberacion(SALA.tratamientos[st.trat].tr);
 $('pgPlay').addEventListener('click', async () => {
   const b = $('pgPlay');
@@ -376,7 +375,7 @@ seg('pgFuente', 'f', x => audio.fuente(x));
 seg('dcModo', 'm', x => audio.modoEscucha(x));
 $('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
 let clipHasta = 0;
-audio.avisoPico = p => { const ahora = performance.now(); if (p > UMBRAL_LIMITADOR) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
+audio.avisoPico = p => { const ahora = performance.now(); if (p > 0.98) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
 
 // ---------- Prácticas guiadas: se comprueban con el estado del simulador ----------
 // Butaca de la zona central a 6,4 m del altavoz: solo llega el directo con sala tratada y altavoz directivo (Dc = 7,08 m)

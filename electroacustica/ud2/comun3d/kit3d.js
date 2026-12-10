@@ -216,9 +216,8 @@ export function lineArray({n = 14, altoCaja = 0.42, ancho = 1.3, curva = [0, 0, 
   for (let i = 0; i < n; i++) {
     ang += (curva[i] || 0) * Math.PI / 180;
     const m = modulo(ancho, altoCaja - 0.02, 0.62, g, ang);
-    // Cada caja apunta más hacia abajo que la anterior: la columna se curva hacia atrás (J vista de lado)
-    m.position.set(x - Math.sin(ang) * altoCaja / 2, y - Math.cos(ang) * altoCaja / 2, 0);
-    y -= Math.cos(ang) * altoCaja; x -= Math.sin(ang) * altoCaja;
+    m.position.set(x + Math.sin(ang) * altoCaja / 2, y - Math.cos(ang) * altoCaja / 2, 0);
+    y -= Math.cos(ang) * altoCaja; x += Math.sin(ang) * altoCaja;
   }
   g.userData.longitud = -y; return g;          // la longitud L del modelo ideal la decide el laboratorio
 }

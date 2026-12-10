@@ -962,7 +962,7 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-dl .dl-k{font:800 10.5px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:#8fa6b4;align-self:center}
 #lab-dl .dl-f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);width:118px}
 #lab-dl .dl-f.ob{color:#ffa44a;width:132px}
-#lab-dl .dl-pre{margin-left:auto}
+#lab-dl .dl-pre{margin-left:auto}#lab-dl #dlAuto{border-color:#3e9f9b;background:#153b3d;color:#b9f4e9;font-weight:700}#lab-dl #dlAuto:disabled{opacity:.45;cursor:not-allowed}
 #lab-dl .dl-in{width:100%;min-width:0;background:#0a0f18;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;color:var(--text);font:600 13px var(--mono)}
 #lab-dl .dl-in:focus{outline:none;border-color:var(--electro)}
 #lab-dl .dl-f.ob .dl-in{border-color:#6b4a24;color:#ffd2a1}
@@ -1036,21 +1036,6 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-dl .dx-simb{border-style:dashed}
 @media(max-width:620px){#lab-dl .dx-step{grid-template-columns:1fr;gap:2px}}
 @media(max-width:620px){#lab-dl #dxLv{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#lab-dl #dxLv .lvl{padding:7px 9px;min-height:0;min-width:0}#lab-dl #dxLv .lvl i{display:none}#lab-dl #dxLv .lvl span{font-size:12px;line-height:1.25}#lab-dl #dxLv .lvl b{font-size:10px}}
-
-/* Retardos: banco de medida sobrio; el color de canal se reserva para las señales. */
-#lab-dl .dl-go{box-shadow:none;border:1px solid #65c6ca;border-radius:8px;background:#48b9bf}
-#lab-dl .dl-go:hover{box-shadow:none;background:#76d1d4}
-#lab-dl .dl-hint{box-shadow:none;border-radius:6px;border-color:#637985;background:#16232dec;color:#e0e9ed}
-#lab-dl .dl-act,#lab-dl .dl-adj,#lab-dl .dl-meas{background:#15212b;border-color:#344653}
-#lab-dl .dl-ic,#lab-dl .dl-seg button,#lab-dl .dl-case button{border-radius:6px}
-#lab-dl .dl-seg,#lab-dl .dl-case{border-radius:8px;background:#101922}
-#lab-dl .dl-in{background:#0d151e;border-color:#40515e}
-#lab-dl .dl-k{color:#b4c3ce}
-#lab-dl .dl-canvas#dlScene{border-color:#40515e}
-#lab-dl .dl-anabox{border-color:#40515e;background:#101922}
-#lab-dl .dl-in:focus-visible,#lab-dl button:focus-visible,#lab-dl summary:focus-visible{outline:2px solid #8ad9dc;outline-offset:2px}
-@media(max-width:620px){#lab-dl .dl-say{min-width:0}#lab-dl .dl-tempc input[type=range]{min-width:65px}#lab-dl .dx-in{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}}
-
 #lab-dl .dl-case{flex-wrap:wrap}
 #lab-dl .dlm-card{border:1px solid var(--line);border-left:3px solid #ffa44a;border-radius:12px;background:var(--inset);padding:9px 12px;display:flex;flex-direction:column;gap:6px}
 #lab-dl .dlm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -2046,7 +2031,7 @@ function renderEndfire(){document.title='SoundLab · UD2 · End-fire';
  efField=false;$('efTopBox').hidden=!efTop;$('efTopB').textContent=efTop?'Ocultar vista desde arriba':'Ver desde arriba';efLongW=Math.max(300,Math.round($('efLong').clientWidth||900));modeSet(efMode);tab(efTab)}
 
 // Abiertos a los alumnos (web principal). En la vista previa /beta/ y en local se ve todo lo preparado.
-const UD2_OPEN=['wave','phase','comb','endfire'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const UD2_OPEN=['wave','phase','comb','endfire','delay','prop','dc'],UD2_PREVIEW=/\/beta\//.test(location.pathname)||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 // ================= 05 · Retardos y velocidad del sonido =================
 // Modelo del laboratorio: todas las distancias sobre un mismo eje horizontal (sin Pitágoras);
 // la señal eléctrica llega al instante; cada sistema llega al punto de escucha con el mismo nivel (hipótesis de clase).
@@ -2083,8 +2068,7 @@ function dlBuf(){if(dlBufC&&dlBufC.sampleRate===dlCtx.sampleRate)return dlBufC;c
  for(let i=0;i<n;i++){const t=i/sr;s=(s*1103515245+12345)&0x7fffffff;const nz=s/0x3fffffff-1;x[i]=.75*nz*Math.exp(-t/.010)+.55*Math.sin(TP*165*t)*Math.exp(-t/.045)}
  x[0]=0;return dlBufC=b}
 function dlGains(){return [DL.out==='S'||DL.out==='0'?1:0,DL.out==='S'||DL.out==='1'?1:0]}
-function dlGolpe(fromRep){const m=dlModel();dlFlags.golpe=true;dlAnimStart();if(DL.spd!=='real'){dlCheck();return}
- const ctx=dlAudio(),sr=ctx.sampleRate,b=dlBuf(),g=dlGains(),mn=Math.min(m.ch[0].arr,m.ch[1].arr),t0=ctx.currentTime+.06;
+async function dlGolpe(fromRep){const m=dlModel();dlFlags.golpe=true;dlAnimStart();const ctx=dlAudio();try{if(ctx.state!=='running')await ctx.resume()}catch(e){if($('dlAudioStatus'))$('dlAudioStatus').textContent='Audio bloqueado: vuelve a pulsar Escuchar.';return}if(!$('dlScene'))return;if($('dlAudioStatus'))$('dlAudioStatus').textContent=ctx.state==='running'?(DL.vol===0?'Volumen a 0 %.':'Audio activo · siempre a tiempo real.'):'Audio no disponible: vuelve a pulsar Escuchar.';const sr=ctx.sampleRate,b=dlBuf(),g=dlGains(),mn=Math.min(m.ch[0].arr,m.ch[1].arr),t0=ctx.currentTime+.06;
  m.ch.forEach((q,i)=>{if(!g[i])return;const s=ctx.createBufferSource(),gn=ctx.createGain();s.buffer=b;gn.gain.value=.42;s.connect(gn);gn.connect(dlMaster);
   s.start(t0+Math.round((q.arr-mn)/1000*sr)/sr)});if(!fromRep)dlCheck()}
 function dlToneDelays(){const m=dlModel(),mn=Math.min(m.ch[0].arr,m.ch[1].arr);return m.ch.map(q=>(q.arr-mn)/1000)}
@@ -2145,12 +2129,12 @@ function dlBubble(x,cx,y,txt,col){x.save();x.font='700 11px JetBrains Mono,monos
 function dlCota(x,X1,X2,y,txt,col){if(Math.abs(X2-X1)<4)return;x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.globalAlpha=.85;x.beginPath();x.moveTo(X1,y);x.lineTo(X2,y);x.moveTo(X1,y-4);x.lineTo(X1,y+4);x.moveTo(X2,y-4);x.lineTo(X2,y+4);x.stroke();
  x.font='600 10.5px JetBrains Mono,monospace';x.textAlign='center';const tw=x.measureText(txt).width+8,mx=(X1+X2)/2;x.fillStyle='#050b10';x.fillRect(mx-tw/2,y-7,tw,14);x.fillStyle=col;x.fillText(txt,mx,y+4);x.restore()}
 function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{X,ey,gy,S}=G,m=dlModel(),c=m.c,nar=w<520,pulse=dlPulse();x.clearRect(0,0,w,h);
- const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#263541');bg.addColorStop(.75,'#17242e');bg.addColorStop(1,'#111a22');x.fillStyle=bg;x.fillRect(0,0,w,h);
+ const bg=x.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#071420');bg.addColorStop(.75,'#040a10');bg.addColorStop(1,'#03070b');x.fillStyle=bg;x.fillRect(0,0,w,h);
  const span=S.x1-S.x0,ppm=(w-2*G.pad)/span,stp=dlLb().grid.find(s=>s*ppm>=40)||dlLb().grid[2];x.font='600 9.5px JetBrains Mono,monospace';x.textAlign='center';
- const hidG=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){const px=X(v);x.strokeStyle='#354653';x.lineWidth=1;x.beginPath();x.moveTo(px,16);x.lineTo(px,gy);x.stroke();x.fillStyle='#a1b0ba';if(v>=-1e-9)x.fillText(stp>=1?Math.round(v)+' m':fmt(v,1)+' m',px,11)}
+ const hidG=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){const px=X(v);x.strokeStyle='#0d1f29';x.lineWidth=1;x.beginPath();x.moveTo(px,16);x.lineTo(px,gy);x.stroke();x.fillStyle='#4f6a78';if(v>=-1e-9)x.fillText(stp>=1?Math.round(v)+' m':fmt(v,1)+' m',px,11)}
  // suelo
- const gg=x.createLinearGradient(0,gy,0,h);gg.addColorStop(0,'#293943');gg.addColorStop(1,'#15212a');x.fillStyle=gg;x.fillRect(0,gy,w,h-gy);x.strokeStyle='#657985';x.lineWidth=1.5;x.beginPath();x.moveTo(0,gy);x.lineTo(w,gy);x.stroke();
- x.setLineDash([2,5]);x.strokeStyle='#52646f';x.lineWidth=1;x.beginPath();x.moveTo(X(S.x0),ey);x.lineTo(X(S.x1),ey);x.stroke();x.setLineDash([]);
+ const gg=x.createLinearGradient(0,gy,0,h);gg.addColorStop(0,'#0c1d27');gg.addColorStop(1,'#050b10');x.fillStyle=gg;x.fillRect(0,gy,w,h-gy);x.strokeStyle='#24495a';x.lineWidth=1.5;x.beginPath();x.moveTo(0,gy);x.lineTo(w,gy);x.stroke();
+ x.setLineDash([2,5]);x.strokeStyle='#17313d';x.lineWidth=1;x.beginPath();x.moveTo(X(S.x0),ey);x.lineTo(X(S.x1),ey);x.stroke();x.setLineDash([]);
  const big=Math.max(m.ch[0].arr,m.ch[1].arr,1),fl=t0=>ts!=null&&ts>=t0&&ts<=t0+big*.07;
  const front=(cx,te,col,tone)=>{if(ts==null||ts<te)return;x.save();x.beginPath();x.rect(0,16,w,gy-16);x.clip();x.strokeStyle=col;x.shadowColor=col;
   const r0=(ts-te)/1000*c*ppm;
@@ -2164,6 +2148,19 @@ function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{
  else if(DL.p==='eco'){dlSceneEco(x,G,m,ts,w,h,act,pulse,fl,hid,ppm,c)}
  else if(DL.p==='teatro'){dlSceneTeatro(x,G,m,ts,w,h,act,pulse,fl,big,hid,front,tone,nar)}
  else if(DL.p==='torre'){const P=m.ch[0],Q=m.ch[1],xp=X(0),xt=X(DL.dT),xl=X(DL.dL);
+  // Contexto de festival: cielo, terreno y público, sin modificar la geometría acústica.
+  x.save();x.beginPath();x.rect(0,16,w,gy-16);x.clip();
+  const sky=x.createLinearGradient(0,16,0,gy);sky.addColorStop(0,'#14283d');sky.addColorStop(.65,'#344b60');sky.addColorStop(1,'#686d68');x.fillStyle=sky;x.fillRect(0,16,w,gy-16);
+  x.fillStyle='#283c42';x.beginPath();x.moveTo(0,gy);for(let i=0;i<=w+28;i+=28)x.lineTo(i,gy-24-9*Math.sin(i*.027)-5*Math.cos(i*.063));x.lineTo(w,gy);x.closePath();x.fill();
+  x.fillStyle='#283b32';x.fillRect(0,gy-12,w,12);
+  for(let i=0;i<w/7;i++){const px=G.pad+30+i*7;if(px>w-12||Math.abs(px-xt)<18||Math.abs(px-xl)<15||px<xp+35)continue;const n=Math.sin(i*91.73+8.2)*43758.54,k=n-Math.floor(n),y=gy-3-k*8,sz=9+k*9;x.fillStyle=['#35414a','#4c5050','#2a353d','#61544e'][i%4];x.beginPath();x.arc(px,y-sz,sz*.19,0,TP);x.fill();x.beginPath();x.roundRect(px-sz*.25,y-sz*.76,sz*.5,sz*.8,2);x.fill()}
+  const sl=Math.max(2,xp-47),sr=xp+17,top=Math.max(20,ey-53),floor=gy-18;
+  x.fillStyle='#171e26';x.fillRect(sl,top+9,sr-sl,floor-top-9);
+  x.fillStyle='#4a5861';x.beginPath();x.moveTo(sl-4,top+9);x.lineTo(sl+9,top);x.lineTo(sr+3,top);x.lineTo(sr+7,top+9);x.closePath();x.fill();
+  for(const px of [sl+3,sr-4]){x.fillStyle='#36454e';x.fillRect(px-3,top+9,6,floor-top-9);x.strokeStyle='#82939a';x.lineWidth=.85;for(let yy=top+10;yy<floor-5;yy+=9){x.beginPath();x.moveTo(px-3,yy);x.lineTo(px+3,yy+8);x.lineTo(px-3,yy+8);x.stroke()}}
+  x.strokeStyle='#87939a';x.strokeRect(sl,top+9,sr-sl,6);for(const px of [sl+12,sl+27,sr-12]){x.fillStyle='#111820';x.fillRect(px-3,top+16,6,6);x.fillStyle='#e2bc8f';x.fillRect(px-2,top+21,4,2);x.fillStyle='#e4bf8730';x.beginPath();x.moveTo(px-2,top+23);x.lineTo(px-10,floor);x.lineTo(px+12,floor);x.lineTo(px+2,top+23);x.fill()}
+  x.restore();if(!hidG)for(let v=Math.ceil(S.x0/stp)*stp;v<=S.x1+1e-9;v+=stp){x.strokeStyle='#bacbd01d';x.lineWidth=1;x.beginPath();x.moveTo(X(v),16);x.lineTo(X(v),gy);x.stroke()}
+  x.save();x.setLineDash([3,5]);x.strokeStyle='#b8ced855';x.beginPath();x.moveTo(X(S.x0),ey);x.lineTo(X(S.x1),ey);x.stroke();x.restore();
   // escenario: tarima, torre de rigging y sub en el suelo
   x.fillStyle='#0c1c26';x.strokeStyle='#2a4756';x.lineWidth=1;x.beginPath();x.rect(X(-8),gy-18,X(5)-X(-8),18);x.fill();x.stroke();
   x.strokeStyle='#38515b';x.lineWidth=1.4;x.beginPath();x.moveTo(X(-6),gy-18);x.lineTo(X(-6),ey-40);x.lineTo(xp+14,ey-40);x.moveTo(xp,ey-40);x.lineTo(xp,ey-29);x.stroke();
@@ -2176,7 +2173,7 @@ function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{
   front(xp,0,P.col,tone);front(xt,Q.emit,Q.col,tone);
   dlHalo(x,xt,ey,Q.col,act('dT'),pulse);dlHalo(x,xl,ey+14,'#e9f6ff',act('dL'),pulse);
   dlArray(x,xp,ey,P.col,fl(0),4);dlArray(x,xt,ey,Q.col,ts!=null&&ts>=Q.emit&&ts<=Q.emit+big*.07,3);
-  const hit=fl(P.arr)?P.col:fl(Q.arr)?Q.col:'#e9f6ff';dlPerson(x,xl,ey,gy,hit,hit==='#e9f6ff'?(act('dL')?10:0):20);
+  const hit=fl(P.arr)?P.col:fl(Q.arr)?Q.col:'#e9f6ff';const py=gy-(gy-ey)*.47;x.save();x.translate(xl,gy);x.scale(.47,.47);x.translate(-xl,-gy);dlPerson(x,xl,ey,gy,hit,hit==='#e9f6ff'?(act('dL')?10:0):20);x.restore();x.save();x.strokeStyle='#e9f6ff77';x.setLineDash([2,4]);x.beginPath();x.moveTo(xl,py-5);x.lineTo(xl,ey);x.stroke();x.setLineDash([]);x.strokeStyle=hit;x.lineWidth=1.5;x.beginPath();x.arc(xl,ey,3.8,0,TP);x.stroke();x.restore();
   if(!(DL.mis&&DL.mis.lock)){dlHandle(x,xt,gy,Q.col,act('dT'),pulse);dlHandle(x,xl,gy,'#e9f6ff',act('dL'),pulse)}
   x.font='700 11px system-ui';x.textAlign='center';x.fillStyle=P.col;x.fillText('PA',xp,ey-46);x.fillStyle=Q.col;x.fillText('Torre',xt,ey-26);x.fillStyle='#e9f6ff';x.fillText('Oyente',xl,Math.abs(xl-xt)<55?ey-40:ey-14);
   if(!nar){dlBubble(x,Math.max(76,Math.min(w-76,xt)),gy+30,'retardo '+dlMs(Q.del)+' ms',Q.col)}
@@ -2195,7 +2192,7 @@ function dlScene(ts){const {x,w,h}=dlCv('dlScene',w0Scene()),G=dlSceneGeo(w,h),{
   if(!hid){if(!nar||DL.drag==='m1')dlCota(x,xs,x1,gy+42,dlM(DL.m1)+' m','#d39a5c');dlCota(x,xs,x2,nar?gy+42:gy+57,dlM(DL.m2)+' m','#8fc4cf')}
  }
  x.font='600 10px JetBrains Mono,monospace';x.textAlign='left';x.fillStyle='#6d8796';
- if(ts!=null||DL.spd!=='real'){const lab=ts==null?'cámara lenta · '+dlSlow()+' veces más lento · sin sonido':'t = '+dlMs(Math.max(0,ts))+' ms'+(DL.spd==='real'?'':' · '+dlSlow()+' veces más lento');x.fillText(lab,8,30)}
+ if(ts!=null||DL.spd!=='real'){const lab=ts==null?'cámara lenta · '+dlSlow()+' veces más lento · audio a tiempo real':'t = '+dlMs(Math.max(0,ts))+' ms'+(DL.spd==='real'?'':' · '+dlSlow()+' veces más lento');x.fillText(lab,8,30)}
 }
 // ---------- analizador de llegadas ----------
 function dlSpan(){const m=dlModel(),t=Math.max(m.ch[0].arr,m.ch[1].arr,m.ch[0].emit||0,m.ch[1].emit||0);return Math.max(t*1.12,dlLb().span)}
@@ -2255,7 +2252,7 @@ function dlRedraw(){if(!DL.anim){dlScene(null);dlAna(null)}dlSay()}
 const DL_IN={dlTr:'T',dlDT:'dT',dlDL:'dL',dlDly:'dly',dlM1:'m1',dlM2:'m2',dlMDly:'mdly',dlF:'f'};
 function dlSync(skip){const v={dlTr:DL.T,dlTn:DL.T,dlDT:DL.dT,dlDL:DL.dL,dlDly:DL.dly,dlM1:DL.m1,dlM2:DL.m2,dlMDly:DL.mdly,dlDW:DL.dW,dlF:dlFreq()};
  for(const id in v){const e=$(id);if(!e||document.activeElement===e)continue;e.value=id==='dlTr'?v[id]:String(+v[id].toFixed(id==='dlF'?1:id==='dlTn'?1:4)).replace('.',',')}
- $('dlC').textContent='c = '+fmt(DL_C(DL.T),1)+' m/s';
+ $('dlC').textContent='c = '+fmt(DL_C(DL.T),1)+' m/s';const ab=$('dlAuto');if(ab){const v=dlTrue();ab.disabled=v<0||v>999;ab.title=ab.disabled?'No se puede alinear retrasando únicamente este canal.':'Aplica el retardo correspondiente a la temperatura y posición actuales.'}
  if(DL.mis&&DL.mis.hideT){$('dlTn').value='?';$('dlC').textContent='c = ?';$('dlTr').style.visibility='hidden'}else $('dlTr').style.visibility='';
  const hidPos=DL.mis&&DL.mis.hide&&DL.mis.hide.pos;document.querySelectorAll('#lab-dl [data-p]').forEach(e=>e.hidden=!e.dataset.p.split(' ').includes(DL.p)||(hidPos&&e.hasAttribute('data-pos'))||(!!DL.mis&&e.hasAttribute('data-free')));
  {const adj=document.querySelector('#lab-dl .dl-adj');if(adj){const vis=[...adj.querySelectorAll('label[data-p]')].some(e=>!e.hidden);adj.hidden=!vis}}
@@ -2265,7 +2262,7 @@ function dlSync(skip){const v={dlTr:DL.T,dlTn:DL.T,dlDT:DL.dT,dlDL:DL.dL,dlDly:D
  document.querySelectorAll('#dlCase button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===DL.p));
  document.querySelectorAll('#dlByp button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===DL.byp));
  document.querySelectorAll('#dlSpd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===DL.spd));
- const nm=dlLb().solo;document.querySelectorAll('#dlOut button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===DL.out);if(b.dataset.o!=='S')b.textContent='Solo '+nm[+b.dataset.o]});
+ $('dlGolpe').textContent=DL.p==='eco'?'▶ Escuchar palmada y eco':'▶ Escuchar golpe';const nm=dlLb().solo;document.querySelectorAll('#dlOut button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===DL.out);if(b.dataset.o!=='S')b.textContent='Solo '+nm[+b.dataset.o]});
  $('dlToneB').innerHTML=DL.tone?'■ Parar':'♪ Tono';$('dlToneB').setAttribute('aria-pressed',DL.tone);$('dlRep').setAttribute('aria-pressed',DL.rep);
  $('dlPause').hidden=!DL.anim;dlHint()}
 function dlHint(){const e=$('dlHint');if(!e)return;const f=dlFlags;let t='';
@@ -2594,7 +2591,7 @@ function dlPred(t){const box=$('dlPred');if(!t.pred){box.className='dl-pred';box
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;const i=+b.dataset.i,ok=i===t.pred.a;b.classList.add(ok?'ok':'bad');box.querySelectorAll('button')[t.pred.a].classList.add('ok');
   $('dlPredR').textContent=(ok?'Bien pensado. ':'No es eso. ')+t.pred.w+' Ahora compruébalo en el banco.'});delete box.dataset.done}
 function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad del sonido';
- $('ud2Content').innerHTML=`<section class="lab on" id="lab-dl"><div class="labhead"><span class="kicker">PARTE 01 · SEÑAL Y ONDA</span><h2>Retardos y velocidad del sonido</h2><p>El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.</p></div>
+ $('ud2Content').innerHTML=`<section class="lab on" id="lab-dl"><div class="labhead"><span class="kicker">PARTE 02 · PROPAGACIÓN</span><h2>Retardos y velocidad del sonido</h2><p>El sonido tarda en llegar. Mueve, escucha, mide y ajusta: así se alinea una torre de retardo o dos micros.</p></div>
 <details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in"><div class="box2"><h4>Velocidad y tiempo</h4><p class="f">c = 331 + 0,6 · T  ·  t = d / c</p><p>T en °C. Si no te dan la temperatura, c = 340 m/s. En un eco, el sonido va y vuelve: 2 · d.</p></div><div class="box2"><h4>Retardo de una torre</h4><p class="f">retardo = (d(PA → oyente) − d(torre → oyente)) / c</p><p>Si el resultado es negativo, no basta con retrasar la torre. Detrás de la torre, la diferencia de distancias coincide con la distancia entre el escenario y la torre.</p></div><div class="box2"><h4>Del retardo al desfase</h4><p class="f">φ = 360 · f · Δt</p><p>Δt en segundos. Rueda de clase: 0° +6 dB · 90° +3 dB · 120° 0 dB · 150° ≈ −6 dB · 180° cancelación. Primero resta 360° tantas veces como sea necesario hasta quedar entre 0° y menos de 360°. Si el resultado supera 180°, aplica 360° − φ.</p></div></div></details>
 <div class="panel guided-practice" id="dlGuideP"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3><span class="gp-score" id="dlGuideScore">0 / ${DL_TASKS.length}</span></div><p class="gp-note"></p><div class="gp-list" id="dlGuideList"></div><p class="gp-feedback" id="dlGuideFeedback" aria-live="polite">Elige una prueba.</p><div id="dlPred" class="dl-pred"></div><div class="row"><button class="btn ghost" id="dlGuideReset">Reiniciar retos</button></div></div>
 <div class="panel guided-practice" id="dlMisP"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Reto · misiones técnicas</h3><span class="gp-score" id="dlMisScore"></span></div><p class="dl-note" style="margin:6px 0 2px">Una situación real, un objetivo y las herramientas del banco. Cada misión cambia los datos cada vez.</p><div class="gp-list" id="dlMisList"></div></div>
@@ -2603,7 +2600,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
 <div class="dl-strip"><div class="dl-tempc"><label for="dlTr">Temperatura</label><input id="dlTr" type="range" min="-5" max="40" step="1"><input class="dl-in" id="dlTn" inputmode="decimal" autocomplete="off" aria-label="Temperatura en °C"><span>°C</span><small id="dlC"></small></div>
 <div class="dl-btns"><div class="dl-seg" id="dlSpd" role="group" aria-label="Velocidad de la animación"><button data-s="real">Tiempo real</button><button data-s="lenta">Cámara lenta</button></div><button class="dl-ic" id="dlPause" hidden>⏸ Pausa</button></div></div>
 <div class="dl-cvwrap"><canvas class="dl-canvas" id="dlScene" role="img" aria-label="Escena lateral: fuentes, receptores y frentes de onda sobre un mismo eje"></canvas><span class="dl-hint" id="dlHint"></span></div>
-<div class="dl-act"><button class="dl-go" id="dlGolpe">▶ Golpe</button><button class="dl-ic" id="dlRep" aria-pressed="false" title="Repetir el golpe cada 1,5 s">↻ Repetir</button>
+<div class="dl-act"><button class="dl-go" id="dlGolpe">▶ Escuchar golpe</button><small id="dlAudioStatus" aria-live="polite"></small><button class="dl-ic" id="dlRep" aria-pressed="false" title="Repetir el golpe cada 1,5 s">↻ Repetir</button>
 <div class="dl-seg dl-ab" id="dlByp" role="group" aria-label="Comparar"><button data-b="1">Sin delay</button><button data-b="0">Con delay</button></div>
 <span class="dl-sep" aria-hidden="true"></span><button class="dl-ic" id="dlToneB" aria-pressed="false">♪ Tono</button><label class="dl-hz" id="dlHzL"><input class="dl-in" id="dlF" inputmode="decimal" autocomplete="off" aria-label="Frecuencia del tono en Hz"> Hz</label>
 <div class="dl-seg" id="dlOut" role="group" aria-label="Qué escuchar"><button data-o="S" class="os">Suma</button><button data-o="0" class="oa">Solo A</button><button data-o="1" class="ob">Solo B</button></div>
@@ -2617,7 +2614,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
 <label class="dl-f" data-p="micros" data-pos>Micro lejano (m)<input class="dl-in" id="dlM2" inputmode="decimal" autocomplete="off"></label>
 <label class="dl-f ob" data-p="micros">Retardo cercano (ms)<input class="dl-in" id="dlMDly" inputmode="decimal" autocomplete="off"></label>
 <label class="dl-f" data-p="eco" data-pos>Pared (m)<input class="dl-in" id="dlDW" inputmode="decimal" autocomplete="off"></label>
-<div class="dl-btns dl-pre"><button class="dl-ic" data-p="torre" data-free id="dlMorning">Ajuste de la mañana · 5 °C</button><button class="dl-ic" data-p="torre" data-free id="dlRepaso">Torre a 68 m</button><button class="dl-ic" data-p="micros" data-free id="dlDrum">Tambor del repaso</button></div></div>
+<div class="dl-btns dl-pre"><button class="dl-ic" data-p="torre teatro micros calle" data-free id="dlAuto" title="Aplica el retardo correcto para la temperatura y posición actuales">✓ Ajustar automáticamente</button><button class="dl-ic" data-p="torre" data-free id="dlMorning">Ajuste de la mañana · 5 °C</button><button class="dl-ic" data-p="torre" data-free id="dlRepaso">Torre a 68 m</button><button class="dl-ic" data-p="micros" data-free id="dlDrum">Tambor del repaso</button></div></div>
 <details class="dl-anabox" id="dlAnaBox"><summary><span class="dl-k">Analizador de llegadas</span><span class="dl-anasum" id="dlAnaSum"></span></summary>
 <div class="dl-anain"><div class="dl-zoom"><button class="dl-ic" data-z="out" aria-label="Alejar">−</button><button class="dl-ic" data-z="in" aria-label="Ampliar">+</button><button class="dl-ic" data-z="cur">Entre cursores</button><button class="dl-ic" data-z="all">Ver todo</button><small id="dlScale"></small><span class="dl-leg">▮ llega la señal eléctrica · ▲ sale tras el retardo · ● llega el sonido</span></div>
 <canvas class="dl-canvas" id="dlAna" role="img" aria-label="Analizador: instantes de emisión y de llegada de cada señal, con dos cursores de medida"></canvas>
@@ -2642,6 +2639,7 @@ function renderDelay(){document.title='SoundLab · UD2 · Retardos y velocidad d
  $('dlToneB').onclick=()=>{if(DL.tone){dlToneOff();DL.anim=null;dlRedraw()}else{if(dlRepT){clearInterval(dlRepT);dlRepT=0;DL.rep=false}if(DL.spd!=='real')DL.spd='real';dlToneOn()}dlSync();dlCheck()};
  $('dlOut').onclick=e=>{const b=e.target.closest('button');if(!b)return;DL.out=b.dataset.o;dlSync();dlCommit()};
  $('dlVol').value=Math.round(DL.vol*100);$('dlVolV').textContent=Math.round(DL.vol*100)+' %';$('dlVol').oninput=()=>{DL.vol=$('dlVol').value/100;$('dlVolV').textContent=$('dlVol').value+' %';if(dlMaster)dlMaster.gain.setTargetAtTime(DL.vol,dlCtx.currentTime,.02)};
+ $('dlAuto').onclick=()=>{if(DL.mis||(!dlTw()&&DL.p!=='micros'))return;const ideal=dlTrue();if(ideal<0||ideal>999){dlSay();return}DL.byp=false;DL[dlTw()?'dly':'mdly']=+ideal.toFixed(2);DL.out='S';dlFlags.moved=true;dlSync();dlCommit();dlOpenAna(false)};
  $('dlMorning').onclick=()=>{DL.T=5;DL.dly=+(DL.dT/DL_C(5)*1000).toFixed(2);DL.byp=false;dlSync();dlCommit()};
  $('dlRepaso').onclick=()=>{DL.dT=68;DL.dL=90;dlSync();dlCommit()};
  $('dlDrum').onclick=()=>{DL.m1=.10;DL.m2=1.10;DL.T=20;dlSync();dlCommit()};
@@ -2657,14 +2655,7 @@ let PGLab=null;
 function pgStop(){if(PGLab)PGLab.desmontar()}
 function renderPG(tipo){document.title='SoundLab · UD2 · '+(tipo==='dc'?'Distancia crítica':'Propagación al aire libre');$('ud2Content').innerHTML='<div id="pgRoot"><p class="ud2-state">Cargando el laboratorio…</p></div>';
  import('./propagacion/lab.js').then(m=>{PGLab=m;const r=$('pgRoot'),h=location.hash==='#distance'?'#prop':location.hash;if(r&&h==='#'+tipo)m.montar(tipo,r)}).catch(e=>{const r=$('pgRoot');if(r)r.innerHTML='<p class="ud2-state">No se ha podido cargar el laboratorio.</p>';console.error(e)})}
-// ===== Retardos (rediseño, prototipo en beta): módulos en ./retardos/ =====
-function rtStop(){if(window.RT)RT.desmontar()}
-function renderRT(){document.title='SoundLab · UD2 · Retardos (prototipo)';$('ud2Content').innerHTML='<div class="lab on" id="rtRoot"><p class="dl-note">Cargando…</p></div>';
- const css='retardos/retardos.css';if(!document.querySelector('link[href="'+css+'"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=css;document.head.appendChild(l)}
- const js=['retardos/motor.js','retardos/casos.js','retardos/escena.js','retardos/equipo.js'];
- const go=()=>{const r=$('rtRoot');if(r&&location.hash==='#retardos')RT.montar(r,'teatro')};
- if(window.__rtLoaded){go();return}let i=0;const next=()=>{if(i>=js.length){window.__rtLoaded=1;go();return}const s=document.createElement('script');s.src=js[i++];s.onload=next;s.onerror=()=>{$('rtRoot').innerHTML='<p class="dl-note">No se ha podido cargar '+s.src+'</p>'};document.head.appendChild(s)};next()}
-function render(){wvStop();phStop();cbStop();efStop();dlStop();rtStop();pgStop();{const h=location.hash==='#distance'?'#prop':location.hash;if((h==='#prop'||h==='#dc')&&(UD2_PREVIEW||UD2_OPEN.includes(h.slice(1)))){renderPG(h.slice(1));return}}if(location.hash==='#retardos'&&UD2_PREVIEW){renderRT();return}if(location.hash==='#delay'&&(UD2_PREVIEW||UD2_OPEN.includes('delay'))){renderDelay();return}const k=location.hash.slice(1)||'wave';if(k==='wave'){renderWave();return}if(k==='phase'&&(UD2_PREVIEW||UD2_OPEN.includes('phase'))){renderPhase();return}if(k==='comb'&&(UD2_PREVIEW||UD2_OPEN.includes('comb'))){renderComb();return}if(k==='endfire'&&(UD2_PREVIEW||UD2_OPEN.includes('endfire'))){renderEndfire();return}const d=D.find(x=>x[0]===k)||D[0], [id,part,title,desc,forms,levels,ready0]=d,ready=ready0&&(UD2_PREVIEW||UD2_OPEN.includes(id));document.title='SoundLab · UD2 · '+title;if(0)$('ud2Nav').innerHTML=D.map(x=>'<a class="'+(x[0]===id?'active ':'')+(!x[6]?'pending':'')+'" href="#'+x[0]+'">'+esc(x[2])+(!x[6]?' · En preparación':'')+'</a>').join('');
+function render(){wvStop();phStop();cbStop();efStop();dlStop();pgStop();{const h=location.hash==='#distance'?'#prop':location.hash;if((h==='#prop'||h==='#dc')&&(UD2_PREVIEW||UD2_OPEN.includes(h.slice(1)))){renderPG(h.slice(1));return}}if(location.hash==='#delay'&&(UD2_PREVIEW||UD2_OPEN.includes('delay'))){renderDelay();return}const k=location.hash.slice(1)||'wave';if(k==='wave'){renderWave();return}if(k==='phase'&&(UD2_PREVIEW||UD2_OPEN.includes('phase'))){renderPhase();return}if(k==='comb'&&(UD2_PREVIEW||UD2_OPEN.includes('comb'))){renderComb();return}if(k==='endfire'&&(UD2_PREVIEW||UD2_OPEN.includes('endfire'))){renderEndfire();return}const d=D.find(x=>x[0]===k)||D[0], [id,part,title,desc,forms,levels,ready0]=d,ready=ready0&&(UD2_PREVIEW||UD2_OPEN.includes(id));document.title='SoundLab · UD2 · '+title;if(0)$('ud2Nav').innerHTML=D.map(x=>'<a class="'+(x[0]===id?'active ':'')+(!x[6]?'pending':'')+'" href="#'+x[0]+'">'+esc(x[2])+(!x[6]?' · En preparación':'')+'</a>').join('');
 const pending='<p class="ud2-state">Plantilla preparada. Contenido pendiente de desarrollar cuando se imparta en clase.</p>';
 const labUrl='../../aula/#electro/'+id;
 $('ud2Content').innerHTML='<section class="lab on'+(!ready?' ud2-pending':'')+'"><div class="labhead"><span class="kicker">PARTE '+part+' · UD2</span><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div><details class="how"><summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Las fórmulas</summary><div class="in">'+(ready?forms.map(a=>'<div class="box2"><h4>'+esc(a[0])+'</h4><p class="f">'+esc(a[1])+'</p><p>'+esc(a[2])+'</p></div>').join(''):pending)+'</div></details><div class="panel guided-practice"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Práctica guiada</h3></div><p class="gp-note">'+(ready?'Los retos guiados de este laboratorio están en preparación.':'Se incorporarán retos al avanzar en clase.')+'</p></div><div class="panel"><h3>Banco de simulación · '+esc(title)+'</h3><div class="ud2-bench"><div class="ud2-pane"><h4>01 · Configuración</h4><p>'+ (ready?'Controles del experimento original, disponibles al abrirlo.':'Controles pendientes.')+'</p>'+(ready?'<a href="'+labUrl+'" target="_blank" rel="noopener">Abrir en pantalla completa</a>':'')+'</div><div class="ud2-pane"><h4>02 · Representación</h4><svg class="scene2" viewBox="0 0 300 130" aria-hidden="true"><path d="M15 65H285" stroke="#344b5c"/><path d="M15 65 '+Array.from({length:135},(_,i)=>'L'+(15+i*2)+' '+(65-30*Math.sin(i/135*4*Math.PI))).join(' ')+'" fill="none" stroke="#36e2e8" stroke-width="2"/></svg><p>Vista de referencia de la plantilla; no es una medición.</p></div><div class="ud2-pane"><h4>03 · Medida y resultados</h4><p>'+ (ready?'Las medidas y gráficas reales se conservan dentro del simulador original.':'Gráficas y lecturas pendientes.')+'</p></div></div>'+(ready?'<iframe class="ud2-embed" id="simFrame" title="Simulador" src="'+labUrl+'"></iframe><p class="el-note">Simulador original, sin alterar su motor de audio. Los niveles digitales no representan dB SPL calibrados.</p>':pending)+'</div><h3 style="margin:4px 0 -4px;letter-spacing:.8px">EJERCICIOS</h3><div class="panel">'+(ready?'<div class="levels" id="u2Lv" role="list"></div>':pending)+'</div><div class="panel">'+(ready?'<div class="row" style="justify-content:space-between"><h3 id="u2Title" style="margin:0"></h3><button class="btn ghost" id="u2New">Otro ejercicio</button></div><p class="statement" id="u2St" style="margin-top:10px"></p><div id="u2Fig"></div><div class="mini" id="u2In"></div><div class="row" style="margin-top:12px"><button class="btn primary" id="u2Check">Comprobar</button><button class="btn alt" id="u2Sol">Ver la resolución</button></div><div id="u2Msg" aria-live="polite"></div>':pending)+'</div><p class="safety">Escucha segura: empieza con el volumen físico bajo.</p></section>';

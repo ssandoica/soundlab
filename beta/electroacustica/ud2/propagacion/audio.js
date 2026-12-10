@@ -1,18 +1,15 @@
 /* SoundLab · UD2 · Propagación y distancia crítica · audio (Claude)
-   Una fuente seca común y ganancias que salen de los niveles del modelo (fisica.js), sin compresor
-   y sin normalizar según la posición: si el modelo dice −6 dB, se oyen −6 dB.
+   Una fuente seca común y ganancias que salen de los niveles del modelo (fisica.js), sin compresor,
+   sin limitador y sin normalizar según la posición: si el modelo dice −6 dB, se oyen −6 dB.
    - Cada grabación se ajusta UNA vez al cargarla a un valor eficaz fijo (REF_RMS). No depende de la escena.
    - Nivel digital = nivel del modelo − desplazamiento del laboratorio (offsetDb). Son dB digitales
      relativos, no dB SPL calibrados.
    - Reverberante: convolución con una respuesta al impulso sintética (ruido que cae 60 dB en el TR),
      de energía 1 (Σh² = 1) y con ConvolverNode.normalize = false. Así su salida tiene el mismo valor
      eficaz que la entrada y el nivel reverberante lo fija solo su ganancia.
-   - Volumen de escucha: una ganancia global, igual para todo, que nunca cambia con la posición.
-     Con 0 dB, el desplazamiento de cada laboratorio deja al menos 3 dB de margen hasta 0 dBFS en el
-     peor caso (posición más cercana, máxima ganancia y la señal con más picos). Para que al fondo se
-     oiga bien, la escucha puede subir hasta +36 dB. Entonces cerca de la
-     fuente los picos pasarían de 0 dBFS: un limitador al final (umbral −3 dBFS) evita la saturación y
-     la página avisa de que ahí los dB ya no son exactos. Por debajo del umbral no toca nada. */
+   - Volumen de escucha: una ganancia global, igual para todo, que nunca cambia con la posición. Solo
+     atenúa (máximo 0 dB) y el desplazamiento de cada laboratorio deja al menos 3 dB de margen hasta
+     0 dBFS en el peor caso (posición más cercana, máxima ganancia y la señal con más picos). */
 
 const REF_RMS = 0.1;                     // −20 dBFS eficaces: deja ~17 dB de margen a la voz
 const dB = x => 10 ** (x / 20);
@@ -21,20 +18,6 @@ const SR_DESTINO = 48000;
 // Elegidos para que el peor caso de cada laboratorio quede al menos 3 dB por debajo de 0 dBFS de pico
 // (lo comprueba pruebas/audio.html): festival 120 dB a 1 m; sala 104 dB de directo a 0,5 m con +12 dB de ganancia.
 export const DESPLAZAMIENTO = {festival: 121, sala: 105};
-// Volumen de escucha con el que arrancan las páginas (cerca de la fuente se oye bien y sin limitar).
-export const ESCUCHA_INICIAL = 0;
-export const UMBRAL_LIMITADOR = dB(-3);
-// Curva del limitador (WaveShaper): y = x por debajo del umbral; por encima, se acerca a ±1 con una tangente
-// hiperbólica que empalma con pendiente 1. Todo lo que no pasa de −3 dBFS sale idéntico.
-const ENTRADA_MAX = 64;                  // +36 dB: lo máximo que puede entrar al limitador
-function curvaLimitador(n = 65537, maxEntrada = ENTRADA_MAX) {
-  const c = new Float32Array(n), u = UMBRAL_LIMITADOR, r = 1 - u;
-  for (let i = 0; i < n; i++) {
-    const x = (i / (n - 1) * 2 - 1) * maxEntrada, a = Math.abs(x);
-    c[i] = Math.sign(x) * (a <= u ? a : u + r * Math.tanh((a - u) / r));
-  }
-  return c;
-}
 const FUENTES = {
   voz: {nombre: 'Voz hablada', archivos: ['./audio/voz_hablada.mp3']},
   musica: {nombre: 'Música', archivos: ['./audio/musica_rock.mp3']},
@@ -91,12 +74,7 @@ export class MotorAudio {
     const ctx = this.ctx = this.contextoFijo || new AC({sampleRate: SR_DESTINO, latencyHint: 'interactive'});
     this.escucha = ctx.createGain(); this.escucha.gain.value = dB(this.escuchaDb);
     this.analizador = ctx.createAnalyser(); this.analizador.fftSize = 2048;
-    // Limitador de seguridad sin ganancia de compensación ni retardo: curva lineal hasta −3 dBFS y
-    // recorte suave por encima (el analizador mide antes, para avisar en cuanto actúa)
-    // (el WaveShaper solo admite entradas entre −1 y 1: se divide antes por ENTRADA_MAX y la curva lo deshace)
-    const pre = ctx.createGain(); pre.gain.value = 1 / ENTRADA_MAX;
-    const L = this.limitador = ctx.createWaveShaper(); L.curve = curvaLimitador(); L.oversample = '4x';
-    this.escucha.connect(this.analizador); this.escucha.connect(pre); pre.connect(L); L.connect(ctx.destination);
+    this.escucha.connect(this.analizador); this.analizador.connect(ctx.destination);
     this.gDir = ctx.createGain(); this.gDir.gain.value = 0; this.gDir.connect(this.escucha);
     if (this.conSala) {
       this.conv = [0, 1].map(() => { const c = ctx.createConvolver(); c.normalize = false; const g = ctx.createGain(); g.gain.value = 0; c.connect(g); return {c, g}; });
@@ -171,7 +149,7 @@ export class MotorAudio {
     const set = (p, v) => inmediato ? p.setValueAtTime(v, t) : p.setTargetAtTime(v, t, 0.03);
     set(this.gDir.gain, gd); if (this.conSala) set(this.gRev.gain, gr * this._corr());
   }
-  // Aviso de limitador: avisa cuando los picos antes del limitador pasan de −3 dBFS (ahí los dB dejan de ser exactos)
+  // Aviso de saturación (no corrige nada: solo avisa para que se baje el volumen de escucha)
   _vigilar() {
     if (this._vig || this.contextoFijo) return; const a = new Float32Array(this.analizador.fftSize);
     this._vig = setInterval(() => { if (!this.sonando) return; this.analizador.getFloatTimeDomainData(a); const p = pico(a); if (this.avisoPico) this.avisoPico(p); }, 120);
