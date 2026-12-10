@@ -542,6 +542,11 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 #lab-lpad .el-bank .cross-head,#lab-orden .or-bank .cross-head{gap:6px}
 #lab-lpad .el-bank .cross-head h4,#lab-orden .or-bank .cross-head h4{margin:0}
 #lab-lpad .el-bank .cross-head .seg button,#lab-orden .or-bank .cross-head .seg button{padding:6px 9px;font-size:12px}
+
+/* Cabecera compacta dentro de los laboratorios (dic. 2026) */
+.hero.mini{padding:10px 18px;border-radius:16px}
+.hero.mini svg.wave,.hero.mini .kicker,.hero.mini h1{display:none}
+.hero.mini p{font-size:13.5px;max-width:none;opacity:.9}
 </style>
 </head>
 <body>
@@ -1495,13 +1500,13 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 'use strict';
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>{if(!isFinite(x))return '—';let s=(Math.trunc(+(x*10**d).toFixed(6))/10**d).toFixed(d);if(s.includes('.'))s=s.replace(/\.?0+$/,'');if(s==='-0')s='0';return s.replace('.',',')};
-const parse=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.');if(s==='')return NaN;return Number(s)};
+const parse=s=>{s=String(s).trim().replace(/\s/g,'');if(s==='')return NaN;if(s.includes(',')){if(s.includes('.')&&!/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+,\d*$/.test(s))return NaN;s=s.replace(/\./g,'').replace(',','.')}else if(/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)};
 const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<=Math.max(0.011,Math.abs(b)*0.01);
 
 /* ---------- navegación ---------- */
 const labs={resist:'Resistencias: código de colores y SMD',bobina:'Bobinas',conden:'Condensadores',circuitos:'Circuitos serie, paralelo y mixtos',polimetro:'Polímetro virtual',reparto:'Reparto de cargas',linea:'Cálculo de líneas',caida:'Caída de tensión',cuadro:'Cuadro eléctrico interactivo',colores:'Colores y orden de conexión',tierra:'Toma de tierra',ipik:'Descodificador IP / IK',ohm:'Ley de Ohm y potencia',reto:'Monta el evento',filtros:'Filtros de primer orden y crossovers',orden:'Filtros de orden superior',lpad:'Resistencia en serie, L-pad y Zobel'};
 function route(){const k=location.hash.slice(1);if(slGuard(k))return;const on=labs[k];const ev=k==='electro';const ud=k==='ud1';const cv=k==='ces';const c3=k==='ces3';const u2=k==='ud2';const home=!on&&!ev&&!ud&&!cv&&!c3&&!u2;$('ud2Index').classList.toggle('on',u2);$('cesView').classList.toggle('on',cv);$('cesIndex').classList.toggle('on',c3);
- $('home').classList.toggle('on',home);$('electroView').classList.toggle('on',ev);$('udHero').style.display=(on||ud)?'block':'none';$('crumbs').style.display=home?'none':'flex';
+ $('home').classList.toggle('on',home);$('electroView').classList.toggle('on',ev);$('udHero').style.display=(on||ud)?'block':'none';$('udHero').classList.toggle('mini',!!on);$('crumbs').style.display=home?'none':'flex';
  $('index').style.display=ud?'flex':'none';
  document.querySelectorAll('.lab').forEach(s=>s.classList.toggle('on',s.id==='lab-'+k));
  document.querySelectorAll('.safety,.foot').forEach(e=>e.style.display=home?'none':'block');
@@ -3545,5 +3550,6 @@ load(0,0);drawScene();reading();rpDraw(true);lnDraw();cdDraw();cqDraw();coDraw()
   help.hidden=false};
 })();
 </script>
+<script src="../../comun/pasos.js" defer></script>
 </body>
 </html>

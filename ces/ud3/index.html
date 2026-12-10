@@ -1097,14 +1097,20 @@ table.eq input.bad,.mini input.bad{border-color:var(--bad);background:#ff7a7a14}
 .ces-lab .ces-hidbar[hidden]{display:none}
 .ces-lab .ces-hidbar .btn{min-height:30px;padding:0 10px;font-size:12px}
 .ces-lab .ces-mirnote{margin:6px 0 0;font-size:12.5px;color:#d6a5ff;line-height:1.4}
+
+/* Cabecera compacta dentro de los laboratorios (dic. 2026) */
+.hero.mini{padding:10px 18px;border-radius:16px}
+.hero.mini svg.wave,.hero.mini .kicker,.hero.mini h1{display:none}
+.hero.mini p{font-size:13.5px;max-width:none;opacity:.9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body><header class="top">
 <span class="brand">Sound<span>Lab</span><small>/ Comunicación y Expresión Sonora</small></span>
 <a class="pill" href="../../electroacustica/ud1/#ces3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Inicio</a>
 <span class="school">IES Puerta Bonita · CFGS Sonido para Audiovisuales y Espectáculos<b>Sergio Bernardos Sandoica</b></span>
 <span class="leds" aria-hidden="true"><i style="height:8px;background:#6ee7a8"></i><i style="height:12px;background:#6ee7a8"></i><i style="height:17px;background:#6ee7a8"></i><i style="height:14px;background:#6ee7a8"></i><i style="height:22px;background:#6ee7a8"></i><i style="height:27px;background:#6ee7a8"></i><i style="height:19px;background:#6ee7a8"></i><i style="height:30px;background:#6ee7a8"></i><i style="height:34px;background:#6ee7a8"></i><i style="height:25px;background:#6ee7a8"></i><i style="height:30px;background:#ffd166"></i><i style="height:23px;background:#ffd166"></i><i style="height:17px;background:#ffd166"></i><i style="height:22px;background:#ffd166"></i><i style="height:14px;background:#ff7a59"></i><i style="height:9px;background:#ff7a59"></i></span>
-</header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta" id="cesCrumbs"><a href="../../electroacustica/ud1/">Inicio</a><span>›</span><a href="../../electroacustica/ud1/#ces">Comunicación y Expresión Sonora</a><span>›</span><a href="../../electroacustica/ud1/#ces3">Tema 3 · El sonido, la percepción auditiva y la voz</a><span>›</span><span id="cesCrumbLab"></span></nav><section class="hero"><span class="kicker">01 / CES · TEMA 3</span><h1>El sonido, la percepción auditiva y la voz</h1><p>Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.</p></section><div id="cesContent"></div></main><script>
+</header><main class="wrap ud2-shell"><nav class="crumbs" aria-label="Ruta" id="cesCrumbs"><a href="../../electroacustica/ud1/">Inicio</a><span>›</span><a href="../../electroacustica/ud1/#ces">Comunicación y Expresión Sonora</a><span>›</span><a href="../../electroacustica/ud1/#ces3">Tema 3 · El sonido, la percepción auditiva y la voz</a><span>›</span><span id="cesCrumbLab"></span></nav><section class="hero mini"><span class="kicker">01 / CES · TEMA 3</span><h1>El sonido, la percepción auditiva y la voz</h1><p>Parte 01 · Oír el espacio. Cada laboratorio se abre con su explicación, sus controles y sus ejercicios. Usa auriculares y empieza con el volumen bajo.</p></section><div id="cesContent"></div></main><script>
 'use strict';
-const $=id=>document.getElementById(id),TP=2*Math.PI,parse=s=>String(s).trim()===''?NaN:Number(String(s).replace(',','.')),rnd=a=>a[Math.floor(Math.random()*a.length)],fmt=(n,d=2)=>{const k=10**d,v=Math.trunc(n*k+(n>=0?1e-9:-1e-9))/k;return v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false})},fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const $=id=>document.getElementById(id),TP=2*Math.PI,parse=s=>{s=String(s).trim().replace(/\s/g,'');if(s==='')return NaN;if(s.includes(',')){if(s.includes('.')&&!/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+,\d*$/.test(s))return NaN;s=s.replace(/\./g,'').replace(',','.')}else if(/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)},rnd=a=>a[Math.floor(Math.random()*a.length)],fmt=(n,d=2)=>{const k=10**d,v=Math.trunc(n*k+(n>=0?1e-9:-1e-9))/k;return v.toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:false})},fW=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function gpMake(prefix,tasks,onStart){
  {const fb=$(prefix+'GuideFeedback'),rs=$(prefix+'GuideReset'),ls=$(prefix+'GuideList'),head=ls&&ls.parentElement.querySelector(':scope>.row');
   if(fb&&head&&!head.contains(fb)){const h=head.querySelector('h3'),sc=head.querySelector('.gp-score');fb.classList.add('gp-inline');if(h)h.after(fb);if(rs&&sc){const old=rs.parentElement;sc.before(rs);if(old&&!old.children.length)old.remove()}}}
@@ -1617,4 +1623,5 @@ function render(){biStop();cesCheckStop();if(location.hash!=='#binaural'){histor
  $('cesCrumbLab').textContent='Escucha binaural · ITD e ILD';renderBinaural();try{window.scrollTo(0,0)}catch(e){}}
 document.addEventListener('cesaudiostate',()=>{playUI('bi',EB)});
 window.addEventListener('hashchange',render);render();
-</script></body></html>
+</script><script src="../../comun/pasos.js" defer></script>
+</body></html>

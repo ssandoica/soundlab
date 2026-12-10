@@ -14,7 +14,7 @@
 const C=T=>331+0.6*T;
 // Formato con la precisión del repaso (redondeo, coma decimal, ceros fijos)
 const F=(v,d)=>(Math.round(v*10**d+(v>=0?1e-9:-1e-9))/10**d).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
-const P=s=>String(s).trim()===''?NaN:Number(String(s).replace(/\s/g,'').replace(',','.'));
+const P=s=>{s=String(s).trim().replace(/\s/g,'');if(s==='')return NaN;if(s.includes(',')){if(s.includes('.')&&!/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+,\d*$/.test(s))return NaN;s=s.replace(/\./g,'').replace(',','.')}else if(/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RT={C,F,P,esc,casos:{},state:null,caso:null,_on:{},_el:null,_raf:0,_ctx:null,_master:null,_buf:null,_reloj:null,_avisos:[]};
 RT.registrar=caso=>{RT.casos[caso.id]=caso};
