@@ -289,8 +289,8 @@ function applySource() {
 }
 function applyExp() {
   $('pgExpNote').textContent = st.exp === 'nivel'
-    ? 'Las dos fuentes dan ' + M.refLevel + ' dB SPL a ' + M.refDist + ' m (como en la diapositiva 57 y el EJ. 15).'
-    : 'Las dos emiten ' + fmt(M.powerW, 0) + ' W acústicos; la lineal ideal mide L = ' + fmt(M.lineL, 0) + ' m (como en el EJ. 14).';
+    ? 'Las dos fuentes dan ' + M.refLevel + ' dB SPL a ' + M.refDist + ' m.'
+    : 'Las dos emiten ' + fmt(M.powerW, 0) + ' W acústicos; la lineal ideal mide L = ' + fmt(M.lineL, 0) + ' m.';
   paintGround(); updateReadout();
 }
 (function legend() {
@@ -390,11 +390,11 @@ const practicas = montarPracticas($('pgGuide'), [
     resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB: la mitad que la puntual. La lineal ideal pierde 3 dB por duplicación.'},
   {titulo: 'Tres duplicaciones', objetivo: 'Fuente puntual: guarda A a 10 m y B a 80 m (±2 %). ¿Cuántas veces has doblado la distancia y cuánto ha bajado?',
     ok: e => par(e, 'point') && near(e.memA.r, 10, 0.2) && near(e.memB.r, 80, 1.6),
-    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. De 10 a 80 m doblas tres veces (20, 40, 80): 3 × 6 = 18 dB, como en la tabla de la diapositiva 57.'},
+    resultado: e => 'B − A = ' + fmt(dif(e)) + ' dB. De 10 a 80 m doblas tres veces (20, 40, 80): 3 × 6 = 18 dB.'},
   {titulo: 'Al fondo del festival', objetivo: 'Igual nivel a 10 m. Guarda en A la puntual y en B la lineal ideal, las dos a 80 m (±2 m). ¿Cuánto gana la lineal al fondo?',
     empezar: () => { if (st.exp !== 'nivel') $('pgExp').querySelector('[data-e=nivel]').click(); },
     ok: e => e.memA && e.memB && e.memA.exp === 'nivel' && e.memB.exp === 'nivel' && e.memA.source === 'point' && e.memB.source === 'line' && near(e.memA.r, 80, 2) && near(e.memB.r, 80, 2),
-    resultado: e => 'La lineal ideal da ' + fmt(dif(e)) + ' dB más a 80 m, como la tabla de la diapositiva 57.'},
+    resultado: e => 'La lineal ideal da ' + fmt(dif(e)) + ' dB más a 80 m: al fondo, la lineal reparte la potencia en mucha menos superficie.'},
   {titulo: 'Igual potencia: ¿dónde empatan?', objetivo: 'Igual potencia (10 W, L = 6 m). Busca con el sonómetro la distancia a la que la puntual y la lineal ideal dan el mismo nivel (±0,3 dB). Usa la gráfica.',
     empezar: () => { if (st.exp !== 'potencia') $('pgExp').querySelector('[data-e=potencia]').click(); },
     ok: e => e.exp === 'potencia' && near(levelAt('point', e.r), levelAt('line', e.r), 0.3),
