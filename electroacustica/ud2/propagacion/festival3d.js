@@ -62,7 +62,7 @@ const PLANTILLA = `<section class="lab on pg-lab" id="lab-prop">
       <div class="pg-memout" id="pgMemOut">Guarda dos medidas para compararlas.</div>
     </div>
     <div class="pg-block pg-audio"><h3>Escuchar</h3>
-      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div></div>
+      <button class="pg-btn pg-play" id="pgPlay" aria-pressed="false">▶ Escuchar</button><div class="pg-audio-row"><div class="pg-seg" id="pgFuente" role="group" aria-label="Señal"><button data-f="musica" aria-pressed="true">Música</button><button data-f="rosa" aria-pressed="false">Ruido rosa</button></div><div class="pg-seg" id="pgAire" role="group" aria-label="Aire" title="Real: así suena al aire libre. Ideal: solo baja el nivel."><button data-a="real" aria-pressed="true">Aire real</button><button data-a="ideal" aria-pressed="false">Ideal</button></div></div>
       <label class="pg-range">Volumen de escucha <b id="pgVolV">+18 dB</b><input type="range" id="pgVol" min="-30" max="36" step="1" value="18"></label>
       <p class="pg-note">Oyes el nivel del sonómetro: lejos suena de verdad más bajo. Cada vez que duplicas la distancia baja 6 dB (3 dB con el line array): de 5 a 80 m son 24 dB menos. Si al fondo oyes poco, sube el volumen de escucha; afecta igual a todo el recinto.</p>
       <p class="pg-clip" id="pgClip" hidden>Aquí suena tan fuerte que actúa el limitador y los dB ya no son exactos. Baja el volumen de escucha.</p>
@@ -235,7 +235,7 @@ function updateReadout() {
   if (has3D) { S.meter.tag.userData.pintar(fmt(L) + ' dB'); v.pedir(); }
   const slider = $('pgDist'); if (document.activeElement !== slider) slider.value = Math.min(110, r).toFixed(1);
   renderMem(); drawChart();
-  audio.niveles(L); comprobarPractica();
+  audio.distanciaAire(r); audio.niveles(L); comprobarPractica();
 }
 function memText(k, m) {
   if (!m) return k + ': sin medida';
@@ -362,7 +362,7 @@ cv.addEventListener('pointerleave', () => { hoverR = null; tip.hidden = true; dr
 function resize() { if (has3D) v.ajustar(); drawChart(); }
 const roGraf = new ResizeObserver(() => drawChart()); roGraf.observe(cv);
 window.addEventListener('resize', resize);
-const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica'});
+const audio = new MotorAudio({escuchaDb: ESCUCHA_INICIAL.festival, offsetDb: DESPLAZAMIENTO.festival, fuente: 'musica', aire: true});
 const parar = [];
 
 // ---------- Audio: el nivel del sonómetro, sin normalizar ----------
@@ -372,6 +372,7 @@ $('pgPlay').addEventListener('click', async () => {
   b.textContent = 'Cargando…'; try { const ok = await audio.play(); if (!b.isConnected) return; b.textContent = ok ? '■ Parar' : '▶ Escuchar'; b.setAttribute('aria-pressed', String(ok)); } catch (e) { if (!b.isConnected) return; b.textContent = '▶ Escuchar'; $('pgClip').hidden = false; $('pgClip').textContent = 'No se ha podido cargar el audio.'; }
 });
 seg('pgFuente', 'f', x => audio.fuente(x));
+seg('pgAire', 'a', x => audio.absorcionAire(x === 'real'));
 $('pgVol').addEventListener('input', e => { const d = +e.target.value; $('pgVolV').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB'; audio.volumenEscucha(d); });
 let clipHasta = 0;
 audio.avisoPico = p => { const ahora = performance.now(); if (p > UMBRAL_LIMITADOR) clipHasta = ahora + 1500; $('pgClip').hidden = ahora > clipHasta; };
