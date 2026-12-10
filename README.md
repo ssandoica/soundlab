@@ -1,4 +1,4 @@
-# Capturas · maqueta 3D del festival (beta 7a00705)
+# Capturas · maqueta 3D del festival (beta cec4330)
 
 Chromium sin GPU (SwiftShader), Playwright. Sin errores de consola.
 
@@ -9,3 +9,4 @@ Chromium sin GPU (SwiftShader), Playwright. Sin errores de consola.
 | Planta, line array | ![](desk-planta.png) |
 | Corte, igual potencia | ![](desk-corte-pot.png) |
 | Móvil 390 px | ![](mobile.png) |
+| Escenario de cerca, line array | ![](stage.png) |
