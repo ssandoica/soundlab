@@ -3,7 +3,7 @@
    es igual en toda la sala, el total es su suma energética y la distancia crítica es donde se cruzan.
    Toda la física sale de fisica.js (GPT): roomAt, levelAtDistance, sumEnergyLevelsDb.
    Los niveles de cada acondicionamiento son DATOS DIDÁCTICOS, no mediciones. Audio: pendiente. */
-import {T, crearVisor, caja, mat, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
+import {T, crearVisor, caja, mat, matTex, Tubos, cajaPuntual, sonometro, etiqueta} from '../comun3d/kit3d.js';
 import {roomAt} from './fisica.js';
 import {montarEjercicios} from './ejercicios-ui.js';
 
@@ -34,7 +34,8 @@ const v = crearVisor(host, {fondo: '#10161d', niebla: [70, 160]});
 const has3D = !!v;
 const S = {};
 const W = SALA.ancho, D = SALA.fondo, H = SALA.alto;
-const madera = () => mat('#6b4a33', 0.62), yeso = () => mat('#b9b2a6', 0.95);
+const madera = () => mat('#6b4a33', 0.62);
+const yeso = (w, h) => matTex('yeso', {color: '#b9b2a6', rough: 0.95, rep: [w / 3, h / 3]});   // una repetición cada 3 m
 
 // Cada pared es un grupo con su normal hacia dentro. Se oculta entero (con sus paneles, cortinas y
 // zócalo) cuando la cámara queda detrás: así se ve el interior desde cualquier ángulo y los elementos
@@ -46,7 +47,7 @@ function plano(w, h, m, pos, rot, padre) { const o = new T.Mesh(new T.PlaneGeome
 if (has3D) {
   v.alejarMovil = 0.45; v.controls.minDistance = 2; v.controls.maxDistance = 60;
   // Suelo de madera (escenario) y moqueta (público)
-  const moqueta = new T.Mesh(new T.PlaneGeometry(W, D), mat('#3a3f4a', 1)); moqueta.rotation.x = -Math.PI / 2; moqueta.position.set(W / 2, 0, 0); moqueta.receiveShadow = true; v.scene.add(moqueta);
+  const moqueta = new T.Mesh(new T.PlaneGeometry(W, D), matTex('moqueta', {color: '#3a3f4a', rough: 1, rep: [W / 2, D / 2]})); moqueta.rotation.x = -Math.PI / 2; moqueta.position.set(W / 2, 0, 0); moqueta.receiveShadow = true; v.scene.add(moqueta);
   const base = new T.Mesh(new T.BoxGeometry(W + 0.5, 0.4, D + 0.5), mat('#22272e', 1)); base.position.set(W / 2, -0.21, 0); v.scene.add(base);
 
   // Paredes
@@ -54,28 +55,24 @@ if (has3D) {
   const iz = grupoPared([W / 2, H / 2, -D / 2], [0, 0, 1]), de = grupoPared([W / 2, H / 2, D / 2], [0, 0, -1]);
   const te = grupoPared([W / 2, H, 0], [0, -1, 0]);
   plano(D, H, mat('#2b3038', 0.9), [0, H / 2, 0], [0, Math.PI / 2, 0], fr);
-  plano(D, H, yeso(), [W, H / 2, 0], [0, -Math.PI / 2, 0], fo);
-  plano(W, H, yeso(), [W / 2, H / 2, -D / 2], [0, 0, 0], iz);
-  plano(W, H, yeso(), [W / 2, H / 2, D / 2], [0, Math.PI, 0], de);
+  plano(D, H, yeso(D, H), [W, H / 2, 0], [0, -Math.PI / 2, 0], fo);
+  plano(W, H, yeso(W, H), [W / 2, H / 2, -D / 2], [0, 0, 0], iz);
+  plano(W, H, yeso(W, H), [W / 2, H / 2, D / 2], [0, Math.PI, 0], de);
   plano(W, D, mat('#2a2e35', 1), [W / 2, H, 0], [Math.PI / 2, 0, 0], te);
-  // Zócalo de listones de madera en los laterales y el fondo (siempre presente: es la sala)
-  for (const [g, eje, s] of [[iz, 'x', 1], [de, 'x', -1], [fo, 'z', 1]]) {
-    const largo = eje === 'x' ? W : D;
-    for (let i = 0; i < largo / 0.12; i++) {
-      const t = -largo / 2 + 0.06 + i * 0.12;
-      const b = new T.Mesh(new T.BoxGeometry(eje === 'x' ? 0.07 : 0.04, 1.25, eje === 'x' ? 0.04 : 0.07), madera()); b.castShadow = false;
-      if (g === iz) b.position.set(W / 2 + t, 0.63, -D / 2 + 0.03); else if (g === de) b.position.set(W / 2 + t, 0.63, D / 2 - 0.03); else b.position.set(W - 0.03, 0.63, t);
-      g.add(b);
-    }
-  }
+  // Zócalo de listones de madera (siempre presente: es la sala). Un plano con textura por pared y un remate.
+  const zocalo = (g, largo, pos, rotY) => { plano(largo, 1.25, matTex('madera_listones', {color: '#6b4a33', rough: 0.6, rep: [largo / 1.5, 1]}), pos, [0, rotY, 0], g);
+    const r = caja(rotY === 0 || rotY === Math.PI ? largo : 0.06, 0.05, rotY === 0 || rotY === Math.PI ? 0.06 : largo, madera(), pos[0], 1.27, pos[2], g); r.castShadow = false; };
+  zocalo(iz, W - 3.2, [W / 2 + 1.6, 0.63, -D / 2 + 0.03], 0);
+  zocalo(de, W - 3.2, [W / 2 + 1.6, 0.63, D / 2 - 0.03], Math.PI);
+  zocalo(fo, D, [W - 0.03, 0.63, 0], -Math.PI / 2);
   // Pantalla de proyección en la pared frontal y luminarias en el techo
   caja(0.06, 2.6, 4.6, mat('#e9ecef', 0.5), 0.05, 2.6, 0.6, fr);
   caja(0.04, 2.8, 4.8, mat('#15181c', 0.6), 0.02, 2.6, 0.6, fr);
   for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) caja(1.2, 0.05, 0.25, new T.MeshStandardMaterial({color: '#fff5e0', emissive: '#ffe9c4', emissiveIntensity: 1.2}), 4 + i * 3.5, H - 0.03, -2 + j * 4, te);
 
   // Escenario con atril
-  caja(3.2, 0.5, D - 1, mat('#4a3526', 0.6), 1.6, 0.25, 0, v.scene);
-  caja(3.22, 0.04, D - 0.98, mat('#2a1d14', 0.4), 1.6, 0.52, 0, v.scene);
+  caja(3.2, 0.5, D - 1, mat('#2a1d14', 0.6), 1.6, 0.25, 0, v.scene);
+  caja(3.22, 0.04, D - 0.98, matTex('tarima', {color: '#4a3526', rough: 0.45, rep: [1.6, (D - 1) / 2]}), 1.6, 0.52, 0, v.scene);
   const atril = new T.Group(); atril.position.set(1.9, 0.5, -1.4); atril.rotation.y = -0.25; v.scene.add(atril);
   caja(0.45, 1.05, 0.6, madera(), 0, 0.53, 0, atril);
   const tapa = caja(0.55, 0.04, 0.68, mat('#3a2a1e', 0.5), 0.05, 1.1, 0, atril); tapa.rotation.z = -0.3;
@@ -83,8 +80,8 @@ if (has3D) {
   const capsula = new T.Mesh(new T.CylinderGeometry(0.015, 0.012, 0.07, 10), mat('#1b1e22', 0.4, 0.6)); capsula.position.set(0.37, 1.47, 0.15); capsula.rotation.z = 1.2; atril.add(capsula);
 
   // Butacas en filas con pasillo central
-  const n = 9 * 14, asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), mat('#3b4a63', 0.95), n);
-  const respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.62, 0.5), mat('#3b4a63', 0.95), n);
+  const n = 9 * 14, asiento = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.1, 0.5), matTex('tela_butaca', {color: '#3b4a63', rough: 0.95}), n);
+  const respaldo = new T.InstancedMesh(new T.BoxGeometry(0.08, 0.62, 0.5), matTex('tela_butaca', {color: '#3b4a63', rough: 0.95}), n);
   const brazos = new T.InstancedMesh(new T.BoxGeometry(0.5, 0.06, 0.06), mat('#1f232a', 0.6, 0.3), n * 2);
   const pie = new T.InstancedMesh(new T.BoxGeometry(0.06, 0.42, 0.06), mat('#1f232a', 0.6, 0.3), n);
   const o = new T.Object3D(); let k = 0;
@@ -105,13 +102,10 @@ if (has3D) {
 
   // Acondicionamiento (solo visual; el nivel lo dan los datos): cortinas de terciopelo y paneles con grosor
   S.cortinas = []; S.paneles = [];   // listas (no grupos): cada objeto cuelga de su pared
-  const tel = [mat('#5b2430', 0.98), mat('#4a1d27', 0.98)];
-  for (const [g, z, s] of [[iz, -D / 2, 1], [de, D / 2, -1]]) {
-    const c = new T.Group(); g.add(c); S.cortinas.push(c);
-    for (let i = 0; i < 70; i++) { const p = plano(0.15, H - 1.5, tel[i % 2], [3.4 + i * 0.13, 1.4 + (H - 1.5) / 2 - 0.1, z + s * (0.1 + (i % 2) * 0.06)], [0, s > 0 ? 0 : Math.PI, 0], c); p.material.side = T.DoubleSide; }
-  }
-  { const c = new T.Group(); fo.add(c); for (let i = 0; i < 70; i++) { const p = plano(0.15, H - 0.4, tel[i % 2], [W - 0.1 - (i % 2) * 0.06, (H - 0.4) / 2 + 0.2, -D / 2 + 0.5 + i * 0.13], [0, -Math.PI / 2, 0], c); p.material.side = T.DoubleSide; } S.cortinas.push(c); }
-  const tejido = mat('#5d6d7e', 1), marco = mat('#1e2329', 0.7);
+  const terciopelo = largo => matTex('terciopelo', {color: '#4a1d27', rough: 0.98, rep: [largo / 2.5, 1], lado: T.DoubleSide});
+  for (const [g, z, rot] of [[iz, -D / 2 + 0.12, 0], [de, D / 2 - 0.12, Math.PI]]) { const c = new T.Group(); g.add(c); S.cortinas.push(c); plano(W - 3.6, H - 1.5, terciopelo(W - 3.6), [W / 2 + 1.7, 1.35 + (H - 1.5) / 2, z], [0, rot, 0], c); }
+  { const c = new T.Group(); fo.add(c); S.cortinas.push(c); plano(D - 0.4, H - 0.4, terciopelo(D - 0.4), [W - 0.12, (H - 0.4) / 2 + 0.2, 0], [0, -Math.PI / 2, 0], c); }
+  const tejido = matTex('tela_panel', {color: '#5d6d7e', rough: 1}), marco = mat('#1e2329', 0.7);
   const panel = (g, x, y, z, rotY) => { const p = new T.Group(); p.position.set(x, y, z); p.rotation.y = rotY; caja(1.2, 1.5, 0.1, marco, 0, 0, 0, p); caja(1.12, 1.42, 0.11, tejido, 0, 0, 0.01, p); g.add(p); S.paneles.push(p); };
   for (let i = 0; i < 6; i++) { panel(iz, 3.6 + i * 1.7, 2.4, -D / 2 + 0.08, 0); panel(de, 3.6 + i * 1.7, 2.4, D / 2 - 0.08, Math.PI); }
   for (let i = 0; i < 4; i++) panel(fo, W - 0.08, 2.4, -3.6 + i * 2.4, -Math.PI / 2);

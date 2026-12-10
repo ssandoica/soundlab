@@ -95,6 +95,26 @@ export function texturaOpcional(nombre, respaldo, {repetir = null} = {}) {
 }
 const manifiesto = fetch(new URL('manifest.json', BASE_TEX)).then(r => r.ok ? r.json() : []).then(j => Array.isArray(j) ? j : (j.texturas || [])).catch(() => []);
 let _visor = null;
+// Material con textura de color de texturas/ (si está en el manifiesto). Mientras no llega, o si no
+// existe, usa el color plano de respaldo. rep: repeticiones [u, v] sobre la cara (1 = la textura una vez).
+const _imgs = new Map();
+function imagen(nombre) {
+  if (!_imgs.has(nombre)) _imgs.set(nombre, manifiesto.then(lista => new Promise(ok => {
+    const f = lista.find(x => x === nombre + '_color.webp' || x.startsWith(nombre + '_color.')); if (!f) return ok(null);
+    const img = new Image(); img.onload = () => ok(img); img.onerror = () => ok(null); img.src = new URL(f, BASE_TEX).href;
+  })));
+  return _imgs.get(nombre);
+}
+export function matTex(nombre, {color = '#888', rough = 0.85, metal = 0, rep = [1, 1], lado = T.FrontSide} = {}) {
+  const m = new T.MeshStandardMaterial({color, roughness: rough, metalness: metal, side: lado});
+  imagen(nombre).then(img => {
+    if (!img) return;
+    const t = new T.CanvasTexture(img); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep);
+    t.anisotropy = _visor ? _visor.renderer.capabilities.getMaxAnisotropy() : 1;
+    m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; if (_visor) _visor.pedir();
+  });
+  return m;
+}
 
 // ---------- Texturas procedurales (respaldo; sin imágenes externas) ----------
 function lienzo(w, h, pintar) { const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
@@ -107,14 +127,14 @@ export function terreno(v, {tam = 700, centro = [40, 0]} = {}) {
     for (let i = 0; i < 9000; i++) { const l = 30 + azar() * 28, s = 22 + azar() * 18; c.fillStyle = `hsl(${95 + azar() * 25} ${s}% ${l * 0.55}%)`; c.fillRect(azar() * w, azar() * h, 2 + azar() * 3, 2 + azar() * 3); }
     for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(70,62,45,.25)'; c.beginPath(); c.ellipse(azar() * w, azar() * h, 10 + azar() * 30, 6 + azar() * 16, azar() * 3, 0, 7); c.fill(); }
   });
-  tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(tam / 18, tam / 18);
+  tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(tam / 8, tam / 8);   // una repetición cada 8 m
   const op = texturaOpcional('hierba', tex, {repetir: true});
   const m = new T.MeshStandardMaterial({map: tex, roughness: 1}); op.materiales.push(m);
   const suelo = new T.Mesh(new T.PlaneGeometry(tam, tam), m); suelo.rotation.x = -Math.PI / 2; suelo.position.set(centro[0], -0.01, centro[1]);
   suelo.receiveShadow = true; v.scene.add(suelo); return suelo;
 }
 const texRejilla = () => lienzo(64, 64, (c, w, h) => { c.fillStyle = '#2c3138'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1d22'; for (let y = 2; y < h; y += 4) for (let x = (y % 8 ? 2 : 4); x < w; x += 4) c.fillRect(x, y, 2, 2); });
-let _rejilla; const matRejilla = () => { if (!_rejilla) { const t = texRejilla(), op = texturaOpcional('rejilla', t); _rejilla = new T.MeshStandardMaterial({map: t, roughness: 0.95}); op.materiales.push(_rejilla); } return _rejilla; };
+let _rejilla; const matRejilla = () => (_rejilla ||= matTex('rejilla', {color: '#2a2e35', rough: 0.95, rep: [3, 1]}));
 
 // ---------- Tubos instanciados (truss, barandillas, patas): una sola llamada de dibujo ----------
 export class Tubos {
@@ -148,15 +168,15 @@ export function escenario(v, {ancho = 20, fondo = 11, altoTarima = 1.5, altoCubi
   const g = new T.Group(), tub = new Tubos(0.03);
   const x0 = x - fondo / 2, x1 = x + fondo / 2, z0 = -ancho / 2, z1 = ancho / 2, top = altoCubierta;
   caja(fondo, altoTarima, ancho, mat(COLOR.tarima, 0.9), x, altoTarima / 2, 0, g);
-  caja(fondo + 0.2, 0.08, ancho + 0.2, mat('#2a2522', 0.7), x, altoTarima + 0.04, 0, g);           // suelo de escenario
-  caja(0.3, altoCubierta - 1, ancho - 1, mat(COLOR.telon, 1), x - fondo / 2 + 0.4, altoTarima + (altoCubierta - 1) / 2, 0, g); // telón de fondo
+  caja(fondo + 0.2, 0.08, ancho + 0.2, matTex('tarima', {color: '#2a2522', rough: 0.7, rep: [fondo / 2, ancho / 2]}), x, altoTarima + 0.04, 0, g);   // suelo de escenario
+  caja(0.3, altoCubierta - 1, ancho - 1, matTex('telon', {color: COLOR.telon, rough: 1, rep: [ancho / 8, 1]}), x - fondo / 2 + 0.4, altoTarima + (altoCubierta - 1) / 2, 0, g); // telón de fondo
   for (const s of [-1, 1]) caja(2.2, altoCubierta - 4, 0.06, mat('#262b33', 1), x1 - 1.4, altoCubierta / 2 + 0.5, s * (ancho / 2 - 0.6), g); // patas de telón laterales
   for (const [xx, zz] of [[x0, z0], [x0, z1], [x1, z0], [x1, z1]]) tub.truss([xx, 0, zz], [xx, top, zz], 0.4, 0.5);   // torres
   tub.truss([x0, top, z0], [x1, top, z0], 0.4).truss([x0, top, z1], [x1, top, z1], 0.4)
      .truss([x1, top, z0], [x1, top, z1], 0.4).truss([x0, top, z0], [x0, top, z1], 0.4)
      .truss([x - 1, top - 0.1, z0], [x - 1, top - 0.1, z1], 0.3);                                     // cubierta y barra intermedia
   tub.construir(g);
-  const lona = new T.Mesh(new T.BoxGeometry(fondo + 1.6, 0.12, ancho + 1.6), mat(COLOR.lona, 0.95));
+  const lona = new T.Mesh(new T.BoxGeometry(fondo + 1.6, 0.12, ancho + 1.6), matTex('lona', {color: COLOR.lona, rough: 0.95, rep: [4, 7]}));
   lona.position.set(x - 0.2, top + 0.6, 0); lona.rotation.z = -0.06; lona.castShadow = true; g.add(lona);
   for (const s of [-1, 1]) { const pl = caja(1.6, 0.1, 1.6, mat(COLOR.aceroOsc, 0.6, 0.5), x1, 0.05, s * ancho / 2, g); pl.castShadow = false; }  // bases
   v.scene.add(g);
