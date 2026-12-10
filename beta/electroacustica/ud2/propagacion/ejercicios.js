@@ -1,5 +1,5 @@
 // SoundLab · UD2 · Generador de propagación y distancia crítica.
-// PPTX REV10: EJ. 13–15, 31–33, 51–62, 64, 66. Sin fórmulas nuevas.
+// PPTX REV10: EJ. 13–15, 31–33, 51–64, 66, 69; diap. 76–77 (Dc cualitativa). Sin fórmulas nuevas.
 import * as F from './fisica.js';
 export const LEVELS=[{id:1,label:'Básico'},{id:2,label:'Intermedio'},{id:3,label:'Avanzado'}];
 const PI=3.1416;
@@ -33,6 +33,20 @@ function distance(r,level,compare){
  const st=(compare?'Una fuente puntual y otra lineal ideal dan ':'Una fuente '+(types[0]==='point'?'puntual':'lineal ideal')+' da ')+L+' dB SPL a '+fmt(d1)+' m. ¿Qué nivel '+(compare?'da cada una':'da')+' a '+fmt(d2)+' m? '+(level===1?'Usa la regla aproximada por duplicación.':'Utiliza la ley de distancia.');
  const subst=types.map(s=>{const c=s==='point'?20:10;return (s==='point'?'Puntual':'Lineal')+': '+L+' − '+(level===1?Math.log2(factor)+' × '+(c===20?6:3):c+' × log ('+fmt(d2)+' / '+fmt(d1)+') = '+L+' − '+fmt(L-fields.find(a=>a.id===s).shown));}).join('; ');
  return make(compare?'distance-compare':'distance','prop',level,compare||types[0]==='line'?(level===1?15:56):level===1?51:52,'Nivel frente a distancia',st,level===1?'Puntual: −6 dB / duplicación; lineal ideal: −3 dB / duplicación':types.map(s=>'ΔL = '+(s==='point'?20:10)+' · log (d₂ / d₁)').join('; ')+'; nivel final = nivel inicial − ΔL',subst,fields,compare?'La fuente lineal ideal pierde menos nivel con la distancia que la puntual.':types[0]==='point'?'En campo libre, una fuente puntual pierde aproximadamente 6 dB por duplicación de la distancia.':'La fuente lineal ideal pierde aproximadamente 3 dB por duplicación de la distancia.');
+}
+// EJ. 55: enunciado del PPTX con datos variables.
+function concertHouse(r){
+ const L=rand(96,108,r),d1=choice([15,20,25,30,40],r),factor=choice([4,5,6,8,10],r),d2=d1*factor;
+ const fields=['point','line'].map(s=>{
+  const c=s==='point'?20:10,ex=F.levelAtDistance(s,L,d1,d2),did=distanceT(c,L,d1,d2);
+  const approx=[4,8].includes(factor)?L-(s==='point'?6:3)*Math.log2(factor):null;
+  return field(s,s==='point'?'Puntual':'Lineal ideal','dB SPL',ex,round1(ex),[did,...(approx===null?[]:[approx])]);
+ });
+ const st='En un concierto al aire libre hay '+L+' dB SPL en la mesa de control, a '+d1+' m del escenario. La casa más cercana está a '+d2+' m. ¿Qué nivel le llega si el sistema se comporta como una fuente puntual? ¿Y si se comportara como una fuente lineal ideal?';
+ return make('concert-house','prop',2,55,'El concierto y la casa de al lado',st,
+ 'Puntual: ΔL = 20 · log (d₂ / d₁). Lineal: ΔL = 10 · log (d₂ / d₁)',
+ 'd₂ / d₁ = '+d2+' / '+d1+' = '+factor+'. Puntual: ΔL = 20 · log '+factor+' ≈ '+fmt(L-fields[0].shown,1)+' dB → '+L+' − '+fmt(L-fields[0].shown,1)+'. Lineal: ΔL = 10 · log '+factor+' ≈ '+fmt(L-fields[1].shown,1)+' dB → '+L+' − '+fmt(L-fields[1].shown,1),
+ fields,'La fuente puntual pierde el doble de nivel que la lineal ideal para la misma relación de distancias. En la realidad el viento y la temperatura pueden modificar el resultado por refracción (apartado 2.6.4).');
 }
 function inverse(r){
  const L=rand(90,110,r),d=choice([2,5,10,15],r),loss=choice([6,8,10,12,16,20],r),target=L-loss,v=t2(d*t2(10**t2(loss/20)));
@@ -71,23 +85,83 @@ function chain(r){
  field('swl','Lw','dB SWL',lw,t2(10*logT(w/1e-12))),field('intensity','I','W/m²',i,it,[small(i)]),field('sil','LI','dB SIL',l,lt),field('far','Nivel lejano','dB SPL',far,ft,[l-12]),field('total','Nivel total','dB SPL',F.equalSourcesLevelDb(far,2),ft+3,[l-9,far+3])],'Cada apartado usa el resultado anterior. En campo libre SIL y SPL prácticamente coinciden.');
 }
 function sum(r,level){
- const a=rand(65,90,r),b=level===1?a:a-choice([2,3,5,8,10],r),n=level===1?choice([2,4,10],r):2;
+ const a=rand(65,90,r),b=level===1?a:a-choice([2,3,5,8,10],r),n=2;
  const ex=level===1?F.equalSourcesLevelDb(a,n):F.sumEnergyLevelsDb([a,b]),v=level===1?a+(n===2?3:n===4?6:10):totalT(a,b);
  return make('sum','dc',level,level===1?(n===2?60:62):61,'Suma de niveles',level===1?n+' fuentes iguales no coherentes producen '+a+' dB SPL cada una. Calcula el nivel total.':'En un punto llegan '+a+' y '+b+' dB SPL de dos contribuciones no coherentes. Calcula el nivel total.',level===1?'L = L₁ + 10 · log N':'L = 10 · log (10^(L₁/10) + 10^(L₂/10))',level===1?'L = '+a+' + 10 × log '+n:'L = 10 × log (10^('+a+' / 10) + 10^('+b+' / 10))',[field('total','Nivel total','dB SPL',ex,v,[],[{value:level===1?a*n:a+b,feedback:'No se suman los dB directamente: se suman energías.'}])],'Dos contribuciones iguales no coherentes añaden aproximadamente 3 dB.');
 }
+// EJ. 62: tres apartados con nivel de partida variable.
+function equalSeveral(r){
+ const L=rand(65,90,r),a=F.equalSourcesLevelDb(L,4),b=F.equalSourcesLevelDb(L,10);
+ return make('equal-several','dc',1,62,'Varias fuentes iguales',
+ 'a) Cuatro altavoces iguales (no coherentes) dan '+L+' dB SPL cada uno en un punto. ¿Qué nivel total hay? b) ¿Y si fueran diez? c) ¿Cuántas fuentes iguales hacen falta para subir 10 dB?',
+ 'L_total = L₁ + 10 · log N',
+ 'a) '+L+' + 10 · log 4 ≈ '+L+' + 6. b) '+L+' + 10 · log 10 = '+L+' + 10. c) 10 · log N = 10 → log N = 1 → N = 10',
+ [field('four','a) Nivel con cuatro','dB SPL',a,L+6),field('ten','b) Nivel con diez','dB SPL',b,L+10),{...field('count','c) Número de fuentes','fuentes',10),kind:'count'}],
+ 'Cuatro fuentes es doblar dos veces (+3 y +3). Para subir 10 dB hacen falta diez fuentes iguales.');
+}
+// EJ. 63: diferencias de 4 y 7 dB, como el PPTX.
+function threeDistinct(r){
+ const a=rand(76,98,r),b=a-4,c=a-7,levels=[a,b,c];
+ const ex=F.sumEnergyLevelsDb(levels),v=Math.round(ex),did=t2(10*logT(levels.reduce((s,L)=>s+10**t2(L/10),0)));
+ const n=levels.map(L=>10**(L/10));
+ return make('three-distinct','dc',2,63,'Tres fuentes distintas',
+ 'En un punto llegan tres sonidos no coherentes de '+a+' dB, '+b+' dB y '+c+' dB. ¿Qué nivel total hay? Resuélvelo con la fórmula y compruébalo con la tabla.',
+ 'L = 10 · log (10^(L₁/10) + 10^(L₂/10) + 10^(L₃/10))',
+ 'L = 10 · log (10^'+fmt(a/10)+' + 10^'+fmt(b/10)+' + 10^'+fmt(c/10)+') = 10 · log ('+n.map(x=>fmt(Math.round(x),0)).join(' + ')+'). Con la tabla: '+a+' y '+b+' se llevan 4 dB → '+a+' + 1,5 = '+fmt(a+1.5)+'; '+fmt(a+1.5)+' y '+c+' se llevan 8,5 dB → algo más de 0,4 → unos '+v,
+ [field('total','Nivel total','dB',ex,v,[did,round1(ex),a+1.9,a+2],[{value:a+b+c,feedback:'No se suman los dB directamente: se suman energías.'}])],
+ 'Con la tabla se suman de dos en dos: primero las dos más fuertes, y al resultado se le suma la tercera. La fuente 7 dB por debajo de la más fuerte apenas aporta medio decibelio.');
+}
+// EJ. 69: dos fuentes puntuales iguales no coherentes, B al doble de distancia.
+function differentDistances(r){
+ const a=rand(76,98,r),d1=choice([2,3,4,5,6,8,10],r),d2=d1*2;
+ const b=F.levelAtDistance('point',a,d1,d2),ba=a-6,ex=F.sumEnergyLevelsDb([a,b]),formula=F.sumEnergyLevelsDb([a,ba]);
+ return make('different-distances','dc',3,69,'Dos altavoces a distinta distancia',
+ 'Un oyente está a '+d1+' m de un altavoz A, que le da '+a+' dB SPL. Hay un altavoz B igual al A, con el mismo nivel y una señal distinta (no coherente), pero situado a '+d2+' m del oyente. ¿Qué nivel recibe el oyente con los dos sonando?',
+ 'Distancia: −6 dB al doblar. Suma: tabla de la diferencia de niveles; L = 10 · log (10^(L₁/10) + 10^(L₂/10))',
+ 'B a '+d2+' m: '+a+' − 6 = '+ba+' dB. A y B se llevan '+a+' − '+ba+' = 6 dB → según la tabla, se suma 1 dB al mayor: '+a+' + 1. Con la fórmula: 10 · log (10^'+fmt(a/10)+' + 10^'+fmt(ba/10)+') ≈ '+fmt(round1(formula),1)+' dB',
+ [field('total','Nivel total','dB SPL',ex,a+1,[formula,round1(formula),totalT(a,ba)],[{value:a+ba,feedback:'Suma las energías, no los dB. Primero calcula el nivel de B por distancia.'}])],
+ 'Aunque los dos altavoces son iguales, al estar B el doble de lejos le llega 6 dB menos, y una fuente 6 dB más floja solo suma aproximadamente 1 dB.');
+}
 function room(r,level,concept){
- const a=rand(75,90,r),loss=choice(level===3?[6,8,10,12,16,18]:[0,6,12,18],r),rev=a-loss,d=choice(level===3?[2,3,5,6,8]:[.5,1,2,4,8],r),x=F.roomAt({directAt1mDb:a,reverberantLevelDb:rev,distanceM:d});
- if(level===1){const kind=concept||choice(['gain','treatment','directivity'],r),delta=choice([3,6,9],r),labels={gain:'Aumentamos la ganancia '+delta+' dB.',treatment:'El acondicionamiento reduce el reverberante '+delta+' dB y no cambia el directo.',directivity:'Una fuente más directiva aumenta el directo en el eje '+delta+' dB y mantiene el reverberante.'},correct=kind==='gain'?'No cambia':'Aumenta';
- return make('dc-concept','dc',1,'2.5','¿Qué ocurre con la distancia crítica?',labels[kind]+' ¿Qué sucede con la distancia crítica?','En Dc: nivel directo = nivel reverberante.',kind==='gain'?'Los dos niveles aumentan por igual.':kind==='treatment'?'El reverberante baja; el directo tarda más en igualarlo.':'El directo es mayor en el eje; tarda más en igualar al reverberante.',[{id:'effect',label:'Distancia crítica',kind:'choice',unit:'',options:['Disminuye','No cambia','Aumenta'],exact:correct,shown:correct,alternatives:[],wrong:[]}],'La distancia crítica es el punto de igualdad de ambos campos.');}
- if(level===2)return make('dc-distance','dc',2,'2.5 + 53','Localiza la distancia crítica','A 1 m, el directo da '+a+' dB SPL. El reverberante da '+rev+' dB SPL en toda la sala ideal. Calcula la distancia crítica.','En Dc, directo = reverberante; d₂ = d₁ · 10^(ΔL / 20)','ΔL = '+a+' − '+rev+' = '+loss+' dB; d₂ = 1 × 10^('+loss+' / 20)',[field('dc','Dc','m',x.criticalDistanceM,t2(10**t2(loss/20)),[2**(loss/6)])],'El directo va perdiendo nivel mientras el reverberante permanece constante en el modelo.');
- const ld=distanceT(20,a,1,d),tot=totalT(ld,rev);
- return make('dc-levels','dc',3,'2.5 + 51–52 + 61','Directo, reverberante y total','A 1 m, el directo da '+a+' dB SPL y el reverberante constante '+rev+' dB SPL. Calcula el directo y el total a '+fmt(d)+' m y la distancia crítica.','ΔL = 20 · log (d₂ / d₁); L = 10 · log (10^(L₁/10) + 10^(L₂/10)); en Dc ambos campos son iguales.','Directo = '+a+' − 20 × log ('+fmt(d)+' / 1) = '+fmt(ld)+'; total = 10 × log (10^('+fmt(ld)+' / 10) + 10^('+rev+' / 10)); Dc: d₂ = 1 × 10^('+loss+' / 20)',[field('direct','Directo','dB SPL',x.directLevelDb,ld),field('total','Nivel total','dB SPL',x.totalLevelDb,tot,[F.sumEnergyLevelsDb([ld,rev]),totalT(x.directLevelDb,rev)]),field('dc','Dc','m',x.criticalDistanceM,t2(10**t2(loss/20)),loss%6===0?[2**(loss/6)]:[])],'A '+fmt(d)+' m '+(x.directLevelDb>rev?'predomina el directo':x.directLevelDb<rev?'predomina el reverberante':'ambos niveles coinciden')+'. El total se obtiene sumando energías en esa posición. En Dc, y solo allí en este modelo, el total supera cada contribución en unos 3 dB.');
+ if(level!==1)throw new RangeError('La distancia crítica solo se pregunta cualitativamente en REV10.');
+ const kind=concept||choice(['gain','treatment','directivity'],r),delta=choice([3,6,9],r),labels={gain:'Aumentamos la ganancia '+delta+' dB.',treatment:'El acondicionamiento reduce el reverberante '+delta+' dB y no cambia el directo.',directivity:'Una fuente más directiva aumenta el directo en el eje '+delta+' dB y mantiene el reverberante.'},correct=kind==='gain'?'No cambia':'Aumenta';
+ return make('dc-concept','dc',1,'Tema 2.1, diap. 76–77','¿Qué ocurre con la distancia crítica?',labels[kind]+' ¿Qué sucede con la distancia crítica?','En Dc: nivel directo = nivel reverberante.',kind==='gain'?'Los dos niveles aumentan por igual.':kind==='treatment'?'El reverberante baja; el directo tarda más en igualarlo.':'El directo es mayor en el eje; tarda más en igualar al reverberante.',[{id:'effect',label:'Distancia crítica',kind:'choice',unit:'',options:['Disminuye','No cambia','Aumenta'],exact:correct,shown:correct,alternatives:[],wrong:[]}],'La distancia crítica es el punto de igualdad de ambos campos.');
 }
 function subtract(r){
  const a=rand(76,95,r),b=a-choice([3,4,5,6,8,10],r),v=t2(10*logT(10**t2(a/10)-10**t2(b/10)));
  return make('subtract','dc',3,64,'Separa las contribuciones','El sonómetro marca '+a+' dB SPL con una máquina encendida y '+b+' dB SPL con ella apagada (ruido de fondo). Calcula el nivel de la máquina sola.','L₁ = 10 · log (10^(Ltotal/10) − 10^(L₂/10))','L₁ = 10 × log (10^('+a+' / 10) − 10^('+b+' / 10))',[field('source','Nivel de la máquina','dB SPL',F.subtractEnergyLevelsDb(a,b),v,[],[{value:a-b,feedback:'Restar los dB no da el nivel de la máquina; hay que restar energías.'}])],'La resta se realiza sobre energías.');
 }
-const banks={prop:{1:[r=>intensity(r,1,false),r=>distance(r,1,true),r=>distance(r,1,false),r=>power(r,1),r=>swl(r,1)],2:[r=>intensity(r,2,true),r=>distance(r,2,true),r=>distance(r,2,false),r=>power(r,2)],3:[inverse,r=>swl(r,3),chain,distancePower]},dc:{1:[r=>room(r,1,'gain'),r=>room(r,1,'treatment'),r=>room(r,1,'directivity'),r=>sum(r,1),r=>sum(r,1),r=>sum(r,1)],2:[r=>room(r,2),r=>sum(r,2)],3:[r=>room(r,3),subtract]}};
+// Bloque 2: solo intensidad, duplicaciones y comprensión cualitativa.
+function duplication(r,level,compare=true){
+ const d1=choice([5,10,15,20],r),n=level===1?1:choice(level===2?[2,3]:[2,3,4],r),d2=d1*2**n,L=rand(85,110,r);
+ const types=compare?['point','line']:[choice(['point','line'],r)],fields=types.map(s=>{const loss=n*(s==='point'?6:3);return field(s,s==='point'?'Puntual':'Lineal ideal','dB SPL',L-loss,L-loss,[F.levelAtDistance(s,L,d1,d2)])});
+ return make('duplication','prop',level,15,'Nivel frente a distancia',(compare?'Dos fuentes ideales, una puntual y otra lineal, dan ':'Una fuente '+(types[0]==='point'?'puntual':'lineal ideal')+' da ')+L+' dB SPL a '+d1+' m. Calcula el nivel a '+d2+' m mediante duplicaciones.',
+ 'Puntual: −6 dB por duplicación. Lineal ideal: −3 dB por duplicación.',
+ d1+' → '+Array.from({length:n},(_,i)=>d1*2**(i+1)).join(' → ')+' m; '+n+' duplicación'+(n===1?'':'es')+'. '+types.map(s=>(s==='point'?'Puntual':'Lineal')+': '+L+' − '+n+' × '+(s==='point'?6:3)).join('; '),fields,'La fuente lineal ideal pierde menos nivel con la distancia. Un array real no conserva este comportamiento indefinidamente.');
+}
+function intensityRatio(r,level){
+ const line=choice([true,false],r),factor=choice([2,4,8],r),d=rand(2,10,r),divisor=line?factor:factor**2;
+ const opts=[String(divisor),String(line?factor**2:factor),'No cambia'];if(r()<.5)[opts[0],opts[1]]=[opts[1],opts[0]];
+ return make('int-ratio','prop',level,14,'Reparto de energía','Una fuente '+(line?'lineal ideal':'puntual ideal')+' emite potencia constante. Pasamos de '+d+' a '+d*factor+' m. ¿Entre cuánto se divide la intensidad?',
+ line?'I ∝ 1/r':'I ∝ 1/r²',factor+(line?'':'²')+' = '+divisor,[{id:'ratio',label:'Divisor de intensidad',kind:'choice',unit:'',options:opts,exact:String(divisor),shown:String(divisor),alternatives:[],wrong:[]}],'Al alejarse, la misma potencia se reparte sobre una superficie mayor.');
+}
+function dcSituation(r,level){
+ const cases=[
+ ['Una voz se graba muy cerca de su fuente, dentro de la distancia crítica. ¿Qué predomina?',['El directo','El reverberante','Ambos por igual'],0,'Dentro de la distancia crítica predomina el sonido directo.'],
+ ['Un micrófono se coloca mucho más allá de la distancia crítica. ¿Qué predomina?',['El directo','El reverberante','Ambos por igual'],1,'Lejos de la fuente, el campo reverberante domina.'],
+ ['En una sala, las curvas de nivel directo y reverberante se cruzan. ¿Qué representa ese punto?',['Distancia crítica','Máximo de reverberación','Ausencia de sonido'],0,'En la distancia crítica ambos campos tienen el mismo nivel.'],
+ ['Queremos mejorar la claridad de una voz captada en una sala reverberante. ¿Qué acción es adecuada?',['Acercar el micrófono','Alejar el micrófono','Subir por igual el nivel de ambos campos'],0,'Acercar el micrófono aumenta la proporción de directo.'],
+ ['Un oyente está fuera de la distancia crítica de su altavoz. ¿Qué actuación puede ayudar?',['Acercar un altavoz al oyente','Aumentar solo el volumen del mismo sistema','Añadir superficies reflectantes'],0,'Acercar el altavoz favorece la relación entre directo y reverberante.'],
+ ['Queremos captar deliberadamente el ambiente de una sala. ¿Dónde conviene situar un micrófono?',['Muy cerca de la fuente','Más allá de la distancia crítica','Siempre justo en la distancia crítica'],1,'Una posición alejada favorece la captación del ambiente.']
+ ];
+ const q=choice(cases,r);return make('dc-situation','dc',level,'','Escucha y campo sonoro',q[0],'En Dc: directo = reverberante.','Compara la contribución de ambos campos.',[{id:'effect',label:'Respuesta',kind:'choice',unit:'',options:q[1],exact:q[1][q[2]],shown:q[1][q[2]],alternatives:[],wrong:[]}],q[3]);
+}
+const banks={
+ prop:{1:[r=>intensity(r,1,false),r=>duplication(r,1,false),r=>intensityRatio(r,1)],2:[r=>intensity(r,2,true),r=>duplication(r,2),r=>intensityRatio(r,2)],3:[r=>intensity(r,3,true),r=>duplication(r,3),r=>intensityRatio(r,3)]},
+ dc:{1:[r=>room(r,1,'gain'),r=>room(r,1,'treatment'),r=>room(r,1,'directivity'),r=>dcSituation(r,1)],2:[r=>dcSituation(r,2)],3:[r=>dcSituation(r,3)]},
+ // Reservados para el futuro laboratorio de decibelios. No accesibles desde prop/dc.
+ db:{1:[r=>power(r,1),r=>swl(r,1),r=>sum(r,1),equalSeveral],2:[r=>distance(r,2,true),r=>distance(r,2,false),r=>power(r,2),concertHouse,r=>sum(r,2),threeDistinct],3:[inverse,r=>swl(r,3),chain,distancePower,differentDistances,subtract]}
+};
 export function generateExercise(lab,level,rng=Math.random){const key=lab==='festival'||lab==='lab-prop'?'prop':lab==='sala'||lab==='lab-dc'?'dc':lab;const bank=banks[key]?.[Number(level)];if(!bank)throw new RangeError('Laboratorio o nivel desconocido');return choice(bank,rng)(rng);}
 // Locale es-ES: 1.000 = mil, 0.123 = decimal, 1.5 = decimal;
 // la mantisa científica admite punto decimal. El campo determina unidades admitidas.
@@ -123,8 +197,9 @@ export function parseAnswer(raw, expectedUnit){
  const n=Number(s)*scale;return Number.isFinite(n)?n:NaN;
 }
 export function checkAnswer(a,raw){
- if(a.kind==='choice'){const ok=raw===a.exact;return {ok,feedback:ok?'Correcto.':'Revisa cómo se desplazan las curvas del directo y del reverberante.'};}
- const n=parseAnswer(raw,a.unit);if(!Number.isFinite(n))return {ok:false,feedback:'Introduce un número válido. Puedes usar coma decimal o notación científica.'};
+ if(a.kind==='choice'){const ok=raw===a.exact;return {ok,feedback:ok?'Correcto.':'Revisa el fenómeno descrito y compara las opciones.'};}
+ const n=parseAnswer(a.kind==='count'&&typeof raw==='string'?raw.trim().replace(/\s*fuentes?$/i,''):raw,a.unit);if(!Number.isFinite(n))return {ok:false,feedback:'Introduce un número válido. Puedes usar coma decimal o notación científica.'};
+ if(a.kind==='count'){const ok=Number.isInteger(n)&&n===a.exact;return {ok,feedback:ok?'Correcto.':'El número de fuentes debe ser un entero. Despeja N en la fórmula.'};}
  const refs=[a.exact,a.shown,parseAnswer(display(a),a.unit),...(a.alternatives||[])].filter(Number.isFinite);
  const close=(x,y)=>a.kind==='db'?Math.abs(x-y)<=.050000001:Math.abs(x-y)<=Math.max(Math.abs(y)*.01,1e-12);
  let ok=refs.some(v=>close(n,v));if(!ok&&a.kind==='linear'&&n!==0)for(let k=2;k<=6;k++)if(n===Number(a.exact.toPrecision(k))){ok=true;break;}

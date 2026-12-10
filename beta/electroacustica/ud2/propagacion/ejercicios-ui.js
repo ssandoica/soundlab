@@ -24,8 +24,7 @@ export function montarEjercicios(host, lab) {
   function nuevo() {
     ej = generateExercise(lab, nivel); eleccion = {};
     $('.ex-t').textContent = ej.title;
-    $('.ex-ref').textContent = ej.reference !== undefined ? 'Como el EJ. ' + ej.reference + ' de los apuntes del Tema 2.1' : '';
-    if (typeof ej.reference === 'string' && !/^\d+$/.test(ej.reference)) $('.ex-ref').textContent = 'Apuntes: ' + ej.reference;
+    $('.ex-ref').textContent = '';   // sin alusiones a ejercicios de los apuntes (decisión de Sergio)
     $('.ex-st').textContent = ej.statement;
     $('.ex-fields').innerHTML = ej.fields.map(f => f.kind === 'choice'
       ? `<div class="ex-f"><span class="ex-lbl">${esc(f.label)}</span><div class="qopts ex-choice" data-f="${f.id}" role="group" aria-label="${esc(f.label)}">${f.options.map(o => `<button class="qopt" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div></div>`
