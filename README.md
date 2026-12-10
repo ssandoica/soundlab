@@ -1,12 +1,15 @@
-# Capturas · maqueta 3D del festival (beta cec4330)
+# Capturas · propagación y distancia crítica (beta 3f738c4)
 
 Chromium sin GPU (SwiftShader), Playwright. Sin errores de consola.
 
 | Vista | Captura |
 |---|---|
-| Perspectiva, fuente puntual, igual nivel | ![](desk-persp.png) |
-| Line array, memorias A (25,6 m) y B (56,4 m) | ![](desk-line.png) |
-| Planta, line array | ![](desk-planta.png) |
-| Corte, igual potencia | ![](desk-corte-pot.png) |
-| Móvil 390 px | ![](mobile.png) |
-| Escenario de cerca, line array | ![](stage.png) |
+| Sala, sin tratar, escritorio completo | ![](sala-d.png) |
+| Sala, con cortinas | ![](sala-cort.png) |
+| Sala, tratada | ![](sala-tratada.png) |
+| Sala, móvil 390 px | ![](sala-m.png) |
+| Festival, puntual | ![](desk-persp.png) |
+| Festival, lineal ideal con A/B | ![](desk-line.png) |
+| Festival, encuadre móvil | ![](fest-m.png) |
+| Ejercicios integrados (festival, nivel intermedio) | ![](ex-fest.png) |
+| Escenario de cerca | ![](stage.png) |
