@@ -3,7 +3,7 @@
    {v, nombre, bpm 60..180, compases 4|8, escala {on, tonica 0..11, tipo},
     pistas: [6 × {nombre, tipo: 'percusion'|'melodica', instr, notas: [{p, l, m, vel, eco, rev}],
                   vol (dB), pan, mute, solo, eco, rev}],
-    eco {sub, fb, filtro, retorno}, muelle {retorno}, master (dB)}
+    eco {sub, fb, filtro, retorno}, muelle {retorno}, master (dB; −60 = cerrado), filtro {tipo, hz} (filtro general)}
    p: paso de inicio (semicorcheas desde el principio), l: duración en pasos, m: nota MIDI
    (en percusión, null = la nota propia del instrumento). eco/rev: envío de ese golpe (0..1). */
 import * as D from './datos.js';
@@ -24,7 +24,7 @@ export function nuevo(nombre = 'Mi proyecto') {
   return {v: VERSION, nombre, bpm: 90, compases: 4, escala: {on: false, tonica: 0, tipo: 'menor'},
     pistas: [pista('Bombo', 'percusion', preset('bombo')), pista('Caja', 'percusion', preset('caja')), pista('Charles', 'percusion', preset('charles')),
       pista('Bajo', 'melodica', preset('bajo')), pista('Acordes', 'melodica', preset('organo')), pista('Melodía', 'melodica', preset('lead'))],
-    eco: {sub: '1/4', fb: 0.43, filtro: 4300, retorno: -12}, muelle: {retorno: -15}, master: 0};
+    eco: {sub: '1/4', fb: 0.43, filtro: 4300, retorno: -12}, muelle: {retorno: -15}, master: 0, filtro: {tipo: 'off', hz: 800}};
 }
 
 export function normalizar(o) {
@@ -34,7 +34,8 @@ export function normalizar(o) {
     bpm: Math.round(N(o.bpm, 90, BPM_MIN, BPM_MAX)), compases: N(o.compases, 4, 1, 8) > 4 ? 8 : 4,
     escala: {on: !!(o.escala && o.escala.on === true), tonica: Math.round(N(o.escala && o.escala.tonica, 0, 0, 11)), tipo: o.escala && ESCALAS[o.escala.tipo] ? o.escala.tipo : 'menor'},
     eco: {sub: ['1/16', '1/8', '1/8.', '1/4', '1/4.', '1/2'].includes(o.eco && o.eco.sub) ? o.eco.sub : '1/4', fb: N(o.eco && o.eco.fb, .43, 0, .95), filtro: N(o.eco && o.eco.filtro, 4300, 200, 12000), retorno: N(o.eco && o.eco.retorno, -12, -60, 6)},
-    muelle: {retorno: N(o.muelle && o.muelle.retorno, -15, -60, 6)}, master: N(o.master, 0, -60, 6)};
+    muelle: {retorno: N(o.muelle && o.muelle.retorno, -15, -60, 6)}, master: N(o.master, 0, -60, 6),
+    filtro: {tipo: ['off', 'paso-bajo', 'paso-alto'].includes(o.filtro && o.filtro.tipo) ? o.filtro.tipo : 'off', hz: N(o.filtro && o.filtro.hz, 800, 60, 12000)}};
   const total = r.compases * PASOS;
   r.pistas = Array.from({length: PISTAS}, (_, i) => {
     const p = o.pistas[i], d = b.pistas[i];
@@ -91,7 +92,7 @@ const repetir = (f, compases) => Array.from({length: compases}, (_, c) => f(c)).
 
 function ejemploDub() {
   const p = nuevo('Dub en Sol menor'); p.bpm = 76; p.escala = {on: true, tonica: 7, tipo: 'menor'};
-  p.eco = {sub: '1/8.', fb: 0.55, filtro: 2800, retorno: -9}; p.muelle = {retorno: -12};
+  p.eco = {sub: '1/8.', fb: 0.55, filtro: 2800, retorno: -9}; p.muelle = {retorno: -12}; p.master = -3;
   const [bombo, caja, charles, bajo, skank, sirena] = p.pistas;
   bombo.notas = repetir(c => golpes([c * 16 + 8]), 4);                                    // "one drop": bombo y caja en el tercer tiempo
   caja.instr = real('caja'); caja.nombre = 'Caja'; caja.rev = 0.25;
@@ -140,7 +141,7 @@ function ejemploElectronica() {
 }
 function ejemploClasica() {
   const p = nuevo('Pieza para piano y violín'); p.bpm = 80; p.escala = {on: true, tonica: 0, tipo: 'mayor'};
-  p.eco = {sub: '1/4', fb: 0.2, filtro: 3000, retorno: -40}; p.muelle = {retorno: -20};
+  p.eco = {sub: '1/4', fb: 0.2, filtro: 3000, retorno: -40}; p.muelle = {retorno: -20}; p.master = 5;
   p.pistas = [
     pista('Bajo', 'melodica', real('piano'), [...frase('C3:0:16', 0), ...frase('A2:0:16', 1), ...frase('F2:0:16', 2), ...frase('G2:0:16', 3)], {vol: 0, rev: .3}),
     pista('Arpegio', 'melodica', real('piano'), repetir(c => {

@@ -19,7 +19,7 @@ const EK = Math.exp(-K);
 const NIVEL_VOZ = 0.32;            // margen para polifonía; el limitador protege la salida
 const R_MIN = 0.005;
 
-const S = {ctx: null, entrada: null, vol: null, lim: null, ana: null, voces: [], semilla: 1};
+const S = {ctx: null, entrada: null, vol: null, lim: null, ana: null, semilla: 1};
 
 export function contexto() {
   if (!S.ctx) {
@@ -215,47 +215,63 @@ export function crearVoz(c, destino, instr, freq, t0, op = {}) {
   programarEnv(g.gain, env, t0, dur);
   const tFin = dur == null ? Infinity : Math.min(finNatural, t0 + dur + tiempos(env).r + 0.02);
   if (tFin < Infinity) fuentes.forEach(f => parar(f, tFin));
-  const voz = {t0, fin: tFin, env, muestra, semilla, soltada: dur != null, cortada: false, c, tOff: dur == null ? null : dur,
+  const avisar = () => { if (op.alCambiarFin) op.alCambiarFin(voz.fin); };
+  const voz = {t0, fin: tFin, env, muestra, semilla, soltada: dur != null, cortada: false, tCorte: Infinity, c, tOff: dur == null ? null : dur,
+    // ¿está ya en relajación en el instante t? (no basta con tenerla programada)
+    enRelajacion(t) { return voz.tOff != null && t0 + voz.tOff <= t; },
     soltar(t) {
       if (voz.soltada) return; voz.soltada = true;
       t = Math.max(t == null ? c.currentTime : t, t0);
       voz.tOff = t - t0;
       const fin = Math.min(finNatural, soltarEnv(g.gain, env, t0, t) + 0.02);
-      voz.fin = fin; fuentes.forEach(f => parar(f, fin));
+      voz.fin = fin; fuentes.forEach(f => parar(f, fin)); avisar();
     },
     cortar(t) {                                  // robo de voz o parada general: fundido corto en su propio nodo
       const ta = Math.max(t == null ? c.currentTime : t, c.currentTime);
-      if (voz.cortada) return; voz.cortada = true; voz.soltada = true;
-      corte.gain.cancelScheduledValues(ta); corte.gain.setValueAtTime(corte.gain.value, ta); corte.gain.linearRampToValueAtTime(0, ta + 0.012);
-      voz.fin = Math.min(voz.fin, ta + 0.015); fuentes.forEach(f => parar(f, ta + 0.015));
+      if (ta >= voz.tCorte || ta >= voz.fin) return;   // ya hay un corte igual o más temprano
+      voz.cortada = true; voz.soltada = true; voz.tCorte = ta;
+      corte.gain.cancelScheduledValues(ta); corte.gain.setValueAtTime(ta <= c.currentTime ? corte.gain.value : 1, ta); corte.gain.linearRampToValueAtTime(0, ta + 0.012);
+      voz.fin = ta + 0.015; fuentes.forEach(f => { try { f.stop(ta + 0.015); } catch (e) {} }); avisar();
     }};
   // limpiar cuando acabe la fuente que más dura
   let vivas = fuentes.length;
-  fuentes.forEach(f => f.addEventListener('ended', () => { if (--vivas === 0) { try { salida.disconnect(); } catch (e) {} quitar(voz); } }));
+  fuentes.forEach(f => f.addEventListener('ended', () => { if (--vivas === 0) { try { salida.disconnect(); } catch (e) {} } }));
   if (!fuentes.length) voz.fin = t0;
   return voz;
 }
-function quitar(v) { const i = S.voces.indexOf(v); if (i >= 0) S.voces.splice(i, 1); }
+/* Gestor de polifonía por contexto: las mismas reglas en directo y al exportar.
+   Las voces programadas para el futuro no cuentan ni se roban: solo las que suenan en t0.
+   Si hay que robar, primero la que ya está en relajación y antes termine; después, la más antigua.
+   En offline hay que pedir las notas en orden cronológico. */
+export function crearPolifonia(max = VOCES_MAX) {
+  let voces = [];
+  return {
+    tocar(c, destino, instr, freq, op = {}) {
+      const t0 = op.t0 == null ? c.currentTime + 0.005 : Math.max(op.t0, c.currentTime);
+      const limite = typeof c.startRendering === 'function' ? t0 : c.currentTime;   // offline: notas en orden cronológico
+      voces = voces.filter(v => v.fin > limite);
+      const sonando = voces.filter(v => v.t0 <= t0 && v.fin > t0 && !v.cortada);
+      if (sonando.length >= max) {
+        const enRel = sonando.filter(v => v.enRelajacion(t0)).sort((a, b) => a.fin - b.fin)[0];
+        (enRel || sonando.sort((a, b) => a.t0 - b.t0)[0]).cortar(t0);
+      }
+      const v = crearVoz(c, destino, instr, freq, t0, op); voces.push(v); return v;
+    },
+    silenciar(t) { voces.forEach(v => v.cortar(t)); voces = []; },
+    activas(t) { return voces.filter(v => v.t0 <= t && v.fin > t).length; }
+  };
+}
+const VIVO = crearPolifonia();
 
-/* Toca en el contexto real con límite de polifonía.
-   Las voces programadas para el futuro (pendientes) no cuentan ni se roban: solo las que ya suenan.
-   Si hay que robar, primero la relajación que antes termine; después, la voz más antigua. */
+// Toca en el contexto real con el gestor de polifonía común.
 export function tocar(instr, freq, op = {}) {
   const c = contexto();
   if (instr.tipo === 'muestra' && !bancoListo(instr.banco)) { cargarBanco(instr.banco); return null; }
-  const ahora = c.currentTime, t0 = op.t0 == null ? ahora + 0.005 : Math.max(op.t0, ahora);
-  S.voces = S.voces.filter(v => v.fin > ahora);
-  const sonando = S.voces.filter(v => v.t0 <= t0 && v.fin > t0 && !v.cortada);
-  if (sonando.length >= VOCES_MAX) {
-    const suelta = sonando.filter(v => v.soltada).sort((a, b) => a.fin - b.fin)[0];
-    (suelta || sonando.sort((a, b) => a.t0 - b.t0)[0]).cortar(t0);
-  }
   const muestra = op.muestra != null ? op.muestra : instr.tipo === 'muestra' ? siguienteMuestra(instr.banco) : null;
-  const v = crearVoz(c, op.destino || S.entrada, instr, freq, t0, {...op, muestra, semilla: op.semilla || nuevaSemilla()});
-  S.voces.push(v); return v;
+  return VIVO.tocar(c, op.destino || S.entrada, instr, freq, {...op, muestra, semilla: op.semilla || nuevaSemilla()});
 }
-export function silenciarTodo() { const c = S.ctx; if (!c) return; S.voces.forEach(v => v.cortar(c.currentTime)); S.voces = []; }
-export function vocesActivas() { const t = S.ctx ? S.ctx.currentTime : 0; return S.voces.filter(v => v.t0 <= t && v.fin > t).length; }
+export function silenciarTodo() { if (S.ctx) VIVO.silenciar(S.ctx.currentTime); }
+export function vocesActivas() { return S.ctx ? VIVO.activas(S.ctx.currentTime) : 0; }
 
 // Render fuera de tiempo real para dibujar la señal que de verdad sale (misma frecuencia de muestreo).
 export async function renderizar(instr, freq, dur, total, op = {}) {

@@ -4,7 +4,7 @@
 import * as M from './motor.js';
 import * as D from './datos.js';
 import * as P from './proyecto.js';
-import {crearSecuenciador, programarNota, duracionPaso, renderizarProyecto, wav} from './secuenciador.js';
+import {crearSecuenciador, programarNota, duracionPaso, renderizarProyecto, wav, dbDsp, estadoMesa} from './secuenciador.js';
 import {crearMezclador} from './studio-audio.js';
 import {lanzarEco, lanzarReverb, filtroMaster, drop} from './dub.js';
 import {nombreNota} from './teclado.js';
@@ -90,18 +90,18 @@ export function crearStudio(raiz) {
   raiz.innerHTML = PLANTILLA;
   const R = raiz.firstElementChild, q = s => $(R, s);
   const hist = P.historial();
-  const st = {p: P.leerActual() || P.ejemplo('dub'), sel: 3, comp: 0, tool: 'poner', len: 2, base: 48, copia: null, dub: false, mz: null, raf: 0, filtro: 'off', filtroHz: 800};
+  const st = {p: P.leerActual() || P.ejemplo('dub'), sel: 3, comp: 0, tool: 'poner', len: 2, base: 48, copia: null, dub: false, mz: null, raf: 0};
   const total = () => st.p.compases * P.PASOS;
 
   // ---------- audio ----------
   function aplicarMezcla(mz, p, t) {
     const haySolo = p.pistas.some(x => x.solo);
-    p.pistas.forEach((x, i) => { const c = mz.canal(i); c.setVolumen(x.vol, t); c.setPan(x.pan, t); c.setMute(x.mute, t); c.setSolo(x.solo && haySolo, t); c.setEnvio('eco', x.eco, t); c.setEnvio('rev', x.rev, t); });
-    mz.eco.setTempo(p.bpm, t); mz.eco.setSubdivision(p.eco.sub, t); mz.eco.setRealimentacion(p.eco.fb, t); mz.eco.setFiltro(p.eco.filtro, t); mz.eco.setRetorno(p.eco.retorno, t);
-    mz.reverb.setRetorno(p.muelle.retorno, t); mz.master.setVolumen(p.master, t);
+    p.pistas.forEach((x, i) => { const c = mz.canal(i); c.setVolumen(dbDsp(x.vol), t); c.setPan(x.pan, t); c.setMute(x.mute, t); c.setSolo(x.solo && haySolo, t); c.setEnvio('eco', x.eco, t); c.setEnvio('rev', x.rev, t); });
+    mz.eco.setTempo(p.bpm, t); mz.eco.setSubdivision(p.eco.sub, t); mz.eco.setRealimentacion(p.eco.fb, t); mz.eco.setFiltro(p.eco.filtro, t); mz.eco.setRetorno(dbDsp(p.eco.retorno), t);
+    mz.reverb.setRetorno(dbDsp(p.muelle.retorno), t); mz.master.setVolumen(dbDsp(p.master), t); filtroMaster(mz, p.filtro.tipo, p.filtro.hz, t);
   }
   function mezcla() {
-    if (!st.mz) { st.mz = crearMezclador(M.contexto(), M.bus(), {canales: 6}); aplicarMezcla(st.mz, st.p); if (st.filtro !== 'off') filtroMaster(st.mz, st.filtro, st.filtroHz); }
+    if (!st.mz) st.mz = crearMezclador(M.contexto(), M.bus(), {canales: 6, estadoInicial: estadoMesa(st.p)});   // sin rampas de arranque
     return st.mz;
   }
   const seq = crearSecuenciador({proyecto: () => st.p, mezcla, alCambiar: pintarTransporte});
@@ -161,7 +161,7 @@ export function crearStudio(raiz) {
     try { const p = P.importarJSON(await f.text()); hist.apuntar(st.p); pintarUndo(); reemplazar(p, 'Proyecto abierto: ' + p.nombre); } catch (err) { aviso(R, 'Ese archivo no es un proyecto de SoundLab Studio válido.'); } });
   q('#stWav').addEventListener('click', async () => {
     const b = q('#stWav'); b.disabled = true; b.textContent = 'Exportando…';
-    try { const buf = await renderizarProyecto(st.p, crearMezclador, (mz, p) => { aplicarMezcla(mz, p, 0); if (st.filtro !== 'off') filtroMaster(mz, st.filtro, st.filtroHz, 0); });
+    try { const buf = await renderizarProyecto(st.p, crearMezclador);
       const a = document.createElement('a'); a.href = URL.createObjectURL(wav(buf)); a.download = (st.p.nombre || 'proyecto').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') + '.wav'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       aviso(R, 'WAV exportado: ' + num(buf.duration, 1) + ' s, con la cola de los efectos.');
     } catch (err) { console.error(err); aviso(R, 'No se ha podido exportar.'); }
@@ -202,7 +202,7 @@ export function crearStudio(raiz) {
     $$(R, `[data-mute="${i}"],[data-mmute="${i}"]`).forEach(b => b.setAttribute('aria-pressed', String(st.p.pistas[i].mute)));
     $$(R, `[data-solo="${i}"],[data-msolo="${i}"]`).forEach(b => b.setAttribute('aria-pressed', String(st.p.pistas[i].solo)));
   }
-  function oir(i, n) { M.activar(); programarNota(M.contexto(), mezcla(), st.p, i, {...n, eco: 0, rev: 0}, M.contexto().currentTime + 0.01); }
+  function oir(i, n) { M.activar(); programarNota(M.contexto(), mezcla(), null, st.p, i, {...n, eco: 0, rev: 0}, M.contexto().currentTime + 0.01); }
 
   // ---------- compás, herramientas ----------
   function pintarPager() {
@@ -345,11 +345,11 @@ export function crearStudio(raiz) {
     $$(R, '[data-fd]').forEach(el => {
       const id = el.dataset.fd, get = () => id === 'eco' ? st.p.eco.retorno : id === 'rev' ? st.p.muelle.retorno : id === 'master' ? st.p.master : st.p.pistas[+id].vol;
       faders.push(fader(el, {valor: faderDeDb(get()), paso: 0.005, etiqueta: 'Volumen ' + id, onCambio: v => {
-        const db = Math.max(-60, dbDeFader(v)); const t = M.contexto().currentTime;
-        if (id === 'eco') { st.p.eco.retorno = db; if (st.mz) st.mz.eco.setRetorno(isFinite(dbDeFader(v)) ? db : -Infinity, t); }
-        else if (id === 'rev') { st.p.muelle.retorno = db; if (st.mz) st.mz.reverb.setRetorno(isFinite(dbDeFader(v)) ? db : -Infinity, t); }
-        else if (id === 'master') { st.p.master = db; if (st.mz) st.mz.master.setVolumen(isFinite(dbDeFader(v)) ? db : -Infinity, t); }
-        else { st.p.pistas[+id].vol = db; if (st.mz) st.mz.canal(+id).setVolumen(isFinite(dbDeFader(v)) ? db : -Infinity, t); }
+        const db = Math.max(-60, dbDeFader(v)), t = M.contexto().currentTime;      // se guarda −60 y a la mesa va −∞
+        if (id === 'eco') { st.p.eco.retorno = db; if (st.mz) st.mz.eco.setRetorno(dbDsp(db), t); }
+        else if (id === 'rev') { st.p.muelle.retorno = db; if (st.mz) st.mz.reverb.setRetorno(dbDsp(db), t); }
+        else if (id === 'master') { st.p.master = db; if (st.mz) st.mz.master.setVolumen(dbDsp(db), t); }
+        else { st.p.pistas[+id].vol = db; if (st.mz) st.mz.canal(+id).setVolumen(dbDsp(db), t); }
         q(`[data-db="${id}"]`).textContent = txtDb(dbDeFader(v)); guardarAuto();
       }}));
     });
@@ -365,8 +365,8 @@ export function crearStudio(raiz) {
   function medidores() {
     if (!st.mz) return;
     $$(R, '[data-vu]').forEach(cv => {
-      const id = cv.dataset.vu; if (id === 'eco' || id === 'rev') { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return; }
-      const m = id === 'master' ? st.mz.master.medidor() : st.mz.canal(+id).medidor();
+      const id = cv.dataset.vu;
+      const m = id === 'master' ? st.mz.master.medidor() : id === 'eco' ? st.mz.eco.medidor() : id === 'rev' ? st.mz.reverb.medidor() : st.mz.canal(+id).medidor();
       if (cv.width !== 8 || cv.height !== cv.clientHeight) { cv.width = 8; cv.height = cv.clientHeight || 120; }
       const c = cv.getContext('2d'), H = cv.height, y = v => H * (1 - Math.max(0, (v + 60) / 60));
       c.clearRect(0, 0, 8, H); const g = c.createLinearGradient(0, H, 0, 0); g.addColorStop(0, '#1a8f95'); g.addColorStop(.75, '#36e2e8'); g.addColorStop(.9, '#ffd166'); g.addColorStop(1, '#ff7a7a');
@@ -383,7 +383,7 @@ export function crearStudio(raiz) {
     q('#stEcoF').value = vFiltro(e.filtro); q('#stEcoFV').textContent = num(e.filtro, 0) + ' Hz';
     q('#stEcoR').value = Math.round(e.retorno); q('#stEcoRV').textContent = txtDb(e.retorno);
     q('#stRevR').value = Math.round(st.p.muelle.retorno); q('#stRevRV').textContent = txtDb(st.p.muelle.retorno);
-    marcarSeg(q('#stFilt'), st.filtro); q('#stFiltF').value = vFiltro(st.filtroHz); q('#stFiltV').textContent = num(st.filtroHz, 0) + ' Hz';
+    marcarSeg(q('#stFilt'), st.p.filtro.tipo); q('#stFiltF').value = vFiltro(st.p.filtro.hz); q('#stFiltV').textContent = num(st.p.filtro.hz, 0) + ' Hz';
     pintarPads();
   }
   function pintarPads() {
@@ -393,10 +393,10 @@ export function crearStudio(raiz) {
   const dubR = (id, f) => q(id).addEventListener('input', e => { f(+e.target.value); pintarDub(); guardarAuto(); });
   dubR('#stEcoFb', v => { st.p.eco.fb = v / 100; mezcla().eco.setRealimentacion(v / 100); });
   dubR('#stEcoF', v => { st.p.eco.filtro = Math.round(hzFiltro(v)); mezcla().eco.setFiltro(st.p.eco.filtro); });
-  dubR('#stEcoR', v => { st.p.eco.retorno = v; mezcla().eco.setRetorno(v); faders[6] && faders[6].set(faderDeDb(v)); q('[data-db="eco"]').textContent = txtDb(v); });
-  dubR('#stRevR', v => { st.p.muelle.retorno = v; mezcla().reverb.setRetorno(v); faders[7] && faders[7].set(faderDeDb(v)); q('[data-db="rev"]').textContent = txtDb(v); });
-  segmento(q('#stFilt'), v => { st.filtro = v; filtroMaster(mezcla(), v, st.filtroHz); pintarDub(); });
-  q('#stFiltF').addEventListener('input', e => { st.filtroHz = Math.round(hzFiltro(+e.target.value)); if (st.filtro !== 'off') filtroMaster(mezcla(), st.filtro, st.filtroHz); q('#stFiltV').textContent = num(st.filtroHz, 0) + ' Hz'; });
+  dubR('#stEcoR', v => { st.p.eco.retorno = v; mezcla().eco.setRetorno(dbDsp(v)); faders[6] && faders[6].set(faderDeDb(v)); q('[data-db="eco"]').textContent = txtDb(v); });
+  dubR('#stRevR', v => { st.p.muelle.retorno = v; mezcla().reverb.setRetorno(dbDsp(v)); faders[7] && faders[7].set(faderDeDb(v)); q('[data-db="rev"]').textContent = txtDb(v); });
+  segmento(q('#stFilt'), v => { st.p.filtro.tipo = v; filtroMaster(mezcla(), v, st.p.filtro.hz); pintarDub(); guardarAuto(); });
+  q('#stFiltF').addEventListener('input', e => { st.p.filtro.hz = Math.round(hzFiltro(+e.target.value)); if (st.p.filtro.tipo !== 'off') filtroMaster(mezcla(), st.p.filtro.tipo, st.p.filtro.hz); q('#stFiltV').textContent = num(st.p.filtro.hz, 0) + ' Hz'; guardarAuto(); });
   q('#stPads').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; M.activar(); const mz = mezcla(), t = M.contexto().currentTime, tiempo = 60 / st.p.bpm;
     if (b.dataset.pe != null) lanzarEco(mz, +b.dataset.pe, t, tiempo, 1);
@@ -444,7 +444,7 @@ export function crearStudio(raiz) {
   document.addEventListener('visibilitychange', onVis);
 
   return {
-    parar() { seq.detener(); if (st.mz) { st.mz.destruir(); st.mz = null; } },
+    parar() { seq.detener(); M.silenciarTodo(); if (st.mz) { st.mz.destruir(); st.mz = null; } },
     desmontar() {
       seq.destruir(); cancelAnimationFrame(st.raf); guardarAuto.cancel(); P.guardarActual(st.p);
       window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis);
