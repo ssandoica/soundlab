@@ -1,6 +1,7 @@
 /* SoundLab · UD2 · Síntesis · Tarjeta 02: Envolvente y ADSR (Claude). */
 import * as M from './motor.js';
 import * as D from './datos.js';
+import {enviarInstrumento} from './proyecto.js';
 import {BANCOS, cargarBanco, duracionOriginal, bancoListo, siguienteMuestra} from './muestras.js';
 import {crearTeclado, nombreNota} from './teclado.js';
 import {$, $$, esc, num, hz, tiempo, lienzo, aviso, debounce, pestanas} from './ui.js';
@@ -64,7 +65,7 @@ ${pestanas('envolvente')}
 <div class="panel sn-mis">
  <h3>Guardar como instrumento</h3>
  <div class="sn-row"><label class="sn-name">Nombre<input type="text" id="enNombre" maxlength="40"></label><button class="sn-btn primary" id="enGuardar">Guardar en Mis instrumentos</button>
- <span class="sn-sp"></span><a class="sn-btn" href="#timbre">← Volver a Timbre</a><button class="sn-btn" disabled title="Disponible cuando esté SoundLab Studio">Enviar a Studio</button></div>
+ <span class="sn-sp"></span><a class="sn-btn" href="#timbre">← Volver a Timbre</a><button class="sn-btn" id="enEnviarS">Enviar a Studio →</button></div>
  <p class="sn-note" id="enCredito"></p>
 </div>
 <p class="safety">Escucha segura: empieza con el volumen físico bajo.</p>
@@ -296,6 +297,7 @@ export function crearEnvolvente(raiz) {
     if (acc === 'r' && st[k]) { st.fuente = D.copia(st[k].ins); st.muestraId = st[k].muestra; st.env = {...st[k].ins.env}; st.puls = st[k].puls; pintarInfo(); st.escala = null; pintarNums(); render(); }
   });
 
+  q('#enEnviarS').addEventListener('click', () => { const x = instrActual(); x.nombre = (q('#enNombre').value || '').trim() || x.nombre; enviarInstrumento(x); location.hash = '#studio'; });
   // ---------- guardar ----------
   q('#enGuardar').addEventListener('click', () => {
     const x = instrActual(); x.nombre = (q('#enNombre').value || '').trim() || 'Sin título';

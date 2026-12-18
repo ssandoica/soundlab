@@ -1,6 +1,7 @@
 /* SoundLab · UD2 · Síntesis · Tarjeta 01: Timbre y armónicos (Claude). */
 import * as M from './motor.js';
 import * as D from './datos.js';
+import {enviarInstrumento} from './proyecto.js';
 import {crearTeclado, nombreNota} from './teclado.js';
 import {$, $$, esc, num, hz, lienzo, fader, segmento, marcarSeg, aviso, descargar, debounce, pestanas} from './ui.js';
 
@@ -82,7 +83,7 @@ ${pestanas('timbre')}
  <h3>Mis instrumentos</h3>
  <div class="sn-row"><label class="sn-name">Nombre<input type="text" id="snNombre" maxlength="40"></label>
   <button class="sn-btn primary" id="snGuardar">Guardar</button><button class="sn-btn" id="snGuardarN">Guardar como nuevo</button><button class="sn-btn" id="snNuevo">Nuevo</button>
-  <span class="sn-sp"></span><button class="sn-btn" id="snEnviarE">Enviar a Envolvente →</button><button class="sn-btn" id="snEnviarS" disabled title="Disponible cuando esté SoundLab Studio">Enviar a Studio</button></div>
+  <span class="sn-sp"></span><button class="sn-btn" id="snEnviarE">Enviar a Envolvente →</button><button class="sn-btn" id="snEnviarS">Enviar a Studio →</button></div>
  <ul class="sn-list" id="snLista"></ul>
  <div class="sn-row sn-io"><button class="sn-btn sm ghost" id="snExp">Exportar (JSON)</button><label class="sn-btn sm ghost">Importar (JSON)<input type="file" id="snImp" accept=".json,application/json" hidden></label><span class="sn-note">Los instrumentos se guardan en este navegador.</span></div>
 </div>
@@ -387,6 +388,7 @@ export function crearTimbre(raiz) {
   q('#snGuardarN').addEventListener('click', () => guardarComo(true));
   q('#snNuevo').addEventListener('click', () => { st.instr = D.nuevo('Mi sonido'); st.solo = null; pintarTodo(); cambio(); pintarLista(); });
   q('#snEnviarE').addEventListener('click', () => { const x = D.copia(I()); x.nota = Math.round(M.midiDeHz(st.f0)); D.enviar(x); location.hash = '#envolvente'; });
+  q('#snEnviarS').addEventListener('click', () => { const x = D.copia(I()); x.nota = Math.round(M.midiDeHz(st.f0)); enviarInstrumento(x); location.hash = '#studio'; });
   q('#snExp').addEventListener('click', () => { if (!D.misInstrumentos().length) { aviso(R, 'No hay instrumentos guardados.'); return; } descargar('soundlab-instrumentos.json', D.exportarJSON()); });
   q('#snImp').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
