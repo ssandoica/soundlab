@@ -9,7 +9,7 @@ const F_MIN = 27.5, F_MAX = 4186.01;   // de La0 a Do8, el mismo rango que alcan
 const ICONO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 
 const PLANTILLA = `<section class="lab on sn-lab" id="lab-timbre">
-<div class="labhead"><span class="kicker">SÍNTESIS Y PRODUCCIÓN MUSICAL · 1 DE 3</span><h2>Timbre y armónicos</h2><p>Un tono puro tiene una sola frecuencia. Súmale armónicos, que son múltiplos de la fundamental, y cambia cuánto suena cada uno: así se construye el timbre de un sonido.</p></div>
+<div class="labhead"><span class="kicker">SÍNTESIS Y PRODUCCIÓN MUSICAL · 1 DE 4</span><h2>Timbre y armónicos</h2><p>Un tono puro tiene una sola frecuencia. Súmale armónicos, que son múltiplos de la fundamental, y cambia cuánto suena cada uno: así se construye el timbre de un sonido.</p></div>
 ${pestanas('timbre')}
 <details class="how"><summary>${ICONO}Las fórmulas</summary><div class="in">
 <div class="box2"><h4>Armónicos</h4><p class="f">fₙ = n · f₀</p><p>La fundamental (f₀) es el primer armónico. Con f₀ = 220 Hz: 440, 660, 880 Hz…</p></div>
