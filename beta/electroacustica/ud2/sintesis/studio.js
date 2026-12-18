@@ -26,7 +26,7 @@ ${pestanas('studio')}
   <label class="sn-lab-r st-bpm">Tempo <b id="stBpmV"></b><input type="range" id="stBpm" min="${P.BPM_MIN}" max="${P.BPM_MAX}" step="1"></label>
   <div class="st-col"><span class="sn-u">Compases</span><div class="sn-seg sm" id="stComp" role="group" aria-label="Número de compases"><button data-v="4">4</button><button data-v="8">8</button></div></div>
   <div class="st-col"><span class="sn-u">Edición</span><div class="sn-row"><button class="sn-btn sm" id="stUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button class="sn-btn sm" id="stRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button></div></div>
-  <button class="st-dubbtn" id="stDub" aria-pressed="false"><span>MODO</span>DUB</button>
+  <button class="st-dubbtn" id="stDub" aria-pressed="false" title="Muestra u oculta el panel de efectos dub para tocar en directo"><span id="stDubL">MOSTRAR</span>DUB</button>
  </div>
  <div class="st-proj">
   <label class="sn-name">Proyecto<input type="text" id="stNombre" maxlength="50"></label>
@@ -376,7 +376,7 @@ export function crearStudio(raiz) {
 
   // ---------- Modo Dub ----------
   const hzFiltro = v => 60 * Math.pow(12000 / 60, v / 1000), vFiltro = hz => Math.round(1000 * Math.log(hz / 60) / Math.log(12000 / 60));
-  q('#stDub').addEventListener('click', () => { st.dub = !st.dub; q('#stDub').setAttribute('aria-pressed', String(st.dub)); q('#stDubPanel').hidden = !st.dub; R.classList.toggle('dub', st.dub); if (st.dub) { mezcla(); pintarDub(); } });
+  q('#stDub').addEventListener('click', () => { st.dub = !st.dub; q('#stDub').setAttribute('aria-pressed', String(st.dub)); q('#stDubPanel').hidden = !st.dub; R.classList.toggle('dub', st.dub); q('#stDubL').textContent = st.dub ? 'OCULTAR' : 'MOSTRAR'; if (st.dub) q('#stDubPanel').scrollIntoView({behavior: 'smooth', block: 'start'}); if (st.dub) { mezcla(); pintarDub(); } });
   function pintarDub() {
     const e = st.p.eco; marcarSeg(q('#stEcoSub'), e.sub);
     q('#stEcoFb').value = Math.round(e.fb * 100); q('#stEcoFbV').textContent = Math.round(e.fb * 100) + ' %';

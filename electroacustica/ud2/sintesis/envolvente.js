@@ -9,6 +9,13 @@ import {$, $$, esc, num, hz, tiempo, lienzo, aviso, debounce, pestanas} from './
 const ICONO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 const FASES = [['a', 'Ataque', 'Attack', '#36e2e8'], ['h', 'Mantenimiento', 'Hold', '#9fe870'], ['d', 'Decaimiento', 'Decay', '#ffb347'], ['s', 'Sostenimiento', 'Sustain', '#c58cff'], ['r', 'Relajación', 'Release', '#ff7a9a']];
 const COLOR = Object.fromEntries(FASES.map(f => [f[0], f[3]]));
+// Dibujo pequeño de la forma de cada envolvente de ejemplo
+function icono(e) {
+  // cada icono con su propia escala de tiempo, para que se vea la forma aunque sea muy corta
+  const Ti = M.tiempos(e), puls = Math.min(2, Math.max(0.12, (Ti.a + Ti.h + Ti.d) * (e.s > 0 ? 1.4 : 1))), T = puls + Ti.r * 1.05, w = 54, h = 22, pts = [];
+  for (let i = 0; i <= 60; i++) { const t = T * i / 60; pts.push((i / 60 * w).toFixed(1) + ',' + (h - 2 - (h - 4) * M.nivelConSuelta(e, t, puls)).toFixed(1)); }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
 
 const PLANTILLA = `<section class="lab on sn-lab" id="lab-envolvente">
 <div class="labhead"><span class="kicker">SÍNTESIS Y PRODUCCIÓN MUSICAL · 2 DE 3</span><h2>Envolvente y ADSR</h2><p>La envolvente es cómo cambia la amplitud de un sonido desde que empieza hasta que se apaga. Dibújala, escúchala sobre sonidos sintetizados y grabaciones reales y compara.</p></div>
@@ -37,8 +44,9 @@ ${pestanas('envolvente')}
   <label class="sn-num" style="--c:#8ea0b8"><span>Pulsación de la nota</span><span class="sn-numin"><input type="number" id="en_p" min="20" max="8000" step="10"><em>ms</em></span><small class="sn-numt">Tiempo con la nota pulsada</small></label>
  </div>
  <div class="sn-row sn-envopts"><label class="sn-chk"><input type="checkbox" id="enHold"> Usar mantenimiento (AHDSR)</label></div>
- <div class="sn-presets" id="enPresets" role="group" aria-label="Envolventes de partida">${D.ENVOLVENTES.map(([id, n]) => `<button class="sn-btn sm" data-p="${id}">${n}</button>`).join('')}</div>
- <p class="sn-note">Son aproximaciones didácticas, no copias exactas de instrumentos reales. Puedes aplicar cualquier envolvente a cualquier sonido.</p>
+ <h4 class="sn-envtit">Formas de envolvente de ejemplo</h4>
+ <div class="sn-presets" id="enPresets" role="group" aria-label="Formas de envolvente de ejemplo">${D.ENVOLVENTES.map(([id, n, e]) => `<button class="sn-btn sn-envp" data-p="${id}" title="Aplica esta forma de envolvente al sonido elegido arriba">${icono(e)}<span>${n}</span></button>`).join('')}</div>
+ <p class="sn-note">Estos botones no cambian el instrumento: solo cambian la forma de su envolvente (cómo empieza, se mantiene y se apaga). «Piano» es la forma típica de una nota de piano, aplicada al sonido que hayas elegido arriba.</p>
  <div class="sn-cols">
   <div class="sn-block">
    <h4>Escuchar</h4>
