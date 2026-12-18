@@ -237,3 +237,7 @@
 @media (max-width:980px){.st-lab .st-body{grid-template-columns:1fr}.st-lab .st-tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.st-lab .st-dubgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.st-lab .st-dubgrid{grid-template-columns:1fr}.st-lab .st-gr{grid-template-columns:60px repeat(16,minmax(26px,1fr))}.st-lab .st-roll canvas{height:360px}.st-lab .st-dubbtn{margin-left:0}.st-lab .st-pat{margin-left:0}}
 .sn-lab [hidden]{display:none!important}
+.sn-lab .sn-envtit{margin:4px 0 -4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8ea0b8}
+.sn-lab .sn-envp{flex-direction:column;gap:2px;min-height:58px;padding:6px 12px;color:var(--electro)}
+.sn-lab .sn-envp span{color:var(--text);font-size:12px}
+.sn-lab .sn-envp[aria-pressed=true]{background:#36e2e822}
