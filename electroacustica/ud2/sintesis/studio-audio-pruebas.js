@@ -44,6 +44,31 @@ export function pruebasEstructura(){
     prueba('IR de muelle finita y determinista',()=>{const a=impulsoMuelle(c),b=impulsoMuelle(new Contexto());const x=a.getChannelData(0),y=b.getChannelData(0);assert(x.length===86400&&x.every((v,i)=>Number.isFinite(v)&&v===y[i])&&x.some(v=>Math.abs(v)>.001),'IR');});
     prueba('finalizar y recolectar eventos',()=>{const x=m.nodoEvento(0,{},Infinity);m.finalizarEvento(x,9);assert(m.recolectar(8)===1&&x.dest.length===1,'Retirada anticipada');m.recolectar(9.2);assert(x.dest.length===0,'Expiración');});
     prueba('sin doble compresor en vivo',()=>assert(!c.nodos.some(n=>n.tipo==='comp'),'Protección externa'));
+    prueba('medidores de retorno',()=>assert(Math.abs(m.eco.medidor().pico+12.0412)<.01&&Math.abs(m.reverb.medidor().rms+12.0412)<.01,'Retornos sin medidor'));
+    prueba('estado inicial de proyecto sin automatización',()=>{
+      const ci=new Contexto(), mi=crearMezclador(ci,ci.destination,{canales:2,estadoInicial:{bpm:120,master:-6,
+        pistas:[{vol:-6,pan:-.5,mute:true,eco:.3},{solo:true}],eco:{sub:'1/8.',fb:.5,retorno:-9},muelle:{retorno:-12}}});
+      try{
+        const a=mi.canal(0),b=mi.canal(1);
+        assert(puerta(a.entrada).gain.value===0&&puerta(a.envioEco).gain.value===0&&puerta(b.entrada).gain.value===1,'Mute inicial');
+        assert(Math.abs(a.entrada.dest[0].gain.value-Math.pow(10,-6/20))<1e-8&&a.entrada.dest[0].dest[0].pan.value===-.5,'Ganancia/pan inicial');
+        assert(Math.abs(ci.nodos.find(x=>x.tipo==='delay').delayTime.value-.375)<1e-8,'Retardo inicial');
+        mi.canal(0).setMute(false,.1);mi.canal(1).setSolo(false,.2);
+        assert(puerta(a.entrada).gain.objetivo(.1)===0&&puerta(a.entrada).gain.objetivo(.2)===1,'Estado inicial y solo posterior');
+      }finally{mi.destruir();}
+    });
+    prueba('consolidación de automatización pasada y conservación futura',()=>{
+      const cc=new Contexto(),mm=crearMezclador(cc,cc.destination,{canales:2});
+      try{
+        mm.canal(0).setMute(true,1);mm.canal(0).setMute(false,4);
+        mm.eco.setTempo(120,1);mm.eco.setSubdivision('1/8',4);
+        cc.currentTime=2;mm.canal(1).setSolo(true,2.1);mm.canal(1).setSolo(false,3);
+        mm.eco.setTempo(100,2.1);
+        assert(puerta(mm.canal(0).entrada).gain.objetivo(3)===0&&puerta(mm.canal(0).entrada).gain.objetivo(4)===1,'Estado se conserva');
+        const d=cc.nodos.find(x=>x.tipo==='delay');
+        assert(Math.abs(d.delayTime.objetivo(4)-.3)<1e-8,'Subdivisión futura conservada');
+      }finally{mm.destruir();}
+    });
   }finally{m.destruir();}
   return result;
 }
@@ -51,8 +76,10 @@ export function pruebasEstructura(){
 export async function pruebasOffline(){
   if(typeof OfflineAudioContext!=='function')throw new Error('OfflineAudioContext no disponible');
   const sr=48000,result=[];
-  async function render(fn,seg=1.5){
-    const c=new OfflineAudioContext(2,Math.ceil(sr*seg),sr),m=crearMezclador(c,c.destination,{canales:2,proteccion:'externa',eco:{bpm:120,subdivision:'1/4',realimentacion:.5,retorno:0},reverb:{retorno:0}});
+  async function render(fn,seg=1.5,estadoInicial){
+    const c=new OfflineAudioContext(2,Math.ceil(sr*seg),sr);
+    const opciones=estadoInicial?{estadoInicial}:{eco:{bpm:120,subdivision:'1/4',realimentacion:.5,retorno:0},reverb:{retorno:0}};
+    const m=crearMezclador(c,c.destination,{canales:2,proteccion:'externa',...opciones});
     const pulso=(canal,t,dur=.018,f=440,envios={})=>{
       const s=c.createBufferSource(),b=c.createBuffer(1,Math.round(sr*dur),sr),x=b.getChannelData(0);
       for(let i=0;i<x.length;i++){const a=Math.min(1,i/96,(x.length-i)/96);x[i]=.15*a*Math.sin(2*Math.PI*f*i/sr);}
@@ -69,5 +96,14 @@ export async function pruebasOffline(){
   await prueba('solo excluye los envíos nuevos',async()=>{const p=await render((m,hit)=>{m.canal(0).setSolo(true,0);hit(1,.1,.018,440,{eco:1});hit(0,.2);});assert(p(.1,.14)<1e-5&&p(.2,.24)>.02&&p(.59,.65)<1e-5,'Solo');});
   await prueba('drop recupera pista',async()=>{const p=await render((m,hit)=>{drop(m,0,.1,.2);hit(0,.2);hit(0,.4);});assert(p(.19,.24)<1e-5&&p(.4,.44)>.02,'Drop');});
   await prueba('filtro paso bajo',async()=>{const p=await render((m,hit)=>{filtroMaster(m,'paso-bajo',200,.01);hit(0,.1,.1,4000);});assert(p(.13,.18)<.004,'Filtro LP');});
+  await prueba('mute de estado inicial sin fuga desde la primera muestra',async()=>{
+    const p=await render((m,hit)=>{hit(0,0,.03,440,{eco:1,rev:1});},1,{pistas:[{mute:true}],eco:{retorno:0},muelle:{retorno:0}});
+    assert(p(0,1)<1e-6,'Fuga al iniciar con mute');
+  });
+  await prueba('eco sincronizado desde el primer golpe',async()=>{
+    const p=await render((m,hit)=>{hit(0,0,.018,440,{eco:1});},1,{bpm:120,eco:{sub:'1/8',fb:0,retorno:0}});
+    assert(p(.24,.3)>.005&&p(.48,.55)<1e-4,'Primera repetición fuera de tiempo');
+  });
   return result;
 }
+

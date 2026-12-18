@@ -37,10 +37,16 @@ export function crearEco(ctx, destino, opciones = {}) {
   agudos.connect(feedback); feedback.connect(delay);
   agudos.connect(retorno); retorno.connect(destino);
   // Eventos de tempo/subdivisión: se combinan en la línea temporal, aun si llegan desordenados.
-  const cambios = []; const bpm0 = bpm, sub0 = subdiv; let orden = 0;
+  const cambios = []; let bpm0 = bpm, sub0 = subdiv; let orden = 0;
   function programar(k, v, t) {
     t = tiempoAudio(ctx, t); cambios.push({k, v, t, orden: orden++});
     cambios.sort((a,b) => a.t-b.t || a.orden-b.orden);
+    // Consolidar cambios pasados en directo; en offline se conserva la línea temporal.
+    let consumidos=0;
+    while(consumidos<cambios.length&&cambios[consumidos].t<ctx.currentTime){
+      const e=cambios[consumidos++];if(e.k==='bpm')bpm0=e.v;else sub0=e.v;
+    }
+    if(consumidos)cambios.splice(0,consumidos);
     delay.delayTime.cancelScheduledValues(t);
     let b = bpm0, s = sub0;
     for (const e of cambios) {
@@ -50,7 +56,7 @@ export function crearEco(ctx, destino, opciones = {}) {
     bpm = b; subdiv = s;
   }
   return {
-    entrada,
+    entrada, medidor: opciones.crearMedidor?.(retorno)??(()=>({pico:-100,rms:-100})),
     setTempo(v,t) { programar('bpm', limitar(v,30,300,bpm),t); },
     setSubdivision(v,t) { if (Object.hasOwn(SUBDIVISIONES,v)) programar('sub',v,t); },
     setRealimentacion(v,t) { realim=limitar(v,0,.95,realim); suavizar(feedback.gain,realim,tiempoAudio(ctx,t)); },
@@ -108,7 +114,7 @@ export function crearMuelle(ctx,destino,opciones={}){
   convolver.normalize=true; convolver.buffer=impulsoMuelle(ctx,opciones.duracion??1.8);
   retorno.gain.value=dbAGanancia(opciones.retorno??-15);
   entrada.connect(hp); hp.connect(lp); lp.connect(convolver); convolver.connect(retorno); retorno.connect(destino);
-  return {entrada,
+  return {entrada, medidor: opciones.crearMedidor?.(retorno)??(()=>({pico:-100,rms:-100})),
     setRetorno(dB,t){suavizar(retorno.gain,dbAGanancia(dB),tiempoAudio(ctx,t));},
     setFiltro(hz,t){suavizar(lp.frequency,hzSeguro(ctx,hz),tiempoAudio(ctx,t),.012);},
     duracionCola(){return convolver.buffer.duration+.1;},
@@ -121,3 +127,4 @@ export function lanzarEco(mezcla,i,t,duracion=.25,nivel=1){return mezcla.lanzarE
 export function lanzarReverb(mezcla,i,t,duracion=.25,nivel=1){return mezcla.lanzarEnvio(i,'rev',t,duracion,nivel);}
 export function filtroMaster(mezcla,tipo,hz,t){return mezcla.setFiltroMaster(tipo,hz,t);}
 export function drop(mezcla,i,t,duracion){return mezcla.drop(i,t,duracion);}
+

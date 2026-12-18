@@ -29,13 +29,22 @@ function crearMedidor(ctx,origen,nodos,offline){
 export function crearMezclador(ctx,destino,opciones={}){
   if(!ctx||!destino)throw new TypeError('Se requiere contexto y destino.');
   const offline=typeof ctx.startRendering==='function';
+  const inicial=opciones.estadoInicial??{};
   const n=Math.round(limitar(opciones.canales??6,1,16,6)), todos=[], eventos=new Map();
+  // Se configura antes de conectar fuentes; evita rampas de arranque y fugas en t=0.
+  const pistasIni=Array.from({length:n},(_,i)=>inicial.pistas?.[i]??{});
+  const baseMute=pistasIni.map(p=>p.mute===true),baseSolo=pistasIni.map(p=>p.solo===true);
+  const filtroIni=inicial.filtroMaster??{};
+  const tipoIni=['paso-bajo','paso-alto'].includes(filtroIni.tipo)?filtroIni.tipo:'off';
   const g=v=>{const x=ganancia(ctx,v);todos.push(x);return x;};
   const pan=()=>{const x=ctx.createStereoPanner();x.pan.value=0;todos.push(x);return x;};
   const bf=(tipo,hz)=>{const x=filtro(ctx,tipo,hz);todos.push(x);return x;};
   const tA=t=>tiempoAudio(ctx,t);let destruido=false;
-  const suma=g(1), secoMaster=g(1), lpMaster=bf('lowpass',hzSeguro(ctx,8000)), hpMaster=bf('highpass',200);
-  const gLP=g(0),gHP=g(0),sumFiltros=g(1),fMaster=g(dbAGanancia(opciones.volumenMaster??0));
+  const suma=g(1), secoMaster=g(tipoIni==='off'?1:0),
+    lpMaster=bf('lowpass',hzSeguro(ctx,tipoIni==='paso-bajo'?filtroIni.hz:8000)),
+    hpMaster=bf('highpass',hzSeguro(ctx,tipoIni==='paso-alto'?filtroIni.hz:200,200));
+  const gLP=g(tipoIni==='paso-bajo'?1:0),gHP=g(tipoIni==='paso-alto'?1:0),
+    sumFiltros=g(1),fMaster=g(dbAGanancia(opciones.volumenMaster??inicial.master??0));
   suma.connect(secoMaster);secoMaster.connect(sumFiltros);
   suma.connect(lpMaster);lpMaster.connect(gLP);gLP.connect(sumFiltros);
   suma.connect(hpMaster);hpMaster.connect(gHP);gHP.connect(sumFiltros);
@@ -50,7 +59,12 @@ export function crearMezclador(ctx,destino,opciones={}){
   }
   salida.connect(destino);
   const medMaster=crearMedidor(ctx,salida,todos,offline);
-  const eco=crearEco(ctx,suma,opciones.eco??{}),reverb=crearMuelle(ctx,suma,opciones.reverb??{});
+  const medidorRetorno=origen=>crearMedidor(ctx,origen,todos,offline);
+  const eco=crearEco(ctx,suma,{bpm:inicial.bpm,subdivision:inicial.eco?.sub,
+    realimentacion:inicial.eco?.fb,filtro:inicial.eco?.filtro,retorno:inicial.eco?.retorno,
+    ...opciones.eco,crearMedidor:medidorRetorno});
+  const reverb=crearMuelle(ctx,suma,{retorno:inicial.muelle?.retorno,
+    ...opciones.reverb,crearMedidor:medidorRetorno});
   const cs=[];let seq=0;const estados=[],drops=[];
   const tipoEnvio=k=>{if(k!=='eco'&&k!=='rev')throw new RangeError('Envío desconocido: '+k);return k;};
   const canal=i=>{if(!Number.isInteger(i)||i<0||i>=n)throw new RangeError('Canal inválido: '+i);return cs[i];};
@@ -63,8 +77,16 @@ export function crearMezclador(ctx,destino,opciones={}){
     for(const e of estados)if(e.t>=t)puntos.add(e.t);
     for(const d of drops){if(d.a>=t)puntos.add(d.a);if(d.b>=t)puntos.add(d.b);}
     const ordenados=[...puntos].sort((a,b)=>a-b);
-    const es=estados.slice().sort((a,b)=>a.t-b.t||a.seq-b.seq);
-    const mute=Array(n).fill(false),solo=Array(n).fill(false);let pos=0;
+    estados.sort((a,b)=>a.t-b.t||a.seq-b.seq);
+    // Consolidar solamente el pasado real. En offline currentTime=0 y se conserva la automatización.
+    let consumidos=0;
+    while(consumidos<estados.length&&estados[consumidos].t<ctx.currentTime){
+      const e=estados[consumidos++];(e.k==='mute'?baseMute:baseSolo)[e.i]=e.v;
+    }
+    if(consumidos)estados.splice(0,consumidos);
+    limpiarVentanas(drops,ctx.currentTime);
+    const es=estados;
+    const mute=baseMute.slice(),solo=baseSolo.slice();let pos=0;
     cs.forEach(c=>c.puertas.forEach(p=>p.gain.cancelScheduledValues(t)));
     for(const ahora of ordenados){
       while(pos<es.length&&es[pos].t<=ahora){
@@ -97,12 +119,13 @@ export function crearMezclador(ctx,destino,opciones={}){
   }
   for(let i=0;i<n;i++){
     const entrada=g(1),envioEco=g(1),envioRev=g(1);
+    const ini=pistasIni[i],abierto=!baseMute[i]&&(!baseSolo.some(Boolean)||baseSolo[i]);
     const rutas=[[entrada,suma],[envioEco,eco.entrada],[envioRev,reverb.entrada]].map(([origen,dest])=>{
-      const volumen=g(1),p=pan(),puerta=g(1);
+      const volumen=g(dbAGanancia(ini.vol??0)),p=pan(),puerta=g(abierto?1:0);p.pan.value=limitar(ini.pan??0,-1,1,0);
       origen.connect(volumen);volumen.connect(p);p.connect(puerta);puerta.connect(dest);
       return{volumen,p,puerta};
     });
-    const post=rutas[0].puerta, general={eco:g(0),rev:g(0)};
+    const post=rutas[0].puerta, general={eco:g(nivel(ini.eco??0)),rev:g(nivel(ini.rev??0))};
     post.connect(general.eco);general.eco.connect(eco.entrada);
     post.connect(general.rev);general.rev.connect(reverb.entrada);
     const rapidos={eco:{nodo:g(0),ventanas:[]},rev:{nodo:g(0),ventanas:[]}};
@@ -175,3 +198,4 @@ export function crearMezclador(ctx,destino,opciones={}){
     }
   };
 }
+
