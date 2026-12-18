@@ -17,7 +17,7 @@ const faderDeDb = db => !isFinite(db) || db <= DB_MIN ? 0 : (db - DB_MIN) / (DB_
 const txtDb = db => !isFinite(db) || db <= DB_MIN ? '−∞' : (db > 0 ? '+' : '') + num(db, 1) + ' dB';
 
 const PLANTILLA = `<section class="lab on sn-lab st-lab" id="lab-studio">
-<div class="labhead"><span class="kicker">PARTE 03 · TIMBRE</span><h2>SoundLab Studio</h2><p>Coloca notas y golpes en la rejilla con tus instrumentos, mézclalos y, en el Modo Dub, toca la mesa en directo: ecos, reverberación de muelles, cortes y filtros.</p></div>
+<div class="labhead"><span class="kicker">SÍNTESIS Y PRODUCCIÓN MUSICAL · 3 DE 3</span><h2>SoundLab Studio</h2><p>Coloca notas y golpes en la rejilla con tus instrumentos, mézclalos y, en el Modo Dub, toca la mesa en directo: ecos, reverberación de muelles, cortes y filtros.</p></div>
 ${pestanas('studio')}
 <div class="panel sn-synth st-main">
  <div class="st-trans">
