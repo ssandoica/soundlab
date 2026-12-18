@@ -1,7 +1,7 @@
 /* SoundLab · UD2 · Síntesis · Tarjeta 02: Envolvente y ADSR (Claude). */
 import * as M from './motor.js';
 import * as D from './datos.js';
-import {BANCOS, cargarBanco, duracionOriginal, bancoListo} from './muestras.js';
+import {BANCOS, cargarBanco, duracionOriginal, bancoListo, siguienteMuestra} from './muestras.js';
 import {crearTeclado, nombreNota} from './teclado.js';
 import {$, $$, esc, num, hz, tiempo, lienzo, aviso, debounce, pestanas} from './ui.js';
 
@@ -32,7 +32,7 @@ ${pestanas('envolvente')}
  </figure>
  <div class="sn-envnums">
   ${[['a', 'Ataque', 'Attack', 'ms', 0, 10000], ['h', 'Mantenimiento', 'Hold', 'ms', 0, 5000], ['d', 'Decaimiento', 'Decay', 'ms', 1, 10000], ['s', 'Sostenimiento', 'Sustain', '%', 0, 100], ['r', 'Relajación', 'Release', 'ms', 5, 10000]]
-    .map(([k, n, en, u, mn, mx]) => `<label class="sn-num" style="--c:${COLOR[k]}" data-k="${k}"><span>${n} <small>(${en})</small></span><span class="sn-numin"><input type="number" id="en_${k}" min="${mn}" max="${mx}" step="1"><em>${u}</em></span><small class="sn-numt" id="en_${k}t"></small></label>`).join('')}
+    .map(([k, n, en, u, mn, mx]) => `<label class="sn-num" style="--c:${COLOR[k]}" data-k="${k}"><span>${n} <small>(${en})</small></span><span class="sn-numin"><input type="number" id="en_${k}" min="${k === 'a' ? 2 : mn}" max="${mx}" step="1"><em>${u}</em></span><small class="sn-numt" id="en_${k}t"></small></label>`).join('')}
   <label class="sn-num" style="--c:#8ea0b8"><span>Pulsación de la nota</span><span class="sn-numin"><input type="number" id="en_p" min="20" max="8000" step="10"><em>ms</em></span><small class="sn-numt">Tiempo con la nota pulsada</small></label>
  </div>
  <div class="sn-row sn-envopts"><label class="sn-chk"><input type="checkbox" id="enHold"> Usar mantenimiento (AHDSR)</label></div>
@@ -73,7 +73,7 @@ ${pestanas('envolvente')}
 export function crearEnvolvente(raiz) {
   raiz.innerHTML = PLANTILLA;
   const R = raiz.firstElementChild, q = s => $(R, s);
-  const st = {fuente: null, env: null, puls: 1000, opciones: [], vivo: null, fija: null, A: null, B: null, voces: new Map(), raf: 0, escala: null, arrastre: null, con: null, orig: null};
+  const st = {fuente: null, env: null, puls: 1000, opciones: [], muestraId: null, manual: null, fija: null, prueba: null, ab: null, teclas: new Map(), A: null, B: null, raf: 0, escala: null, arrastre: null, con: null, orig: null};
 
   // ---------- fuentes ----------
   function cargarOpciones(recibido) {
@@ -84,6 +84,7 @@ export function crearEnvolvente(raiz) {
   }
   function usarFuente(x, conSuEnv) {
     st.fuente = D.copia(x); if (conSuEnv || !st.env) st.env = {...D.ENV_DEFECTO, ...st.fuente.env};
+    st.muestraId = x.tipo === 'muestra' ? siguienteMuestra(x.banco) : null;   // la misma grabación para dibujo, escucha y A/B
     if (x.tipo === 'muestra') {
       q('#enInfo').textContent = 'Cargando grabación…';
       cargarBanco(x.banco).then(() => { pintarInfo(); st.escala = null; render(); }).catch(() => { q('#enInfo').textContent = 'No se ha podido cargar la grabación.'; });
@@ -104,10 +105,10 @@ export function crearEnvolvente(raiz) {
     const e = st.env;
     for (const k of ['a', 'h', 'd', 's', 'r']) { q('#en_' + k).value = Math.round(e[k]); const t = q('#en_' + k + 't'); t.textContent = k === 's' ? 'nivel' : tiempo(e[k]); }
     q('#en_p').value = Math.round(st.puls);
-    q('#enHold').checked = !!e.hold; q('#en_h').disabled = !e.hold; q('[data-k="h"]').classList.toggle('off', !e.hold);
+    q('#enHold').checked = !!e.hold; q('[data-k="h"]').hidden = !e.hold;
     $$(R, '#enPresets [data-p]').forEach(b => { const p = D.ENVOLVENTES.find(x => x[0] === b.dataset.p)[2]; b.setAttribute('aria-pressed', String(['a', 'd', 's', 'r'].every(k => Math.round(p[k]) === Math.round(e[k])) && !!p.hold === !!e.hold)); });
   }
-  const LIM = {a: [0, 10000], h: [0, 5000], d: [1, 10000], s: [0, 100], r: [5, 10000]};
+  const LIM = {a: [M.A_MIN_MS, 10000], h: [0, 5000], d: [1, 10000], s: [0, 100], r: [5, 10000]};
   for (const k of Object.keys(LIM)) q('#en_' + k).addEventListener('change', e => {
     const v = parseFloat(String(e.target.value).replace(',', '.')); if (isFinite(v)) st.env[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], v));
     st.escala = null; pintarNums(); render();
@@ -121,7 +122,7 @@ export function crearEnvolvente(raiz) {
   function ventana() {
     if (st.escala && st.arrastre) return st.escala;
     const T = M.tiempos(st.env), tOff = st.puls / 1000;
-    let tot = Math.max(tOff + T.r, T.a + T.h + T.d * 0.8) * 1.12;
+    let tot = Math.max(tOff + T.r, T.a + T.h + T.d) * 1.08;
     const pasos = [0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20]; tot = pasos.find(p => p >= tot) || 20;
     return (st.escala = tot);
   }
@@ -149,19 +150,21 @@ export function crearEnvolvente(raiz) {
     fases.forEach(([k, t0, t1]) => { if (t1 <= t0) return; c.fillStyle = COLOR[k] + '12'; c.fillRect(g.X(t0), MT, g.X(t1) - g.X(t0), H0 - MT);
       c.fillStyle = COLOR[k]; c.textAlign = 'center'; const nm = {a: 'A', h: 'H', d: 'D', s: 'S', r: 'R'}[k]; if (g.X(t1) - g.X(t0) > 14) c.fillText(nm, (g.X(t0) + g.X(t1)) / 2, MT - 8); });
     // señales renderizadas
-    const traza = (d, col, esc2) => { if (!d) return; const n = d.datos.length, sr = d.sr, mid = H0, A = (H0 - MT);
-      c.fillStyle = col; for (let x = Math.floor(ML); x < w - MR; x++) { const t0 = g.T(x), t1 = g.T(x + 1); const i0 = Math.floor(t0 * sr), i1 = Math.min(n, Math.max(i0 + 1, Math.floor(t1 * sr))); if (i0 >= n) break; let mx = 0; for (let i = i0; i < i1; i++) mx = Math.max(mx, Math.abs(d.datos[i])); const hh = Math.min(1, mx * esc2) * A; c.fillRect(x, mid - hh, 1, hh); } };
+    // d: picos por intervalos de d.dt segundos, calculados una vez tras el render a la frecuencia real
+    const picoEn = (d, t0, t1) => { const i0 = Math.floor(t0 / d.dt), i1 = Math.min(d.p.length, Math.max(i0 + 1, Math.ceil(t1 / d.dt))); let mx = 0; for (let i = i0; i < i1; i++) if (d.p[i] > mx) mx = d.p[i]; return i0 < d.p.length ? mx : -1; };
+    const traza = (d, col, esc2) => { if (!d) return; const A = H0 - MT;
+      c.fillStyle = col; for (let x = Math.floor(ML); x < w - MR; x++) { const mx = picoEn(d, g.T(x), g.T(x + 1)); if (mx < 0) break; const hh = Math.min(1, mx * esc2) * A; c.fillRect(x, H0 - hh, 1, hh); } };
     const esc2 = st.normal || 1;
     traza(st.con, 'rgba(54,226,232,.42)', esc2);
     if (st.orig) {                                   // original como contorno, para que se vea encima
-      const d = st.orig, n = d.datos.length, A = H0 - MT; c.strokeStyle = 'rgba(170,182,205,.75)'; c.lineWidth = 1.2; c.beginPath(); let ini = true;
-      for (let x = Math.floor(ML); x < w - MR; x += 2) { const i0 = Math.floor(g.T(x) * d.sr), i1 = Math.min(n, Math.max(i0 + 1, Math.floor(g.T(x + 2) * d.sr))); if (i0 >= n) break; let mx = 0; for (let i = i0; i < i1; i++) mx = Math.max(mx, Math.abs(d.datos[i])); const y = H0 - Math.min(1, mx * esc2) * A; ini ? c.moveTo(x, y) : c.lineTo(x, y); ini = false; }
+      const d = st.orig, A = H0 - MT; c.strokeStyle = 'rgba(170,182,205,.75)'; c.lineWidth = 1.2; c.beginPath(); let ini = true;
+      for (let x = Math.floor(ML); x < w - MR; x += 2) { const mx = picoEn(d, g.T(x), g.T(x + 2)); if (mx < 0) break; const y = H0 - Math.min(1, mx * esc2) * A; ini ? c.moveTo(x, y) : c.lineTo(x, y); ini = false; }
       c.stroke(); c.lineWidth = 1;
     }
     // la grabación termina antes de que acabe la envolvente
     let nota = '';
     if (st.fuente && st.fuente.tipo === 'muestra') {
-      const fin = duracionOriginal(st.fuente.banco, st.fuente.nota);
+      const fin = duracionOriginal(st.fuente.banco, st.fuente.nota, st.muestraId);
       if (fin && fin < g.tot) { c.strokeStyle = '#ffd39d'; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(g.X(fin), MT); c.lineTo(g.X(fin), H0); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffd39d'; c.textAlign = 'right'; c.fillText('fin de la grabación', g.X(fin) - 4, MT + 12); }
       if (fin && fin < tOff + T.r) nota = 'La grabación se acaba antes que la envolvente: a partir de ahí no queda sonido que modificar.';
     }
@@ -186,8 +189,9 @@ export function crearEnvolvente(raiz) {
       c.fill(); c.stroke(); c.lineWidth = 1;
     });
     // nota viva
-    if (st.vivo) {
-      const t = M.contexto().currentTime - st.vivo.t0, v = M.nivelConSuelta(st.env, t, st.vivo.tOff);
+    const vz = vozMarcada();
+    if (vz) {
+      const t = M.contexto().currentTime - vz.t0, v = M.nivelConSuelta(vz.env, t, vz.tOff);
       if (t >= 0 && t <= g.tot) { const x = g.X(t); c.strokeStyle = '#ffb347'; c.beginPath(); c.moveTo(x, MT); c.lineTo(x, H0); c.stroke(); c.fillStyle = '#ffb347'; c.beginPath(); c.arc(x, g.Y(v), 5, 0, Math.PI * 2); c.fill(); }
     }
     q('#enNotaFin').textContent = nota;
@@ -222,53 +226,54 @@ export function crearEnvolvente(raiz) {
   let ver = 0;
   const render = debounce(async () => {
     if (!st.fuente) return; const v = ++ver, tot = ventana(), f = M.hzDeMidi(st.fuente.nota || 60);
-    const ins = {...D.copia(st.fuente), env: {...st.env}}, ori = D.copia(st.fuente);
+    const ins = {...D.copia(st.fuente), env: {...st.env}}, ori = D.copia(st.fuente), op = {muestra: st.muestraId, semilla: 1};
     try {
-      const [a, b] = await Promise.all([M.renderizar(ins, f, st.puls / 1000, tot, 8000), M.renderizar(ori, f, st.puls / 1000, tot, 8000)]);
+      const [a, b] = await Promise.all([M.renderizar(ins, f, st.puls / 1000, tot, op), M.renderizar(ori, f, st.puls / 1000, tot, op)]);
       if (v !== ver || !R.isConnected) return;
-      let pk = 1e-6; for (const x of b.datos) pk = Math.max(pk, Math.abs(x)); for (const x of a.datos) pk = Math.max(pk, Math.abs(x));
-      st.con = a; st.orig = b; st.normal = 1 / pk; dib.repintar();
+      const picos = r => { const dt = 0.001, paso = Math.max(1, Math.round(dt * r.sr)), p = new Float32Array(Math.ceil(r.datos.length / paso)); for (let i = 0; i < r.datos.length; i++) { const k = (i / paso) | 0, x = Math.abs(r.datos[i]); if (x > p[k]) p[k] = x; } return {p, dt: paso / r.sr}; };
+      st.con = picos(a); st.orig = picos(b);
+      let pk = 1e-6; for (const x of st.orig.p) pk = Math.max(pk, x); for (const x of st.con.p) pk = Math.max(pk, x);
+      st.normal = 1 / pk; dib.repintar();
     } catch (e) { console.error(e); }
   }, 90);
 
   // ---------- audio ----------
   const instrActual = () => ({...D.copia(st.fuente), env: {...st.env}});
   const freq = () => M.hzDeMidi(st.fuente.nota || 60);
+  // Referencias separadas: cada forma de tocar se puede detener por su cuenta.
+  const todas = () => [st.manual, st.fija, st.prueba, st.ab, ...st.teclas.values()].filter(Boolean);
+  const viva = v => v && v.fin > M.contexto().currentTime && !v.cortada;
+  function vozMarcada() { const l = todas().filter(viva); return l.length ? l.reduce((a, b) => b.t0 > a.t0 ? b : a) : null; }
   function animar() {
     cancelAnimationFrame(st.raf);
-    const paso = () => {
-      if (!R.isConnected) return; if (dib.visible) dib.repintar();
-      const t = st.vivo ? M.contexto().currentTime - st.vivo.t0 : 0;
-      if (st.vivo && st.vivo.tOff != null && t > st.vivo.tOff + M.tiempos(st.env).r + 0.1) { st.vivo = null; dib.repintar(); return; }
-      st.raf = requestAnimationFrame(paso);
-    };
+    const paso = () => { if (!R.isConnected) return; if (dib.visible) dib.repintar(); if (vozMarcada()) st.raf = requestAnimationFrame(paso); else dib.repintar(); };
     st.raf = requestAnimationFrame(paso);
   }
-  function empezar(ins, f, dur) {
-    M.activar(); const v = M.tocar(ins, f, dur == null ? {} : {dur});
+  function lanzar(ins, f, dur, muestra) {
+    M.activar(); const v = M.tocar(ins, f, {dur, muestra});
     if (!v) { aviso(R, 'Cargando la grabación, vuelve a pulsar en un momento.'); return null; }
-    st.vivo = {t0: v.t0, tOff: dur == null ? null : dur, voz: v};   // tOff relativo a t0
     animar(); return v;
   }
-  function empezarOriginal() { empezar(D.copia(st.fuente), freq(), st.puls / 1000); }
-  function soltarVivo() { if (!st.vivo || st.vivo.tOff != null) return; st.vivo.voz.soltar(); st.vivo.tOff = M.contexto().currentTime - st.vivo.t0; }
-  q('#enTocar').addEventListener('click', () => empezar(instrActual(), freq(), st.puls / 1000));
+  const cortar = v => { if (v) v.cortar(); };
+  function empezarOriginal() { cortar(st.prueba); st.prueba = lanzar(D.copia(st.fuente), freq(), st.puls / 1000, st.muestraId); }
+  q('#enTocar').addEventListener('click', () => { cortar(st.prueba); st.prueba = lanzar(instrActual(), freq(), st.puls / 1000, st.muestraId); });
   q('#enOriginal').addEventListener('click', () => empezarOriginal());
   const man = q('#enMantener');
-  man.addEventListener('pointerdown', e => { e.preventDefault(); man.setPointerCapture(e.pointerId); man.classList.add('on'); empezar(instrActual(), freq(), null); });
-  const soltarMan = () => { if (!man.classList.contains('on')) return; man.classList.remove('on'); soltarVivo(); };
+  const pulsarMan = () => { man.classList.add('on'); cortar(st.manual); st.manual = lanzar(instrActual(), freq(), null, st.muestraId); };
+  man.addEventListener('pointerdown', e => { e.preventDefault(); man.setPointerCapture(e.pointerId); pulsarMan(); });
+  const soltarMan = () => { if (!man.classList.contains('on')) return; man.classList.remove('on'); if (st.manual) st.manual.soltar(); };
   man.addEventListener('pointerup', soltarMan); man.addEventListener('pointercancel', soltarMan);
-  man.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !man.classList.contains('on')) { e.preventDefault(); man.classList.add('on'); empezar(instrActual(), freq(), null); } });
+  man.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !man.classList.contains('on')) { e.preventDefault(); pulsarMan(); } });
   man.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); soltarMan(); } });
   const fij = q('#enFijar');
   fij.addEventListener('click', () => {
-    if (fij.getAttribute('aria-pressed') === 'true') { fij.setAttribute('aria-pressed', 'false'); soltarVivo(); }
-    else { fij.setAttribute('aria-pressed', 'true'); empezar(instrActual(), freq(), null); }
+    if (fij.getAttribute('aria-pressed') === 'true') { fij.setAttribute('aria-pressed', 'false'); if (st.fija) st.fija.soltar(); }
+    else { cortar(st.fija); st.fija = lanzar(instrActual(), freq(), null, st.muestraId); if (st.fija) fij.setAttribute('aria-pressed', 'true'); }
   });
 
   const kb = crearTeclado(q('#enKb'), {octava: 3,
-    onNota: m => { const v = empezar(instrActual(), M.hzDeMidi(m), null); if (v) st.voces.set(m, st.vivo); },
-    onSuelta: m => { const x = st.voces.get(m); st.voces.delete(m); if (!x) return; if (x === st.vivo) soltarVivo(); else x.voz.soltar(); }});
+    onNota: m => { const v = lanzar(instrActual(), M.hzDeMidi(m), null, st.muestraId); if (v) st.teclas.set(m, v); },
+    onSuelta: m => { const v = st.teclas.get(m); if (v) v.soltar(); }});
   const pintarOct = () => { q('#enKbO').textContent = 'Do' + kb.octava + ' – Do' + (kb.octava + 2); };
   q('#enKbB').addEventListener('click', () => { kb.setOctava(kb.octava - 1); pintarOct(); });
   q('#enKbS').addEventListener('click', () => { kb.setOctava(kb.octava + 1); pintarOct(); });
@@ -286,9 +291,9 @@ export function crearEnvolvente(raiz) {
   }
   R.querySelector('.sn-ab').addEventListener('click', e => {
     const b = e.target.closest('[data-ab]'); if (!b) return; const [acc, k] = b.dataset.ab.split('');
-    if (acc === 'g') { st[k] = {ins: instrActual(), puls: st.puls}; pintarAB(); aviso(R, 'Guardado en ' + k + '.'); }
-    if (acc === 'p' && st[k]) empezar(st[k].ins, M.hzDeMidi(st[k].ins.nota || 60), st[k].puls / 1000);
-    if (acc === 'r' && st[k]) { st.fuente = D.copia(st[k].ins); st.env = {...st[k].ins.env}; st.puls = st[k].puls; pintarInfo(); st.escala = null; pintarNums(); render(); }
+    if (acc === 'g') { st[k] = {ins: instrActual(), puls: st.puls, muestra: st.muestraId}; pintarAB(); aviso(R, 'Guardado en ' + k + '.'); }
+    if (acc === 'p' && st[k]) { cortar(st.ab); st.ab = lanzar(st[k].ins, M.hzDeMidi(st[k].ins.nota || 60), st[k].puls / 1000, st[k].muestra); }
+    if (acc === 'r' && st[k]) { st.fuente = D.copia(st[k].ins); st.muestraId = st[k].muestra; st.env = {...st[k].ins.env}; st.puls = st[k].puls; pintarInfo(); st.escala = null; pintarNums(); render(); }
   });
 
   // ---------- guardar ----------
@@ -304,9 +309,10 @@ export function crearEnvolvente(raiz) {
   cargarOpciones(recibido);
   if (recibido) { q('#enFuente').value = '0'; usarFuente(recibido, true); }
   else { const i = st.opciones.findIndex(x => x.id === 'real-piano'); q('#enFuente').value = String(Math.max(0, i)); usarFuente(st.opciones[Math.max(0, i)], true); }
-  const onVis = () => { if (document.hidden) { kb.soltarTodo(); soltarVivo(); fij.setAttribute('aria-pressed', 'false'); } };
+  function parar() { kb.soltarTodo(); todas().forEach(v => v.cortar()); st.manual = st.fija = st.prueba = st.ab = null; st.teclas.clear(); man.classList.remove('on'); fij.setAttribute('aria-pressed', 'false'); dib.repintar(); }
+  const onVis = () => { if (document.hidden) parar(); };
   document.addEventListener('visibilitychange', onVis);
-  return {desmontar() {
-    kb.destruir(); soltarVivo(); M.silenciarTodo(); cancelAnimationFrame(st.raf); render.cancel(); dib.destruir(); document.removeEventListener('visibilitychange', onVis);
+  return {parar, desmontar() {
+    parar(); kb.destruir(); M.silenciarTodo(); cancelAnimationFrame(st.raf); render.cancel(); dib.destruir(); document.removeEventListener('visibilitychange', onVis);
   }};
 }

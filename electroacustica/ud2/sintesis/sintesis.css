@@ -29,6 +29,12 @@
 .sn-lab .sn-lcd small{display:block;font:700 10px var(--mono);letter-spacing:.12em;color:#6fa597}
 .sn-lab .sn-lcd b{display:block;font:700 30px/1.1 var(--mono);letter-spacing:-.02em;text-shadow:0 0 12px #36e2e866}
 .sn-lab .sn-lcd span{font:12px var(--mono);color:#8fc7b8}
+.sn-lab .sn-lcd .sn-lcdw{display:block;margin-top:4px;color:var(--warn);font-size:11px;max-width:230px}
+.sn-lab .sn-lcd .sn-lcdw:empty{display:none}
+.sn-lab .sn-playbox{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.sn-lab .sn-panic{position:fixed;right:18px;bottom:18px;z-index:55;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ff7a7a88;background:#2a1418ee;color:#ffb3b3;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 24px #0008;backdrop-filter:blur(6px)}
+.sn-lab .sn-panic i{width:10px;height:10px;border-radius:2px;background:currentColor}
+.sn-lab .sn-panic:hover{border-color:#ff7a7a;color:#fff}
 .sn-lab .sn-f0c{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sn-lab .sn-f0c input[type=text]{color:var(--text);width:110px;min-height:38px;border-radius:9px;border:1px solid var(--line2);background:#0e141e;padding:0 10px;font:600 14px var(--mono)}
 .sn-lab .sn-lab-r{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
@@ -48,14 +54,16 @@
 .sn-lab .sn-k1,.sn-lab .sn-k2{display:inline-block;width:12px;height:3px;vertical-align:middle;background:#36e2e8;margin:0 3px}
 .sn-lab .sn-k2{background:#5a6b80}
 /* tira de canales (armónicos) */
-.sn-lab .sn-strip{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;background:#0f151f;border:1px solid #26344a;border-radius:14px;padding:12px 10px}
+.sn-lab .sn-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;background:#0f151f;border:1px solid #26344a;border-radius:14px;padding:12px 10px}
 .sn-lab .sn-ch{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:6px 2px;border-radius:9px;border:1px solid transparent}
 .sn-lab .sn-ch.fund{background:#36e2e80a;border-color:#36e2e826}
 .sn-lab .sn-ch.solo{border-color:var(--sn-amb);background:#ffb34712}
 .sn-lab .sn-chn{font:700 12px var(--mono);color:var(--text)}
 .sn-lab .sn-chv{font:600 11px var(--mono);color:var(--muted)}
 .sn-lab .sn-chhz{font:500 10px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.sn-lab .sn-chhz.alto{color:var(--bad)}
+.sn-lab .sn-chhz.alto{color:var(--warn)}
+.sn-lab .sn-chhz.fuera{color:var(--bad);text-decoration:line-through}
+.sn-lab .sn-ch.fuera .sn-fd{opacity:.35}
 .sn-lab .sn-fdw{height:150px;display:flex;justify-content:center;width:100%}
 .sn-lab .sn-fd{--v:0;position:relative;width:22px;height:100%;border-radius:6px;background:linear-gradient(90deg,#0a0f16,#141c28,#0a0f16);border:1px solid #2a384c;cursor:ns-resize;touch-action:none}
 .sn-lab .sn-fd:focus-visible{outline:2px solid var(--electro);outline-offset:2px}
@@ -133,7 +141,6 @@
 .sn-lab #enMantener.on{background:var(--sn-amb);border-color:var(--sn-amb);color:#2a1800}
 .sn-lab .sn-prep p{color:var(--muted)}
 @media (max-width:980px){
- .sn-lab .sn-strip{grid-template-columns:repeat(8,minmax(0,1fr))}
  .sn-lab .sn-envnums{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:760px){
@@ -145,4 +152,7 @@
  .sn-lab .sn-envnums{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sn-lab .sn-kb{height:112px}
 }
-@media (max-width:480px){.sn-lab .sn-strip{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:10px 4px}.sn-lab .sn-chhz{display:none}.sn-lab .sn-fd{width:16px}.sn-lab .sn-s{width:22px}.sn-lab .sn-name input{min-width:0;width:100%}}
+@media (max-width:480px){.sn-lab .sn-strip{grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:3px;padding:10px 4px}.sn-lab .sn-chhz{font-size:9px;white-space:normal;text-align:center;line-height:1.15}.sn-lab .sn-fd{width:18px}.sn-lab .sn-panic{right:10px;bottom:10px}.sn-lab .sn-name input{min-width:0;width:100%}}
+.sn-lab .sn-num[data-k="s"]{background:#17142a;border-style:dashed;border-top-style:solid}
+.sn-lab .sn-num[hidden]{display:none}
+@media (min-width:761px){.sn-lab .sn-envscr canvas{height:400px}}

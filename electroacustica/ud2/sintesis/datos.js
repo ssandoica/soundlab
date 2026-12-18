@@ -5,6 +5,8 @@
     ruido 0..1, transitorio {on, tipo: 'ruido'|'clic'|'tonal', nivel, ms},
     tono {on, st, ms}, lfo {on, hz, st, forma}, env {a, h, hold, d, s, r} (ms y %), nivel 0..1,
     banco (solo tipo 'muestra'), nota (MIDI sugerida para escucharlo)} */
+import {bancoValido} from './muestras.js';
+import {A_MIN_MS} from './motor.js';
 export const VERSION = 1;
 export const N_ARM = 16;
 
@@ -20,17 +22,29 @@ export function nuevo(nombre = 'Sin título') {
     tono: {on: false, st: 12, ms: 80}, lfo: {on: false, hz: 5, st: 0.3, forma: 'sine'},
     env: {...ENV_DEFECTO}, nivel: 0.8, nota: 57};
 }
+// Convierte cualquier objeto (guardado, importado o recibido) en un instrumento válido, o null si no lo es.
+const N = (x, def, a, b) => { const v = typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN; return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : def; };
+const UNO = (x, lista, def) => lista.includes(x) ? x : def;
+const ID_OK = /^[A-Za-z0-9_-]{1,48}$/;
 export function normalizar(o) {
-  const b = nuevo(o && o.nombre || 'Sin título');
-  if (!o || typeof o !== 'object') return b;
-  const r = {...b, ...o, v: VERSION};
-  r.armonicos = Array.from({length: N_ARM}, (_, i) => {
-    const h = (o.armonicos || [])[i] || {}; return {a: clamp(+h.a || 0, 0, 1), f: ((+h.f || 0) % 360 + 360) % 360};
-  });
-  r.parciales = (Array.isArray(o.parciales) ? o.parciales : b.parciales).slice(0, N_ARM).map(p => ({r: clamp(+p.r || 1, 0.1, 40), a: clamp(+p.a || 0, 0, 1)}));
-  for (const k of ['transitorio', 'tono', 'lfo', 'env']) r[k] = {...b[k], ...(o[k] || {})};
-  r.ruido = clamp(+r.ruido || 0, 0, 1); r.nivel = clamp(r.nivel == null ? 0.8 : +r.nivel, 0, 1);
-  if (!r.id) r.id = uid();
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const b = nuevo(typeof o.nombre === 'string' && o.nombre.trim() ? o.nombre.trim().slice(0, 40) : 'Sin título');
+  const tipo = UNO(o.tipo, ['sintesis', 'muestra'], 'sintesis');
+  if (tipo === 'muestra' && !bancoValido(o.banco)) return null;
+  const r = {...b, v: VERSION, tipo, modo: UNO(o.modo, ['armonico', 'inarmonico'], 'armonico')};
+  r.id = typeof o.id === 'string' && ID_OK.test(o.id) ? o.id : uid();
+  if (tipo === 'muestra') r.banco = o.banco;
+  const arm = Array.isArray(o.armonicos) ? o.armonicos : [];
+  r.armonicos = Array.from({length: N_ARM}, (_, i) => { const h = arm[i] && typeof arm[i] === 'object' ? arm[i] : {}; return {a: N(h.a, 0, 0, 1), f: ((N(h.f, 0, -3600, 3600) % 360) + 360) % 360}; });
+  if (!Array.isArray(o.armonicos)) r.armonicos = b.armonicos;
+  const ps = (Array.isArray(o.parciales) ? o.parciales : b.parciales).slice(0, N_ARM).filter(p => p && typeof p === 'object').map(p => ({r: N(p.r, 1, 0.1, 40), a: N(p.a, 0, 0, 1)}));
+  r.parciales = ps.length ? ps : b.parciales;
+  const tr = o.transitorio || {}, to = o.tono || {}, lf = o.lfo || {}, e = o.env || {};
+  r.transitorio = {on: tr.on === true, tipo: UNO(tr.tipo, ['ruido', 'clic', 'tonal'], 'ruido'), nivel: N(tr.nivel, .5, 0, 1), ms: N(tr.ms, 20, 2, 80)};
+  r.tono = {on: to.on === true, st: N(to.st, 12, -24, 36), ms: N(to.ms, 80, 5, 1000)};
+  r.lfo = {on: lf.on === true, hz: N(lf.hz, 5, 0.1, 12), st: N(lf.st, .3, 0, 12), forma: UNO(lf.forma, ['sine', 'triangle', 'square', 'sawtooth'], 'sine')};
+  r.env = {a: N(e.a, ENV_DEFECTO.a, A_MIN_MS, 10000), h: N(e.h, 0, 0, 5000), hold: e.hold === true, d: N(e.d, ENV_DEFECTO.d, 1, 10000), s: N(e.s, ENV_DEFECTO.s, 0, 100), r: N(e.r, ENV_DEFECTO.r, 5, 10000)};
+  r.ruido = N(o.ruido, 0, 0, 1); r.nivel = N(o.nivel, 0.8, 0, 1); r.nota = Math.round(N(o.nota, 57, 12, 120));
   return r;
 }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -100,30 +114,34 @@ const CLAVE = 'soundlab.sintesis.instrumentos', CLAVE_ACTUAL = 'soundlab.sintesi
 function leer(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
 function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-export function misInstrumentos() { const d = leer(CLAVE); return d && Array.isArray(d.lista) ? d.lista.map(normalizar) : []; }
+export function misInstrumentos() { const d = leer(CLAVE); return d && Array.isArray(d.lista) ? d.lista.map(normalizar).filter(Boolean) : []; }
 function guardarLista(l) { return escribir(CLAVE, {v: VERSION, lista: l}); }
 export function guardar(instr) {
-  const l = misInstrumentos(), i = l.findIndex(x => x.id === instr.id), o = normalizar(copia(instr));
+  const l = misInstrumentos(), o = normalizar(copia(instr)); if (!o) return null; const i = l.findIndex(x => x.id === o.id);
   if (i >= 0) l[i] = o; else l.push(o);
   return guardarLista(l) ? o : null;
 }
 export function duplicar(id) {
   const l = misInstrumentos(), o = l.find(x => x.id === id); if (!o) return null;
-  const n = {...copia(o), id: uid(), nombre: o.nombre + ' (copia)'}; l.push(n); guardarLista(l); return n;
+  const n = {...copia(o), id: uid(), nombre: (o.nombre + ' (copia)').slice(0, 40)}; l.push(n); guardarLista(l); return n;
 }
 export function eliminar(id) { guardarLista(misInstrumentos().filter(x => x.id !== id)); }
 export function nombreLibre(nombre) { return !misInstrumentos().some(x => x.nombre.trim().toLowerCase() === nombre.trim().toLowerCase()); }
 export function exportarJSON() { return JSON.stringify({app: 'SoundLab · Síntesis', v: VERSION, instrumentos: misInstrumentos()}, null, 1); }
+// Devuelve {n, descartados}. Lanza error si el archivo no es JSON o no tiene la forma esperada.
 export function importarJSON(txt) {
-  const d = JSON.parse(txt), lista = Array.isArray(d) ? d : (d.instrumentos || (d.armonicos ? [d] : []));
-  const l = misInstrumentos(); let n = 0;
-  for (const o of lista) { const x = normalizar(o); if (l.some(y => y.id === x.id)) x.id = uid(); l.push(x); n++; }
-  guardarLista(l); return n;
+  if (typeof txt !== 'string' || txt.length > 2e6) throw new Error('archivo demasiado grande');
+  const d = JSON.parse(txt);
+  const lista = Array.isArray(d) ? d : d && Array.isArray(d.instrumentos) ? d.instrumentos : d && d.armonicos ? [d] : null;
+  if (!lista) throw new Error('sin instrumentos');
+  const l = misInstrumentos(); let n = 0, descartados = 0;
+  for (const o of lista.slice(0, 200)) { const x = normalizar(o); if (!x) { descartados++; continue; } if (l.some(y => y.id === x.id)) x.id = uid(); l.push(x); n++; }
+  guardarLista(l); return {n, descartados};
 }
 export function guardarActual(instr) { escribir(CLAVE_ACTUAL, instr); }
-export function leerActual() { const d = leer(CLAVE_ACTUAL); return d ? normalizar(d) : null; }
+export function leerActual() { return normalizar(leer(CLAVE_ACTUAL)); }
 export function enviar(instr) { escribir(CLAVE_ENVIO, normalizar(copia(instr))); }
-export function recogerEnvio() { const d = leer(CLAVE_ENVIO); try { localStorage.removeItem(CLAVE_ENVIO); } catch (e) {} return d ? normalizar(d) : null; }
+export function recogerEnvio() { const d = leer(CLAVE_ENVIO); try { localStorage.removeItem(CLAVE_ENVIO); } catch (e) {} return normalizar(d); }
 
 // Todas las fuentes que puede usar la tarjeta de envolvente / el estudio
 export function catalogo() {

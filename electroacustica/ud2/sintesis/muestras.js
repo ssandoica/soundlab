@@ -15,7 +15,6 @@ export const BANCOS = {
     credito: 'VSCO 2 Community Edition · Versilian Studios · CC0'}
 };
 const listos = {}, cargando = {};
-let turno = 0;
 
 export function bancoListo(id) { return !!listos[id]; }
 export function cargarBanco(id) {
@@ -30,12 +29,20 @@ export function cargarBanco(id) {
     .finally(() => { delete cargando[id]; });
   return cargando[id];
 }
-// Muestra más cercana a la nota pedida y velocidad de reproducción para transponerla.
-export function muestraPara(id, midi) {
+// Muestra más cercana a la nota pedida (o la indicada por su identificador) y velocidad para transponerla.
+// No tiene efectos secundarios: consultar para dibujar no cambia qué grabación suena.
+export function muestraPara(id, midi, muestraId) {
   const l = listos[id], b = BANCOS[id]; if (!l) return null;
-  if (!b.transpone) return {buffer: l[(turno++) % l.length].buffer, rate: 1};
-  let mejor = l[0];
-  for (const x of l) if (Math.abs(x.midi - midi) < Math.abs(mejor.midi - midi)) mejor = x;
-  return {buffer: mejor.buffer, rate: Math.pow(2, (midi - mejor.midi) / 12)};
+  let m = muestraId != null ? l.find(x => x.nota === muestraId) : null;
+  if (!m && !b.transpone) m = l[0];
+  if (!m) { m = l[0]; for (const x of l) if (Math.abs(x.midi - midi) < Math.abs(m.midi - midi)) m = x; }
+  return {id: m.nota, buffer: m.buffer, rate: b.transpone ? Math.pow(2, (midi - m.midi) / 12) : 1};
 }
-export function duracionOriginal(id, midi) { const m = muestraPara(id, midi); return m ? m.buffer.duration / m.rate : 0; }
+// Para bancos sin altura (caja): elige la grabación de cada golpe nuevo, alternando. Se llama al crear el evento.
+const turnos = {};
+export function siguienteMuestra(id) {
+  const b = BANCOS[id]; if (!b || b.transpone) return null;
+  const ids = Object.keys(b.notas); turnos[id] = ((turnos[id] ?? -1) + 1) % ids.length; return ids[turnos[id]];
+}
+export function duracionOriginal(id, midi, muestraId) { const m = muestraPara(id, midi, muestraId); return m ? m.buffer.duration / m.rate : 0; }
+export const bancoValido = id => Object.prototype.hasOwnProperty.call(BANCOS, id);

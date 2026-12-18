@@ -4,7 +4,7 @@ import * as D from './datos.js';
 import {crearTeclado, nombreNota} from './teclado.js';
 import {$, $$, esc, num, hz, lienzo, fader, segmento, marcarSeg, aviso, descargar, debounce, pestanas} from './ui.js';
 
-const F_MIN = 27.5, F_MAX = 1760;
+const F_MIN = 27.5, F_MAX = 4186.01;   // de La0 a Do8, el mismo rango que alcanza el teclado
 const ICONO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 
 const PLANTILLA = `<section class="lab on sn-lab" id="lab-timbre">
@@ -24,16 +24,16 @@ ${pestanas('timbre')}
   <button class="sn-btn" id="snReset" title="Vuelve a una senoidal pura">Restablecer</button>
  </div>
  <div class="sn-f0">
-  <div class="sn-lcd" aria-live="polite"><small>FUNDAMENTAL · f₀</small><b id="snF0">220 Hz</b><span id="snF0n">La3</span></div>
+  <div class="sn-lcd" aria-live="polite"><small id="snF0t">FUNDAMENTAL · f₀</small><b id="snF0">220 Hz</b><span id="snF0n">La3</span><span class="sn-lcdw" id="snF0w"></span></div>
   <div class="sn-f0c">
-   <label class="sn-lab-r">Frecuencia fundamental<input type="range" id="snF0r" min="0" max="1000" step="1"></label>
+   <label class="sn-lab-r"><span id="snF0l">Frecuencia fundamental</span><input type="range" id="snF0r" min="0" max="1000" step="1"></label>
    <div class="sn-row"><button class="sn-btn" id="snOctB" title="Divide f₀ entre 2">− Octava</button><input type="text" inputmode="decimal" id="snF0i" aria-label="f₀ en Hz"><span class="sn-u">Hz</span><button class="sn-btn" id="snOctS" title="Multiplica f₀ por 2">+ Octava</button></div>
   </div>
-  <button class="sn-play" id="snSonar" aria-pressed="false"><i></i><span>Sonar</span></button>
+  <div class="sn-playbox"><button class="sn-play" id="snSonar" aria-pressed="false" title="Solo el oscilador: sin envolvente, transitorio ni modulación"><i></i><span>Tono continuo</span></button><button class="sn-btn" id="snNota" title="El instrumento completo: envolvente, transitorio y modulación de tono">▶ Tocar nota</button></div>
  </div>
  <div class="sn-screens">
   <figure class="sn-screen"><figcaption><span>Forma de onda</span><em id="snOndaNota"></em></figcaption><canvas id="snOnda" role="img" aria-label="Forma de onda del sonido"></canvas></figure>
-  <figure class="sn-screen"><figcaption><span>Espectro</span><div class="sn-seg sm" id="snVista" role="group" aria-label="Espectro"><button data-v="teo" aria-pressed="true">Teórico</button><button data-v="med" aria-pressed="false">Medido</button></div></figcaption><canvas id="snEsp" role="img" aria-label="Espectro del sonido"></canvas></figure>
+  <figure class="sn-screen"><figcaption><span>Espectro</span><div class="sn-seg sm" id="snVista" role="group" aria-label="Espectro"><button data-v="teo" aria-pressed="true">Teórico · calculado</button><button data-v="med" aria-pressed="false">Medido · salida</button></div></figcaption><canvas id="snEsp" role="img" aria-label="Espectro del sonido"></canvas></figure>
  </div>
  <div class="sn-strip" id="snStrip"></div>
  <div class="sn-strip-foot" id="snStripFoot"></div>
@@ -68,7 +68,7 @@ ${pestanas('timbre')}
      <label class="sn-lab-r">Velocidad <b id="snLfoHzV"></b><input type="range" id="snLfoHz" min="0.1" max="12" step="0.1"></label>
      <label class="sn-lab-r">Profundidad <b id="snLfoStV"></b><input type="range" id="snLfoSt" min="0" max="12" step="0.05"></label>
      <div class="sn-seg sm" id="snLfoForma" role="group" aria-label="Forma de la oscilación"><button data-v="sine">Suave</button><button data-v="triangle">Triangular</button><button data-v="square">Saltos</button><button data-v="sawtooth">Rampa</button></div>
-     <p class="sn-note" id="snFasesNota">Fase de cada armónico (0° o 180°). Cambia la forma de onda dibujada, pero apenas cómo suena.</p>
+     <p class="sn-note" id="snFasesNota">Fase de cada armónico (0° o 180°). Con las mismas amplitudes, la forma de onda puede cambiar mucho y el sonido mucho menos; aun así, en algunos casos la diferencia se oye.</p>
      <div class="sn-fases" id="snFases"></div>
     </div>
    </details>
@@ -105,9 +105,25 @@ export function crearTimbre(raiz) {
     q('#snF0').textContent = hz(st.f0);
     const m = M.midiDeHz(st.f0), mr = Math.round(m), c = Math.round((m - mr) * 100);
     q('#snF0n').textContent = nombreNota(mr) + (c ? (c > 0 ? ' +' : ' −') + Math.abs(c) + ' cents' : '');
+    pintarRef();
     if (desde !== 'r') q('#snF0r').value = aSlider(st.f0);
     if (desde !== 'i') q('#snF0i').value = num(st.f0, 2);
     cambio(false);
+  }
+  // Frecuencia de referencia frente a lo que de verdad suena
+  function pintarRef() {
+    const ins = I(), inarm = ins.modo === 'inarmonico', sr = M.frecuenciaMuestreo();
+    q('#snF0t').textContent = inarm ? 'REFERENCIA · f₀' : 'FUNDAMENTAL · f₀';
+    q('#snF0l').textContent = inarm ? 'Frecuencia de referencia' : 'Frecuencia fundamental';
+    let aviso2 = '';
+    if (inarm) {
+      const fs = ins.parciales.filter(p => p.a > 0).map(p => st.f0 * p.r).filter(f => f < sr / 2);
+      aviso2 = fs.length ? 'Componente más grave que suena: ' + hz(Math.min(...fs)) : 'Ningún componente suena';
+    } else if (!(ins.armonicos[0].a > 0)) {
+      const i = ins.armonicos.findIndex((h, k) => h.a > 0 && (k + 1) * st.f0 < sr / 2);
+      aviso2 = i < 0 ? 'Ningún armónico suena' : 'La fundamental no suena. Componente más grave: ' + hz((i + 1) * st.f0);
+    }
+    q('#snF0w').textContent = aviso2;
   }
   q('#snF0r').addEventListener('input', e => setF0(deSlider(+e.target.value), 'r'));
   q('#snF0i').addEventListener('change', e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (isFinite(v)) setF0(v, 'i'); });
@@ -124,7 +140,7 @@ export function crearTimbre(raiz) {
         <label class="sn-ratio" title="Frecuencia respecto a f₀">× <input type="text" inputmode="decimal" value="${String(p.r).replace('.', ',')}" data-r="${i}" aria-label="Relación del componente ${i + 1} con f₀"></label>
         <span class="sn-chhz" data-h="${i}"></span><button class="sn-s" data-s="${i}" aria-pressed="${st.solo === i}" title="Escuchar solo este componente">S</button></div>`).join('');
       q('#snStripFoot').innerHTML = `<button class="sn-btn sm" id="snAddP"${ins.parciales.length >= D.N_ARM ? ' disabled' : ''}>+ Componente</button><button class="sn-btn sm" id="snDelP"${ins.parciales.length <= 1 ? ' disabled' : ''}>− Componente</button><button class="sn-btn sm ghost" id="snDesdeArm">Partir de la serie armónica</button><span class="sn-note">Cada componente tiene su propia frecuencia (× f₀). Si todas son múltiplos enteros, vuelves a tener un sonido armónico.</span>`;
-      q('#snAddP').onclick = () => { const u = ins.parciales[ins.parciales.length - 1]; ins.parciales.push({r: +(u.r * 1.37).toFixed(2), a: .2}); pintarTira(); cambio(); };
+      q('#snAddP').onclick = () => { const u = ins.parciales[ins.parciales.length - 1]; ins.parciales.push({r: Math.min(40, +(u.r * 1.37).toFixed(2)), a: .2}); pintarTira(); cambio(); };
       q('#snDelP').onclick = () => { ins.parciales.pop(); if (st.solo >= ins.parciales.length) st.solo = null; pintarTira(); cambio(); };
       q('#snDesdeArm').onclick = () => { ins.parciales = ins.armonicos.map((h, i) => ({r: i + 1, a: h.a})).filter(p => p.a > 0); if (!ins.parciales.length) ins.parciales = [{r: 1, a: 1}]; st.solo = null; pintarTira(); cambio(); };
       $$(tira, '[data-r]').forEach(inp => inp.addEventListener('change', () => {
@@ -152,17 +168,19 @@ export function crearTimbre(raiz) {
     etiquetasTira();
   }
   function etiquetasTira() {
-    const ins = I(), lista = ins.modo === 'inarmonico' ? ins.parciales : ins.armonicos;
+    const nyq = M.frecuenciaMuestreo() / 2, ins = I(), lista = ins.modo === 'inarmonico' ? ins.parciales : ins.armonicos;
     lista.forEach((c, i) => {
       const f = st.f0 * (ins.modo === 'inarmonico' ? c.r : i + 1);
       const v = $(R, `[data-v="${i}"]`), h = $(R, `[data-h="${i}"]`);
       if (v) v.textContent = Math.round(c.a * 100);
-      if (h) { h.textContent = hz(f); h.classList.toggle('alto', f > 20000); h.title = f > 20000 ? 'Por encima de 20 kHz: no se oye' : ''; }
+      if (h) { const fuera = f >= nyq; h.textContent = hz(f); h.classList.toggle('alto', f > 20000 && !fuera); h.classList.toggle('fuera', fuera);
+        h.title = fuera ? 'Por encima de ' + hz(nyq) + ' (la mitad de la frecuencia de muestreo): no se sintetiza' : f > 20000 ? 'Por encima de 20 kHz: no se oye' : '';
+        h.closest('.sn-ch').classList.toggle('fuera', fuera); }
     });
   }
 
   // ---------- controles ----------
-  segmento(q('#snModo'), v => { I().modo = v; st.solo = null; pintarTira(); cambio(); });
+  segmento(q('#snModo'), v => { I().modo = v; st.solo = null; pintarTira(); pintarRef(); cambio(); });
   segmento(q('#snFormas'), v => {
     const ins = I(); ins.modo = 'armonico';
     ins.armonicos = D.armonicosDe(v); st.solo = null; marcarSeg(q('#snModo'), 'armonico'); pintarTira(); cambio();
@@ -217,14 +235,14 @@ export function crearTimbre(raiz) {
     const N = Math.max(200, Math.round(w - l)), y = new Float32Array(N);
     let nota = '', per = 2;
     if (ins.modo === 'armonico') {
-      const arm = st.solo != null ? ins.armonicos.map((x, i) => i === st.solo ? x : {a: 0, f: 0}) : ins.armonicos;
+      const efe = M.armonicosEfectivos(ins.armonicos, st.f0, M.frecuenciaMuestreo()), arm = st.solo != null ? efe.map((x, i) => i === st.solo ? x : {a: 0, f: 0}) : efe;
       const p = M.pico(arm), k = M.ajustePico(p), un = M.periodo(arm, 1024);
       for (let i = 0; i < N; i++) y[i] = un[Math.floor((i / N * per) * 1024) % 1024] * k;
       nota = '2 periodos · T = ' + num(1000 / st.f0, 2) + ' ms' + (k < 1 ? ' · nivel × ' + num(k, 2) + ' para no saturar' : '');
     } else {
-      per = 3; const ps = st.solo != null ? ins.parciales.filter((_, i) => i === st.solo) : ins.parciales, suma = ps.reduce((s, x) => s + x.a, 0), k = suma > 1 ? 1 / suma : 1;
+      per = 3; const nyq = M.frecuenciaMuestreo() / 2, ps = (st.solo != null ? ins.parciales.filter((_, i) => i === st.solo) : ins.parciales).filter(x => st.f0 * x.r < nyq), suma = ps.reduce((s, x) => s + x.a, 0), k = suma > 1 ? 1 / suma : 1;
       for (let i = 0; i < N; i++) { const t = i / N * per; let v = 0; for (const x of ps) v += x.a * Math.sin(2 * Math.PI * x.r * t); y[i] = v * k; }
-      nota = 'ventana de ' + num(3000 / st.f0, 2) + ' ms (3 × 1/f₀): la forma no se repite igual';
+      nota = 'ventana de ' + num(3000 / st.f0, 2) + ' ms (3 × 1/f₀) · solo se repite si las relaciones tienen un periodo común';
     }
     if (ins.ruido > 0 && st.solo == null) { let s = 7; for (let i = 0; i < N; i++) { s = (s * 16807) % 2147483647; y[i] += ins.ruido * 0.7 * (s / 1073741823.5 - 1); } nota += ' · con ruido'; }
     q('#snOndaNota').textContent = nota;
@@ -243,15 +261,16 @@ export function crearTimbre(raiz) {
     c.textAlign = 'center'; const paso = [50, 100, 200, 500, 1000, 2000, 5000, 10000].find(p => fmax / p <= 7) || 10000;
     for (let f = 0; f <= fmax; f += paso) c.fillText(f >= 1000 ? num(f / 1000, 1) + 'k' : f, X(f), h - 5);
     const comps = ins.modo === 'inarmonico' ? ins.parciales.map((p, i) => ({f: st.f0 * p.r, a: p.a, n: i + 1})) : ins.armonicos.map((p, i) => ({f: st.f0 * (i + 1), a: p.a, n: i + 1}));
-    const amax = Math.max(1e-6, ...comps.map(x => x.a));
+    const nyq = M.frecuenciaMuestreo() / 2, suena = (x, i) => x.f < nyq && (st.solo == null || st.solo === i);
+    const amax = Math.max(1e-6, ...comps.map((x, i) => suena(x, i) ? x.a : 0));
     const med = st.vista === 'med';
     const Ylin = a => 8 + H * (1 - a), YdB = db => 8 + H * Math.min(1, Math.max(0, -db / 60));
     c.textAlign = 'right';
     if (med) ['0', '−20', '−40', '−60'].forEach((t, i) => c.fillText(t, l - 6, 8 + H * i / 3 + 4)); else ['1', '0,5', '0'].forEach((t, i) => c.fillText(t, l - 6, 8 + H * i / 2 + 4));
-    c.save(); c.translate(11, 8 + H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(med ? 'dB relativos' : 'amplitud', 0, 0); c.restore();
+    c.save(); c.translate(11, 8 + H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(med ? 'dB relativos' : 'amplitud calculada', 0, 0); c.restore();
     if (ins.ruido > 0 && st.solo == null) { c.fillStyle = 'rgba(123,140,255,.16)'; const yR = med ? YdB(20 * Math.log10(ins.ruido * 0.12 / amax)) : Ylin(Math.min(1, ins.ruido * 0.35)); c.fillRect(l, yR, w - l - 8, 8 + H - yR); }
     comps.forEach((x, i) => {
-      if (x.f > fmax) return; const on = st.solo == null || st.solo === i;
+      if (x.f > fmax) return; const on = suena(x, i);
       const xx = X(x.f), y = med ? (x.a > 0 ? YdB(20 * Math.log10(x.a / amax)) : 8 + H) : Ylin(x.a);
       c.fillStyle = on ? (med ? 'rgba(54,226,232,.35)' : COL.barra) : '#2a3b4b';
       c.fillRect(xx - 3, y, 6, 8 + H - y);
@@ -263,7 +282,7 @@ export function crearTimbre(raiz) {
       an.getFloatFrequencyData(fftBuf);
       const sr = M.contexto().sampleRate, df = sr / an.fftSize, kmax = Math.min(n - 1, Math.floor(fmax / df));
       let ref = -Infinity; for (let k = 1; k <= kmax; k++) ref = Math.max(ref, fftBuf[k]);
-      if (ref < -85) { c.fillStyle = COL.texto; c.textAlign = 'center'; c.fillText('Pulsa «Sonar» o toca el teclado para medir', l + (w - l) / 2, 8 + H / 2); }
+      if (ref < -85) { c.fillStyle = COL.texto; c.textAlign = 'center'; c.fillText('Pulsa «Tono continuo», «Tocar nota» o el teclado para medir', l + (w - l) / 2, 8 + H / 2); }
       else {
         c.strokeStyle = COL.med; c.lineWidth = 1.5; c.beginPath(); let px = -1, vmax = -Infinity, first = true;
         for (let k = 1; k <= kmax; k++) {
@@ -271,7 +290,7 @@ export function crearTimbre(raiz) {
           if (xx !== px || k === kmax) { const Y = YdB(vmax - ref); first ? c.moveTo(xx, Y) : c.lineTo(xx, Y); first = false; px = xx; vmax = -Infinity; }
         }
         c.stroke();
-        c.fillStyle = COL.texto; c.textAlign = 'right'; c.fillText('naranja: medido en la salida · barras: teórico', w - 10, 18);
+        c.fillStyle = COL.texto; c.textAlign = 'right'; c.fillText('línea naranja: medido · barras: calculado · 0 dB = componente más fuerte', w - 10, 18);
       }
     }
   });
@@ -299,22 +318,23 @@ export function crearTimbre(raiz) {
   const renderTr = debounce(async () => {
     const v = ++trVer, ins = D.copia(I()), sin = D.copia(ins); sin.transitorio.on = false;
     try {
-      const [a, b] = await Promise.all([M.renderizar(ins, st.f0, 0.15, 0.15), M.renderizar(sin, st.f0, 0.15, 0.15)]);
+      const [a, b] = await Promise.all([M.renderizar(ins, st.f0, 0.15, 0.15, {semilla: 1}), M.renderizar(sin, st.f0, 0.15, 0.15, {semilla: 1})]);
       if (v !== trVer || !R.isConnected) return; trCon = a; trSin = b; dibTr.repintar();
     } catch (e) { console.error(e); }
   }, 140);
 
   // ---------- audio ----------
-  function arrancarDron() { M.activar(); st.dron = M.crearDron(I(), st.f0); st.dron.actualizar(I(), st.f0, st.solo); q('#snSonar').setAttribute('aria-pressed', 'true'); q('#snSonar span').textContent = 'Parar'; }
-  function pararDron() { if (st.dron) st.dron.parar(); st.dron = null; q('#snSonar').setAttribute('aria-pressed', 'false'); q('#snSonar span').textContent = 'Sonar'; }
+  function arrancarDron() { M.activar(); st.dron = M.crearDron(I(), st.f0); st.dron.actualizar(I(), st.f0, st.solo); q('#snSonar').setAttribute('aria-pressed', 'true'); q('#snSonar span').textContent = 'Parar tono'; }
+  function pararDron() { if (st.dron) st.dron.parar(); st.dron = null; q('#snSonar').setAttribute('aria-pressed', 'false'); q('#snSonar span').textContent = 'Tono continuo'; }
   function actualizarDron() { if (st.dron) st.dron.actualizar(I(), st.f0, st.solo); }
+  q('#snNota').addEventListener('click', () => { M.activar(); if (st.prueba) st.prueba.cortar(); st.prueba = M.tocar(I(), st.f0, {dur: 0.9}); });
   q('#snSonar').addEventListener('click', () => { if (st.dron) { pararDron(); if (st.solo != null) { st.solo = null; pintarTira(); dibOnda.repintar(); dibEsp.repintar(); } } else arrancarDron(); });
 
   const guardarAuto = debounce(() => D.guardarActual(I()), 400);
   function cambio(pintarCtl = true) {
     if (pintarCtl) pintarControles();
     faders.forEach((f, i) => { const l = I().modo === 'inarmonico' ? I().parciales : I().armonicos; if (f && l[i]) f.set(l[i].a); });
-    etiquetasTira(); dibOnda.repintar(); dibEsp.repintar(); actualizarDron(); renderTr(); guardarAuto();
+    etiquetasTira(); pintarRef(); dibOnda.repintar(); dibEsp.repintar(); actualizarDron(); renderTr(); guardarAuto();
   }
 
   const kb = crearTeclado(q('#snKb'), {octava: 3,
@@ -336,7 +356,7 @@ export function crearTimbre(raiz) {
   R.querySelector('.sn-ab').addEventListener('click', e => {
     const b = e.target.closest('[data-ab]'); if (!b) return; const [acc, k] = b.dataset.ab.split('');
     if (acc === 'g') { st[k] = {...D.copia(I()), f0: st.f0}; pintarAB(); aviso(R, 'Guardado en ' + k + '.'); }
-    if (acc === 'p' && st[k]) { M.activar(); M.tocar(st[k], st[k].f0, {dur: 1.0}); $$(R, '.sn-slot').forEach(s => s.classList.toggle('sonando', s.id === 'snSlot' + k)); setTimeout(() => $$(R, '.sn-slot').forEach(s => s.classList.remove('sonando')), 1200); }
+    if (acc === 'p' && st[k]) { M.activar(); if (st.abVoz) st.abVoz.cortar(); st.abVoz = M.tocar(st[k], st[k].f0, {dur: 1.0}); $$(R, '.sn-slot').forEach(s => s.classList.toggle('sonando', s.id === 'snSlot' + k)); setTimeout(() => $$(R, '.sn-slot').forEach(s => s.classList.remove('sonando')), 1200); }
     if (acc === 'r' && st[k]) { const x = D.copia(st[k]); const f = x.f0; delete x.f0; st.instr = D.normalizar({...x, id: I().id, nombre: I().nombre}); st.solo = null; setF0(f); pintarTodo(); cambio(); }
   });
 
@@ -345,7 +365,7 @@ export function crearTimbre(raiz) {
   function pintarLista() {
     const l = D.misInstrumentos(), ul = q('#snLista');
     ul.innerHTML = l.length ? l.map(x => `<li${x.id === I().id ? ' class="act"' : ''}><span class="sn-li-n">${esc(x.nombre)}</span><span class="sn-badge">${x.tipo === 'muestra' ? 'grabación' : x.modo === 'inarmonico' ? 'inarmónico' : 'armónico'}</span>
-      <span class="sn-sp"></span><button class="sn-btn sm" data-li="cargar" data-id="${x.id}"${x.tipo === 'muestra' ? ' disabled title="Las grabaciones se editan en Envolvente"' : ''}>Cargar</button><button class="sn-btn sm" data-li="tocar" data-id="${x.id}">▶</button><button class="sn-btn sm ghost" data-li="dup" data-id="${x.id}">Duplicar</button><button class="sn-btn sm ghost" data-li="borrar" data-id="${x.id}">Eliminar</button></li>`).join('')
+      <span class="sn-sp"></span><button class="sn-btn sm" data-li="cargar" data-id="${esc(x.id)}"${x.tipo === 'muestra' ? ' disabled title="Las grabaciones se editan en Envolvente"' : ''}>Cargar</button><button class="sn-btn sm" data-li="tocar" data-id="${esc(x.id)}">▶</button><button class="sn-btn sm ghost" data-li="dup" data-id="${esc(x.id)}">Duplicar</button><button class="sn-btn sm ghost" data-li="borrar" data-id="${esc(x.id)}">Eliminar</button></li>`).join('')
       : '<li class="vacia">Todavía no has guardado ningún instrumento.</li>';
   }
   q('#snLista').addEventListener('click', e => {
@@ -370,7 +390,7 @@ export function crearTimbre(raiz) {
   q('#snExp').addEventListener('click', () => { if (!D.misInstrumentos().length) { aviso(R, 'No hay instrumentos guardados.'); return; } descargar('soundlab-instrumentos.json', D.exportarJSON()); });
   q('#snImp').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { const n = D.importarJSON(await f.text()); aviso(R, n ? 'Importados ' + n + ' instrumentos.' : 'El archivo no tiene instrumentos.'); pintarLista(); }
+    try { const r = D.importarJSON(await f.text()); aviso(R, (r.n ? 'Importados ' + r.n + ' instrumentos.' : 'No había instrumentos válidos.') + (r.descartados ? ' Descartados por datos no válidos: ' + r.descartados + '.' : '')); pintarLista(); }
     catch (err) { aviso(R, 'Ese archivo no es una exportación válida.'); }
     e.target.value = '';
   });
@@ -382,7 +402,8 @@ export function crearTimbre(raiz) {
   const onVis = () => { if (document.hidden) { pararDron(); kb.soltarTodo(); } };
   document.addEventListener('visibilitychange', onVis);
 
-  return {desmontar() {
+  function parar() { pararDron(); kb.soltarTodo(); st.voces.forEach(v => v.cortar()); st.voces.clear(); if (st.solo != null) { st.solo = null; pintarTira(); dibOnda.repintar(); dibEsp.repintar(); } }
+  return {parar, desmontar() {
     pararDron(); kb.destruir(); st.voces.forEach(v => v.soltar()); cancelAnimationFrame(st.raf); renderTr.cancel(); guardarAuto.cancel(); D.guardarActual(I());
     [dibOnda, dibEsp, dibTr].forEach(d => d.destruir()); document.removeEventListener('visibilitychange', onVis);
   }};

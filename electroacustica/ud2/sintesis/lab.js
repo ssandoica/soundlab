@@ -24,6 +24,12 @@ export async function montar(tipo, raiz) {
   await cargarEstilos();
   if (!raiz.isConnected) return null;
   actual = tipo === 'envolvente' ? crearEnvolvente(raiz) : tipo === 'studio' ? crearStudio(raiz) : crearTimbre(raiz);
+  const sec = raiz.querySelector('.sn-lab');
+  if (sec && tipo !== 'studio') {                 // parada general siempre visible
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-panic'; b.innerHTML = '<i></i>Parar todo';
+    b.title = 'Detiene todos los sonidos del laboratorio'; b.addEventListener('click', () => { if (actual && actual.parar) actual.parar(); silenciarTodo(); });
+    sec.appendChild(b);
+  }
   return actual;
 }
 export function desmontar() { if (actual) { actual.desmontar(); actual = null; } silenciarTodo(); }
