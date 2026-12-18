@@ -5,7 +5,7 @@
     ruido 0..1, transitorio {on, tipo: 'ruido'|'clic'|'tonal', nivel, ms},
     tono {on, st, ms}, lfo {on, hz, st, forma}, env {a, h, hold, d, s, r} (ms y %), nivel 0..1,
     banco (solo tipo 'muestra'), nota (MIDI sugerida para escucharlo)} */
-import {bancoValido} from './muestras.js';
+import {bancoValido, BANCOS} from './muestras.js';
 import {A_MIN_MS} from './motor.js';
 export const VERSION = 1;
 export const N_ARM = 16;
@@ -74,7 +74,8 @@ function sint(id, nombre, f) { const i = nuevo(nombre); i.id = 'preset-' + id; f
 const arm = (lista) => Array.from({length: N_ARM}, (_, i) => ({a: lista[i] || 0, f: 0}));
 export const SINTETICOS = [
   sint('organo', 'Órgano', i => { i.armonicos = arm([.8, .6, .45, .3, 0, .2, 0, .15]); i.env = {a: 8, h: 0, hold: false, d: 60, s: 95, r: 80}; i.nota = 60; }),
-  sint('bajo', 'Bajo', i => { i.armonicos = armonicosDe('sierra').map((h, k) => ({a: k < 8 ? h.a : 0, f: h.f})); i.env = {a: 5, h: 0, hold: false, d: 350, s: 55, r: 120}; i.nota = 36; i.transitorio = {on: true, tipo: 'clic', nivel: .25, ms: 4}; }),
+  sint('subgrave', 'Subgrave', i => { i.armonicos = arm([1, .25, .06]); i.env = {a: 14, h: 0, hold: false, d: 500, s: 85, r: 160}; i.nota = 31; i.nivel = 1; }),
+  sint('bajo', 'Bajo electrónico', i => { i.armonicos = armonicosDe('sierra').map((h, k) => ({a: k < 8 ? h.a : 0, f: h.f})); i.env = {a: 5, h: 0, hold: false, d: 350, s: 55, r: 120}; i.nota = 36; i.transitorio = {on: true, tipo: 'clic', nivel: .25, ms: 4}; }),
   sint('lead', 'Lead', i => { i.armonicos = armonicosDe('cuadrada').map((h, k) => ({a: k === 1 ? .25 : h.a, f: h.f})); i.env = {a: 12, h: 0, hold: false, d: 200, s: 75, r: 220}; i.lfo = {on: true, hz: 5.5, st: .15, forma: 'sine'}; i.nota = 72; }),
   sint('pad', 'Pad', i => { i.armonicos = Array.from({length: N_ARM}, (_, k) => ({a: 1 / Math.pow(k + 1, 1.4), f: 0})); i.env = {a: 900, h: 0, hold: false, d: 900, s: 75, r: 1600}; i.lfo = {on: true, hz: 0.4, st: .08, forma: 'sine'}; i.nota = 57; }),
   sint('campana', 'Campana', i => { i.modo = 'inarmonico'; i.parciales = [[1, 1], [2.0, .5], [2.76, .6], [4.07, .35], [5.4, .3], [6.9, .15], [8.93, .12]].map(([r, a]) => ({r, a})); i.env = {a: 2, h: 0, hold: false, d: 2600, s: 0, r: 1800}; i.transitorio = {on: true, tipo: 'clic', nivel: .3, ms: 3}; i.nota = 72; }),
@@ -91,11 +92,11 @@ export function instrumentoMuestra(banco, nombre, env, nota) {
 }
 // Envolvente "abierta": no cambia la grabación mientras se mantiene la nota.
 export const ENV_ABIERTA = {a: 2, h: 0, hold: false, d: 10, s: 100, r: 60};
-export const REALES = [
-  instrumentoMuestra('caja', 'Golpe de caja', {...ENV_ABIERTA}, 60),
-  instrumentoMuestra('piano', 'Nota de piano', {...ENV_ABIERTA, r: 300}, 60),
-  instrumentoMuestra('violin', 'Cuerda frotada con arco', {...ENV_ABIERTA, r: 250}, 67)
-];
+const NOTA_REAL = {piano: 60, violin: 67, rhodes: 60, contrabajo: 36};
+const NOMBRE_REAL = {caja: 'Golpe de caja', piano: 'Nota de piano', violin: 'Cuerda frotada con arco'};
+// Todas las grabaciones, con su envolvente propia abierta (no cambia la grabación mientras se mantiene la nota)
+export const REALES = Object.entries(BANCOS).map(([id, b]) => instrumentoMuestra(id, NOMBRE_REAL[id] || b.nombre,
+  {...ENV_ABIERTA, r: b.transpone ? 250 : 60}, NOTA_REAL[id] || 60));
 
 // ---------- Presets de envolvente (aproximaciones didácticas) ----------
 export const ENVOLVENTES = [
@@ -145,11 +146,14 @@ export function recogerEnvio() { const d = leer(CLAVE_ENVIO); try { localStorage
 
 // Todas las fuentes que puede usar la tarjeta de envolvente / el estudio
 export function catalogo() {
+  const fam = f => REALES.filter(x => (BANCOS[x.banco].familia || 'Instrumentos reales') === f).map(copia);
   return [
     {grupo: 'Mis instrumentos', items: misInstrumentos()},
-    {grupo: 'Formas de onda básicas', items: Object.keys(FORMAS).map(instrumentoForma)},
+    {grupo: 'Batería real', items: fam('Batería real')},
+    {grupo: 'Percusión real', items: fam('Percusión real')},
+    {grupo: 'Instrumentos reales', items: fam('Instrumentos reales')},
     {grupo: 'Instrumentos sintetizados', items: SINTETICOS.map(copia)},
-    {grupo: 'Grabaciones reales', items: REALES.map(copia)}
+    {grupo: 'Formas de onda básicas', items: Object.keys(FORMAS).map(instrumentoForma)}
   ];
 }
 export {copia, uid};

@@ -22,8 +22,9 @@ function pista(nombre, tipo, instr, notas = [], extra = {}) {
 }
 export function nuevo(nombre = 'Mi proyecto') {
   return {v: VERSION, nombre, bpm: 90, compases: 4, escala: {on: false, tonica: 0, tipo: 'menor'},
-    pistas: [pista('Bombo', 'percusion', preset('bombo')), pista('Caja', 'percusion', preset('caja')), pista('Charles', 'percusion', preset('charles')),
-      pista('Bajo', 'melodica', preset('bajo')), pista('Acordes', 'melodica', preset('organo')), pista('Melodía', 'melodica', preset('lead'))],
+    // proyecto vacío: instrumentos preparados en cada pista, pero ninguna nota
+    pistas: [pista('Bombo', 'percusion', real('bombo')), pista('Caja', 'percusion', real('caja-kit')), pista('Charles', 'percusion', real('charles')),
+      pista('Bajo', 'melodica', preset('subgrave')), pista('Teclado', 'melodica', real('rhodes')), pista('Melodía', 'melodica', preset('lead'))],
     eco: {sub: '1/4', fb: 0.43, filtro: 4300, retorno: -12}, muelle: {retorno: -15}, master: 0, filtro: {tipo: 'off', hz: 800}};
 }
 
@@ -91,26 +92,29 @@ function acorde(notas, p, l, c = 0, extra = {}) { return notas.split(' ').map(n 
 const repetir = (f, compases) => Array.from({length: compases}, (_, c) => f(c)).flat();
 
 function ejemploDub() {
-  const p = nuevo('Dub en Sol menor'); p.bpm = 76; p.escala = {on: true, tonica: 7, tipo: 'menor'};
-  p.eco = {sub: '1/8.', fb: 0.55, filtro: 2800, retorno: -9}; p.muelle = {retorno: -12}; p.master = -3;
-  const [bombo, caja, charles, bajo, skank, sirena] = p.pistas;
-  bombo.notas = repetir(c => golpes([c * 16 + 8]), 4);                                    // "one drop": bombo y caja en el tercer tiempo
-  caja.instr = real('caja'); caja.nombre = 'Caja'; caja.rev = 0.25;
-  caja.notas = [...repetir(c => golpes([c * 16 + 8]), 3), ...golpes([56], {eco: 0.9}), ...golpes([62], {eco: 0.7, vel: 0.7})];
-  charles.notas = repetir(c => golpes([0, 2, 4, 6, 10, 12, 14].map(x => c * 16 + x), {vel: 0.7}), 4);
-  bajo.notas = [...frase('G2:0:4 Bb2:6:2 C3:8:3 Bb2:12:2 A2:14:2', 0), ...frase('G2:0:6 D2:8:4 F2:12:2 G2:14:2', 1),
-    ...frase('Eb2:0:4 Eb2:6:2 G2:8:3 Bb2:12:4', 2), ...frase('D2:0:4 F2:6:2 A2:8:4 C3:12:2 D3:14:2', 3)];
-  skank.nombre = 'Skank'; skank.instr = preset('organo'); skank.instr.env = {a: 3, h: 0, hold: false, d: 120, s: 30, r: 60};
-  const ac = ['G3 Bb3 D4', 'G3 Bb3 D4', 'Eb3 G3 Bb3', 'D3 F3 A3'];
-  skank.notas = repetir(c => [...acorde(ac[c], 4, 1, c), ...acorde(ac[c], 12, 1, c, c === 3 ? {eco: 0.6} : {})], 4);
-  sirena.nombre = 'Sirena'; sirena.instr = preset('sirena'); sirena.eco = 0.5;
-  sirena.notas = frase('G4:0:10', 3, {eco: 0.9});
+  // Dub original en La menor: one drop (bombo y aro en el tercer tiempo), bajo grave con espacio,
+  // Rhodes a contratiempo. La pista 6 (sirena) va vacía: se lanza a mano en Dub en directo.
+  const p = nuevo('Dub en La menor'); p.bpm = 74; p.escala = {on: true, tonica: 9, tipo: 'menor'};
+  p.eco = {sub: '1/8.', fb: 0.5, filtro: 2500, retorno: -8}; p.muelle = {retorno: -10}; p.master = -2;
+  const [bombo, aro, charles, bajo, skank, sirena] = p.pistas;
+  bombo.notas = repetir(c => golpes([c * 16 + 8]), 4);
+  aro.nombre = 'Aro'; aro.instr = real('aro'); aro.rev = 0.3;
+  aro.notas = [...repetir(c => golpes([c * 16 + 8]), 4), ...golpes([31], {vel: 0.45}), ...golpes([60], {vel: 0.7}), ...golpes([62], {vel: 0.8, eco: 0.9})];
+  charles.notas = repetir(c => [0, 2, 4, 6, 8, 10, 12, 14].map(x => ({p: c * 16 + x, l: 1, m: null, vel: x % 4 ? 0.45 : 0.75, eco: 0, rev: 0})), 4);
+  bajo.vol = 2;
+  bajo.notas = [...frase('A1:2:2 C2:6:2 E2:8:4 D2:12:2 C2:14:2', 0), ...frase('A1:2:3 G1:6:2 A1:8:6', 1),
+    ...frase('D2:2:2 F2:6:2 A2:8:4 G2:12:2 F2:14:2', 2), ...frase('E2:2:3 G2:6:2 E2:8:4 D2:12:2 C2:14:2', 3)];
+  skank.nombre = 'Skank'; skank.vol = -4; skank.rev = 0.15;
+  const ac = ['A3 C4 E4', 'A3 C4 E4', 'D4 F4 A4', 'E4 G4 B4'];
+  skank.notas = repetir(c => [...acorde(ac[c], 4, 2, c), ...acorde(ac[c], 12, 2, c, c === 3 ? {eco: 0.7} : {})], 4);
+  sirena.nombre = 'Sirena'; sirena.instr = preset('sirena'); sirena.eco = 0.6; sirena.vol = -6;
   return p;
 }
 function ejemploDnb() {
   const p = nuevo('Drum and bass en La menor'); p.bpm = 172; p.escala = {on: true, tonica: 9, tipo: 'menor'};
   p.eco = {sub: '1/8', fb: 0.35, filtro: 5000, retorno: -16};
   const [bombo, caja, charles, bajo, pad, lead] = p.pistas;
+  bajo.instr = preset('bajo');
   bombo.notas = repetir(c => golpes([0, 10].map(x => c * 16 + x)), 4);
   caja.notas = repetir(c => [...golpes([4, 12].map(x => c * 16 + x)), ...(c % 2 ? golpes([c * 16 + 15], {vel: 0.45}) : [])], 4);
   charles.notas = repetir(c => golpes([0, 2, 4, 6, 7, 8, 10, 12, 14, 15].map(x => c * 16 + x), {vel: 0.6}), 4);
@@ -126,6 +130,7 @@ function ejemploElectronica() {
   const p = nuevo('Electrónica en Re menor'); p.bpm = 124; p.escala = {on: true, tonica: 2, tipo: 'menor'};
   p.eco = {sub: '1/8.', fb: 0.4, filtro: 3800, retorno: -15};
   const [bombo, caja, charles, bajo, acordes, arpegio] = p.pistas;
+  bombo.instr = preset('bombo'); caja.instr = preset('caja'); charles.instr = preset('charles'); bajo.instr = preset('bajo');
   bombo.notas = repetir(c => golpes([0, 4, 8, 12].map(x => c * 16 + x)), 4);
   caja.notas = repetir(c => golpes([4, 12].map(x => c * 16 + x)), 4);
   charles.notas = repetir(c => golpes([2, 6, 10, 14].map(x => c * 16 + x)), 4);
