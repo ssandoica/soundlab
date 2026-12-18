@@ -11,7 +11,7 @@ const FASES = [['a', 'Ataque', 'Attack', '#36e2e8'], ['h', 'Mantenimiento', 'Hol
 const COLOR = Object.fromEntries(FASES.map(f => [f[0], f[3]]));
 
 const PLANTILLA = `<section class="lab on sn-lab" id="lab-envolvente">
-<div class="labhead"><span class="kicker">PARTE 03 · TIMBRE</span><h2>Envolvente y ADSR</h2><p>La envolvente es cómo cambia la amplitud de un sonido desde que empieza hasta que se apaga. Dibújala, escúchala sobre sonidos sintetizados y grabaciones reales y compara.</p></div>
+<div class="labhead"><span class="kicker">SÍNTESIS Y PRODUCCIÓN MUSICAL · 2 DE 3</span><h2>Envolvente y ADSR</h2><p>La envolvente es cómo cambia la amplitud de un sonido desde que empieza hasta que se apaga. Dibújala, escúchala sobre sonidos sintetizados y grabaciones reales y compara.</p></div>
 ${pestanas('envolvente')}
 <details class="how"><summary>${ICONO}Las cuatro fases</summary><div class="in">
 <div class="box2"><h4 style="color:${COLOR.a}">Ataque (Attack)</h4><p class="f">tiempo</p><p>Lo que tarda en subir del silencio al máximo, desde que empieza la nota.</p></div>
