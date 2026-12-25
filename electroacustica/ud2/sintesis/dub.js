@@ -33,8 +33,21 @@ export function crearEco(ctx, destino, opciones = {}) {
   const dur = () => 60 / bpm * SUBDIVISIONES[subdiv];
   delay.delayTime.value = dur(); feedback.gain.value = realim;
   retorno.gain.value = dbAGanancia(opciones.retorno ?? -12);
+  // Carácter de cinta: saturación suave dentro del bucle (pendiente 1 en señal baja, comprime la alta:
+  // no sube la ganancia del bucle y frena el crecimiento) y una ligera variación de velocidad (wow).
+  // (en contextos simulados de prueba sin estos nodos, el eco funciona igual sin el carácter de cinta)
+  const hayCinta = typeof ctx.createWaveShaper === 'function' && typeof ctx.createOscillator === 'function';
+  let cinta = null, wow = null, wowG = null;
+  if (hayCinta) {
+    cinta = ctx.createWaveShaper(); const curva = new Float32Array(1025), K = 1.4;
+    for (let j = 0; j < 1025; j++) { const x = (j / 512 - 1) * 2; curva[j] = Math.tanh(K * x) / K; }
+    cinta.curve = curva; cinta.oversample = '2x';
+    wow = ctx.createOscillator(); wowG = ctx.createGain(); wow.frequency.value = .45; wowG.gain.value = .0007;
+    wow.connect(wowG); wowG.connect(delay.delayTime); wow.start();
+  }
   entrada.connect(delay); delay.connect(graves); graves.connect(agudos);
-  agudos.connect(feedback); feedback.connect(delay);
+  if (cinta) { agudos.connect(cinta); cinta.connect(feedback); } else agudos.connect(feedback);
+  feedback.connect(delay);
   agudos.connect(retorno); retorno.connect(destino);
   // Eventos de tempo/subdivisión: se combinan en la línea temporal, aun si llegan desordenados.
   const cambios = []; let bpm0 = bpm, sub0 = subdiv; let orden = 0;
@@ -68,7 +81,7 @@ export function crearEco(ctx, destino, opciones = {}) {
       const rep = realim > 0 ? Math.max(1, Math.ceil(Math.log(dbAGanancia(nivelDb)) / Math.log(realim))+1) : 1;
       return dur()*rep + .1;
     },
-    destruir() { [entrada,delay,graves,agudos,feedback,retorno].forEach(desconectar); }
+    destruir() { try { wow?.stop(); } catch {} [entrada,delay,graves,agudos,cinta,feedback,retorno,wow,wowG].filter(Boolean).forEach(desconectar); }
   };
 }
 
@@ -128,3 +141,9 @@ export function lanzarReverb(mezcla,i,t,duracion=.25,nivel=1){return mezcla.lanz
 export function filtroMaster(mezcla,tipo,hz,t){return mezcla.setFiltroMaster(tipo,hz,t);}
 export function drop(mezcla,i,t,duracion){return mezcla.drop(i,t,duracion);}
 
+
+// Envíos mantenidos para Dub en directo (pulsar = entra al efecto, soltar = vuelve al envío de la pista).
+export function abrirEnvio(mezcla,i,tipo,nivel,t,origen){return mezcla.abrirEnvio(i,tipo,nivel,t,origen);}
+export function ajustarEnvioAbierto(mezcla,i,tipo,nivel,t,origen){return mezcla.ajustarEnvioAbierto(i,tipo,nivel,t,origen);}
+export function cerrarEnvio(mezcla,i,tipo,t,origen){return mezcla.cerrarEnvio(i,tipo,t,origen);}
+export function cerrarTodosLosEnvios(mezcla,t){return mezcla.cerrarTodosLosEnvios(t);}
