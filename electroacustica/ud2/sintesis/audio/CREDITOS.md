@@ -50,3 +50,9 @@ Licencias de esta ampliación comprobadas el 18/12/2026 en los archivos LICENSE 
 - Origen: Versilian Community Sample Library (VCSL), Versilian Studios, `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-002.wav` y `Main_SirenWhistle-005.wav` (g1 y g2). https://github.com/sgossner/VCSL
 - Licencia: CC0 1.0, comprobada en https://github.com/sgossner/VCSL/blob/master/LICENSE el 25/12/2026.
 - Conversión a mono, 44,1 kHz, ganancia común de +22,62 dB y MP3 a 128 kbit/s. No se ha modificado la duración ni aplicado compresión de dinámica. Grabación alternativa preparada para el catálogo; la sirena electrónica del motor permanece como instrumento distinto.
+
+## Bajo eléctrico (`bajo/`)
+- Origen: Swagbass, Karoryfer Samples (bajo eléctrico con cuerdas planas afinado en La), repositorio https://github.com/sfzinstruments/karoryfer.swagbass, archivos `notes/<nota>_f_rr1.wav` (c2, eb2, gb2, a2, c3, eb3, gb3, a3, c4; en la nomenclatura del paquete la octava va una por encima de la científica: c2 = Do1).
+- Licencia: CC0 1.0, comprobada en el archivo LICENSE del repositorio el 25/12/2026.
+- Afinación medida aquí: Do1 33,1 Hz, La1 55,4 Hz, La2 110,6 Hz.
+- Recorte del silencio inicial, 3,2 s con desvanecimiento final de 0,5 s, mono, 44,1 kHz, ganancia común de +3,72 dB (pico del grupo −3 dBFS) y MP3 a 128 kbit/s. Sin compresión de dinámica.

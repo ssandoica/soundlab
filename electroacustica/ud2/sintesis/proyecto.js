@@ -24,7 +24,7 @@ export function nuevo(nombre = 'Mi proyecto') {
   return {v: VERSION, nombre, bpm: 90, compases: 4, escala: {on: false, tonica: 0, tipo: 'menor'},
     // proyecto vacío: instrumentos preparados en cada pista, pero ninguna nota
     pistas: [pista('Bombo', 'percusion', real('bombo')), pista('Caja', 'percusion', real('caja-kit')), pista('Charles', 'percusion', real('charles')),
-      pista('Bajo', 'melodica', preset('subgrave')), pista('Teclado', 'melodica', real('rhodes')), pista('Melodía', 'melodica', preset('lead'))],
+      pista('Bajo', 'melodica', real('bajo-electrico')), pista('Teclado', 'melodica', real('rhodes')), pista('Melodía', 'melodica', preset('lead'))],
     eco: {sub: '1/4', fb: 0.43, filtro: 4300, retorno: -12}, muelle: {retorno: -15}, master: 0, filtro: {tipo: 'off', hz: 800}};
 }
 
@@ -92,16 +92,16 @@ function acorde(notas, p, l, c = 0, extra = {}) { return notas.split(' ').map(n 
 const repetir = (f, compases) => Array.from({length: compases}, (_, c) => f(c)).flat();
 
 function ejemploDub() {
-  // Dub original en La menor: one drop (bombo y aro en el tercer tiempo), bajo grave con espacio,
+  // Dub original en La menor: one drop (bombo y aro en el tercer tiempo), bajo eléctrico con espacio,
   // Rhodes a contratiempo. La pista 6 (sirena) va vacía: se lanza a mano en Dub en directo.
   const p = nuevo('Dub en La menor'); p.bpm = 74; p.escala = {on: true, tonica: 9, tipo: 'menor'};
-  p.eco = {sub: '1/8.', fb: 0.5, filtro: 2500, retorno: -8}; p.muelle = {retorno: -10}; p.master = -2;
+  p.eco = {sub: '1/8.', fb: 0.5, filtro: 2500, retorno: -8}; p.muelle = {retorno: -10}; p.master = 6;
   const [bombo, aro, charles, bajo, skank, sirena] = p.pistas;
   bombo.notas = repetir(c => golpes([c * 16 + 8]), 4);
   aro.nombre = 'Aro'; aro.instr = real('aro'); aro.rev = 0.3;
   aro.notas = [...repetir(c => golpes([c * 16 + 8]), 4), ...golpes([31], {vel: 0.45}), ...golpes([60], {vel: 0.7}), ...golpes([62], {vel: 0.8, eco: 0.9})];
   charles.notas = repetir(c => [0, 2, 4, 6, 8, 10, 12, 14].map(x => ({p: c * 16 + x, l: 1, m: null, vel: x % 4 ? 0.45 : 0.75, eco: 0, rev: 0})), 4);
-  bajo.vol = 2;
+  bajo.vol = 3; bajo.instr = real('bajo-electrico');
   bajo.notas = [...frase('A1:2:2 C2:6:2 E2:8:4 D2:12:2 C2:14:2', 0), ...frase('A1:2:3 G1:6:2 A1:8:6', 1),
     ...frase('D2:2:2 F2:6:2 A2:8:4 G2:12:2 F2:14:2', 2), ...frase('E2:2:3 G2:6:2 E2:8:4 D2:12:2 C2:14:2', 3)];
   skank.nombre = 'Skank'; skank.vol = -4; skank.rev = 0.15;
