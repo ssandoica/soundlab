@@ -117,6 +117,10 @@ export function crearMezclador(ctx,destino,opciones={}){
     }
     return b;
   }
+  function mantenidos(x,t,tau){
+    t=tA(t);let v=0;for(const w of x.abiertos.values())v=Math.max(v,w);
+    x.nodo.gain.cancelScheduledValues(t);x.nodo.gain.setTargetAtTime(v,t,tau);x.ventanas.length=0;return v;
+  }
   for(let i=0;i<n;i++){
     const entrada=g(1),envioEco=g(1),envioRev=g(1);
     const ini=pistasIni[i],abierto=!baseMute[i]&&(!baseSolo.some(Boolean)||baseSolo[i]);
@@ -178,6 +182,11 @@ export function crearMezclador(ctx,destino,opciones={}){
     ctx,numeroCanales:n,master,eco,reverb,
     canal(i){return canal(i).api;},nodoEvento,finalizarEvento,recolectar,
     lanzarEnvio(i,k,t,duracion=.25,nivel=1){return ventanaEnvio(canal(i),tipoEnvio(k),t,duracion,nivel);},
+    // Envíos mantenidos (Dub en directo): cada pulsación tiene su origen; la ganancia es el máximo de las abiertas.
+    abrirEnvio(i,k,v,t,origen='x'){const x=canal(i).rapidos[tipoEnvio(k)];(x.abiertos??=new Map()).set(origen,nivel(v,1));return mantenidos(x,t,.008);},
+    ajustarEnvioAbierto(i,k,v,t,origen='x'){const x=canal(i).rapidos[tipoEnvio(k)];if(!x.abiertos?.has(origen))return 0;x.abiertos.set(origen,nivel(v,1));return mantenidos(x,t,.02);},
+    cerrarEnvio(i,k,t,origen='x'){const x=canal(i).rapidos[tipoEnvio(k)];if(!x.abiertos?.delete(origen))return 0;return mantenidos(x,t,.05);},
+    cerrarTodosLosEnvios(t){for(const c of cs)for(const x of Object.values(c.rapidos))if(x.abiertos?.size){x.abiertos.clear();mantenidos(x,t,.05);}},
     drop(i,t,duracion=.25){canal(i);t=tA(t);const b=t+limitar(duracion,.005,60,.25);
       limpiarVentanas(drops,ctx.currentTime);drops.push({i,a:t,b});actualizarPuertas(t);return b;},
     setFiltroMaster(tipo,hz,t){
