@@ -3,6 +3,7 @@ import * as M from './motor.js';
 import * as D from './datos.js';
 import {enviarInstrumento} from './proyecto.js';
 import {crearTeclado, nombreNota} from './teclado.js';
+import {unirMidi} from './midi.js';
 import {$, $$, esc, num, hz, lienzo, fader, segmento, marcarSeg, aviso, descargar, debounce, pestanas} from './ui.js';
 
 const F_MIN = 27.5, F_MAX = 4186.01;   // de La0 a Do8, el mismo rango que alcanza el teclado
@@ -75,7 +76,7 @@ ${pestanas('timbre')}
    </details>
   </div>
  </div>
- <div class="sn-kbbar"><span class="sn-kbt">Teclado</span><button class="sn-btn sm" id="snKbB" aria-label="Bajar octava del teclado">−</button><span id="snKbO" class="sn-u"></span><button class="sn-btn sm" id="snKbS" aria-label="Subir octava del teclado">+</button><span class="sn-note">También con el teclado del ordenador: Z S X D C… y Q 2 W 3 E…</span></div>
+ <div class="sn-kbbar" id="snKbBar"><span class="sn-kbt">Teclado</span><button class="sn-btn sm" id="snKbB" aria-label="Bajar octava del teclado">−</button><span id="snKbO" class="sn-u"></span><button class="sn-btn sm" id="snKbS" aria-label="Subir octava del teclado">+</button><span class="sn-note">Tócalo con las teclas del ordenador: cada tecla lleva su letra.</span></div>
  <div id="snKb"></div>
 </div>
 
@@ -339,12 +340,13 @@ export function crearTimbre(raiz) {
   }
 
   const kb = crearTeclado(q('#snKb'), {octava: 3,
-    onNota: m => { M.activar(); setF0(M.hzDeMidi(m)); const v = M.tocar(I(), M.hzDeMidi(m)); if (v) st.voces.set(m, v); },
+    onNota: (m, vel) => { M.activar(); setF0(M.hzDeMidi(m)); const v = M.tocar(I(), M.hzDeMidi(m), {vel}); if (v) st.voces.set(m, v); },
     onSuelta: m => { const v = st.voces.get(m); if (v) v.soltar(); st.voces.delete(m); }});
   const pintarOct = () => { q('#snKbO').textContent = 'Do' + kb.octava + ' – Do' + (kb.octava + 2); };
   q('#snKbB').addEventListener('click', () => { kb.setOctava(kb.octava - 1); pintarOct(); });
   q('#snKbS').addEventListener('click', () => { kb.setOctava(kb.octava + 1); pintarOct(); });
   pintarOct();
+  const midi = unirMidi(q('#snKbBar'), kb, {activar: M.activar});
 
   // ---------- A/B ----------
   function pintarAB() {
@@ -406,7 +408,7 @@ export function crearTimbre(raiz) {
 
   function parar() { pararDron(); kb.soltarTodo(); st.voces.forEach(v => v.cortar()); st.voces.clear(); if (st.solo != null) { st.solo = null; pintarTira(); dibOnda.repintar(); dibEsp.repintar(); } }
   return {parar, desmontar() {
-    pararDron(); kb.destruir(); st.voces.forEach(v => v.soltar()); cancelAnimationFrame(st.raf); renderTr.cancel(); guardarAuto.cancel(); D.guardarActual(I());
+    pararDron(); midi.destruir(); kb.destruir(); st.voces.forEach(v => v.soltar()); cancelAnimationFrame(st.raf); renderTr.cancel(); guardarAuto.cancel(); D.guardarActual(I());
     [dibOnda, dibEsp, dibTr].forEach(d => d.destruir()); document.removeEventListener('visibilitychange', onVis);
   }};
 }
