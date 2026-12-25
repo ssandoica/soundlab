@@ -1,7 +1,8 @@
 /* SoundLab Studio · mesa de mezcla DSP (GPT)
    - Compatible con AudioContext y OfflineAudioContext.
    - Todas las operaciones musicales usan tiempos ABSOLUTOS del reloj de audio.
-   - Envíos generales y por golpe son aditivos, post-fader/post-pan y post-mute/solo.
+   - Envíos generales y momentáneos: máximo, no suma; por golpe es una ruta adicional.
+   Todos son post-fader/post-pan y post-mute/solo.
    - Los retornos no pasan por los mutes de pista.
    - Protección externa (M.bus()) por defecto en vivo; interna en offline.
    No importa motor.js, ni crea un AudioContext adicional. */
@@ -104,18 +105,46 @@ export function crearMezclador(ctx,destino,opciones={}){
     canal(i);t=tA(t);estados.push({i,k,v:!!v,t,seq:seq++});actualizarPuertas(t);
   }
   function limpiarVentanas(lista,ahora){for(let j=lista.length-1;j>=0;j--)if(lista[j].b<=ahora)lista.splice(j,1);}
-  // Envíos momentáneos: ganancia propia y máximo de ventanas superpuestas.
-  function ventanaEnvio(c,k,t,duracion,v){
-    const x=c.rapidos[k]; t=tA(t); limpiarVentanas(x.ventanas,ctx.currentTime);
-    const b=t+limitar(duracion,.005,60,.25);x.ventanas.push({a:t,b,v:nivel(v,1)});
+  // Una sola ganancia por envío continuo/momentáneo: max(base, pulsaciones, ventanas).
+  // Los eventos son absolutos; reconstruimos el futuro también al insertar fuera de orden.
+  const aplicarCambioEnvio=(e,estado)=>{
+    if(e.k==='base')estado.base=e.v;
+    else if(e.k==='abrir')estado.abiertos.set(e.origen,e.v);
+    else if(e.k==='ajustar'&&estado.abiertos.has(e.origen))estado.abiertos.set(e.origen,e.v);
+    else if(e.k==='cerrar')estado.abiertos.delete(e.origen);
+    else if(e.k==='todos')estado.abiertos.clear();
+  };
+  function actualizarEnvio(x,t){
+    const ahora=ctx.currentTime;
+    x.cambios.sort((a,b)=>a.t-b.t||a.seq-b.seq);
+    let consumidos=0;
+    while(consumidos<x.cambios.length&&x.cambios[consumidos].t<ahora)
+      aplicarCambioEnvio(x.cambios[consumidos++],x);
+    if(consumidos)x.cambios.splice(0,consumidos);
+    limpiarVentanas(x.ventanas,ahora);
     const puntos=new Set([t]);
+    for(const e of x.cambios)if(e.t>=t)puntos.add(e.t);
     for(const w of x.ventanas){if(w.a>=t)puntos.add(w.a);if(w.b>=t)puntos.add(w.b);}
+    const estado={base:x.base,abiertos:new Map(x.abiertos)};let pos=0;
     x.nodo.gain.cancelScheduledValues(t);
     for(const a of [...puntos].sort((a,b)=>a-b)){
-      let valor=0;for(const w of x.ventanas)if(w.a<=a&&a<w.b)valor=Math.max(valor,w.v);
+      while(pos<x.cambios.length&&x.cambios[pos].t<=a)aplicarCambioEnvio(x.cambios[pos++],estado);
+      let valor=estado.base;
+      for(const v of estado.abiertos.values())valor=Math.max(valor,v);
+      for(const w of x.ventanas)if(w.a<=a&&a<w.b)valor=Math.max(valor,w.v);
       aplicar(x.nodo.gain,valor,a);
     }
-    return b;
+  }
+  function cambiarEnvio(c,tipo,k,v,t,origen){
+    if(destruido)return false;
+    const x=c.envios[tipoEnvio(tipo)];t=tA(t);
+    x.cambios.push({k,v:nivel(v),t,origen,seq:seq++});actualizarEnvio(x,t);return true;
+  }
+  function ventanaEnvio(c,k,t,duracion,v){
+    if(destruido)return false;
+    const x=c.envios[k];t=tA(t);
+    const b=t+limitar(duracion,.005,60,.25);x.ventanas.push({a:t,b,v:nivel(v,1)});
+    actualizarEnvio(x,t);return b;
   }
   for(let i=0;i<n;i++){
     const entrada=g(1),envioEco=g(1),envioRev=g(1);
@@ -125,21 +154,21 @@ export function crearMezclador(ctx,destino,opciones={}){
       origen.connect(volumen);volumen.connect(p);p.connect(puerta);puerta.connect(dest);
       return{volumen,p,puerta};
     });
-    const post=rutas[0].puerta, general={eco:g(nivel(ini.eco??0)),rev:g(nivel(ini.rev??0))};
-    post.connect(general.eco);general.eco.connect(eco.entrada);
-    post.connect(general.rev);general.rev.connect(reverb.entrada);
-    const rapidos={eco:{nodo:g(0),ventanas:[]},rev:{nodo:g(0),ventanas:[]}};
-    post.connect(rapidos.eco.nodo);rapidos.eco.nodo.connect(eco.entrada);
-    post.connect(rapidos.rev.nodo);rapidos.rev.nodo.connect(reverb.entrada);
+    const post=rutas[0].puerta;
+    const envios=Object.fromEntries(['eco','rev'].map(k=>{
+      const base=nivel(ini[k]??0),nodo=g(base);
+      post.connect(nodo);nodo.connect(k==='eco'?eco.entrada:reverb.entrada);
+      return [k,{base,nodo,abiertos:new Map(),cambios:[],ventanas:[]}];
+    }));
     const api={entrada,envioEco,envioRev,
       setVolumen(dB,t){const a=tA(t),v=dbAGanancia(dB);rutas.forEach(x=>aplicar(x.volumen.gain,v,a));},
       setPan(v,t){const a=tA(t);v=limitar(v,-1,1,0);rutas.forEach(x=>aplicar(x.p.pan,v,a));},
       setMute(v,t){estado(i,'mute',v,t);},
       setSolo(v,t){estado(i,'solo',v,t);},
-      setEnvio(k,v,t){aplicar(general[tipoEnvio(k)].gain,nivel(v),tA(t));},
+      setEnvio(k,v,t){return cambiarEnvio(canal(i),k,'base',v,t);},
       medidor:crearMedidor(ctx,post,todos,offline)
     };
-    cs.push({api,puertas:rutas.map(x=>x.puerta),rapidos});
+    cs.push({api,puertas:rutas.map(x=>x.puerta),envios});
   }
   function liberar(nodo){
     const e=eventos.get(nodo);if(!e)return; e.nodos.forEach(desconectar);eventos.delete(nodo);
@@ -178,6 +207,10 @@ export function crearMezclador(ctx,destino,opciones={}){
     ctx,numeroCanales:n,master,eco,reverb,
     canal(i){return canal(i).api;},nodoEvento,finalizarEvento,recolectar,
     lanzarEnvio(i,k,t,duracion=.25,nivel=1){return ventanaEnvio(canal(i),tipoEnvio(k),t,duracion,nivel);},
+    abrirEnvio(i,k,v,t,origen='manual'){return cambiarEnvio(canal(i),k,'abrir',v,t,origen);},
+    cerrarEnvio(i,k,t,origen='manual'){return cambiarEnvio(canal(i),k,'cerrar',0,t,origen);},
+    ajustarEnvioAbierto(i,k,v,t,origen='manual'){return cambiarEnvio(canal(i),k,'ajustar',v,t,origen);},
+    cerrarTodosLosEnvios(t){for(const c of cs)for(const k of ['eco','rev'])cambiarEnvio(c,k,'todos',0,t);},
     drop(i,t,duracion=.25){canal(i);t=tA(t);const b=t+limitar(duracion,.005,60,.25);
       limpiarVentanas(drops,ctx.currentTime);drops.push({i,a:t,b});actualizarPuertas(t);return b;},
     setFiltroMaster(tipo,hz,t){
@@ -198,4 +231,5 @@ export function crearMezclador(ctx,destino,opciones={}){
     }
   };
 }
+
 

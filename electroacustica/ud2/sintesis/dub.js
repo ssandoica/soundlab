@@ -1,6 +1,6 @@
 /* SoundLab Studio · buses DSP compartidos (GPT).
    Tiempos absolutos del BaseAudioContext; sin timers para programar audio.
-   Muelle: respuesta impulsional sintética original, no grabación de un muelle físico. */
+   Muelle: IR de AKG BX20E1 (CC BY 4.0); alternativa sintética si no está disponible. */
 export const SUBDIVISIONES = Object.freeze({'1/16': .25, '1/8': .5, '1/8.': .75, '1/4': 1, '1/4.': 1.5, '1/2': 2});
 export const limitar = (x, min, max, defecto = min) => {
   const n = Number(x); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : defecto;
@@ -26,6 +26,20 @@ export function crearEco(ctx, destino, opciones = {}) {
   const agudos = filtro(ctx, 'lowpass', hzSeguro(ctx, opciones.filtro ?? 4300));
   const graves = filtro(ctx, 'highpass', 90);
   const feedback = ctx.createGain(), retorno = ctx.createGain();
+  // Tinte de cinta: saturación contractiva (pendiente máxima 1), sin ganancia oculta
+  // en el lazo. A niveles altos suaviza picos, nunca aumenta la realimentación.
+  const cinta=typeof ctx.createWaveShaper==='function'?ctx.createWaveShaper():null, drive=limitar(opciones.saturacion??1.35,0,3,1.35);
+  const curva=new Float32Array(4097);
+  for(let j=0;j<curva.length;j++){const x=2*j/(curva.length-1)-1;curva[j]=drive?Math.tanh(drive*x)/drive:x;}
+  if(cinta){cinta.curve=curva;cinta.oversample='2x';}
+  // Wow y flutter en segundos. Desviación total <=0,85 ms por defecto;
+  // la subdivisión sigue siendo el tiempo nominal y no se acumula error de reloj.
+  const profundidad=limitar(opciones.modulacion??1,0,2,1), moduladores=[];
+  for(const [hz,amp] of [[.37,.00065],[4.3,.00020]]){
+    if(!profundidad||typeof ctx.createOscillator!=='function')continue;
+    const osc=ctx.createOscillator(),g=ctx.createGain();osc.frequency.value=hz;g.gain.value=amp*profundidad;
+    osc.connect(g);g.connect(delay.delayTime);osc.start(ctx.currentTime);moduladores.push({osc,g});
+  }
   let bpm = limitar(opciones.bpm ?? 90, 30, 300, 90);
   let subdiv = Object.hasOwn(SUBDIVISIONES, opciones.subdivision) ? opciones.subdivision : '1/4';
   let realim = limitar(opciones.realimentacion ?? .43, 0, .95, .43);
@@ -34,8 +48,8 @@ export function crearEco(ctx, destino, opciones = {}) {
   delay.delayTime.value = dur(); feedback.gain.value = realim;
   retorno.gain.value = dbAGanancia(opciones.retorno ?? -12);
   entrada.connect(delay); delay.connect(graves); graves.connect(agudos);
-  agudos.connect(feedback); feedback.connect(delay);
-  agudos.connect(retorno); retorno.connect(destino);
+  if(cinta){agudos.connect(cinta);cinta.connect(feedback);}else agudos.connect(feedback);
+  feedback.connect(delay);agudos.connect(retorno);retorno.connect(destino);
   // Eventos de tempo/subdivisión: se combinan en la línea temporal, aun si llegan desordenados.
   const cambios = []; let bpm0 = bpm, sub0 = subdiv; let orden = 0;
   function programar(k, v, t) {
@@ -66,9 +80,12 @@ export function crearEco(ctx, destino, opciones = {}) {
     // Cota conservadora en ausencia de nuevas entradas; el filtro reduce más la cola.
     duracionCola(nivelDb=-60) {
       const rep = realim > 0 ? Math.max(1, Math.ceil(Math.log(dbAGanancia(nivelDb)) / Math.log(realim))+1) : 1;
-      return dur()*rep + .1;
+      return (dur()+.00085*profundidad)*rep + .15;
     },
-    destruir() { [entrada,delay,graves,agudos,feedback,retorno].forEach(desconectar); }
+    destruir() {
+      for(const {osc,g} of moduladores){try{osc.stop();}catch(_){}desconectar(osc);desconectar(g);}
+      [entrada,delay,graves,agudos,cinta,feedback,retorno].filter(Boolean).forEach(desconectar);
+    }
   };
 }
 
@@ -108,13 +125,64 @@ export function impulsoMuelle(ctx, segundos=1.8) {
   }
   cache.set(segundos,b); return b;
 }
+// La IR original se carga una sola vez (archivo FLAC sin pérdidas en el mismo sitio).
+// Terminamos la carga antes de exportar crearMuelle: sesión en vivo y render offline
+// usan la misma IR, desde el primer golpe. No se crea un AudioContext de reproducción.
+export const INFO_MUELLE=Object.freeze({
+  nombre:'AKG BX20E1 · Hopkins IR Library',autor:'recordinghopkins / Hopkins Media Services',
+  licencia:'CC BY 4.0',url:'https://freesound.org/people/recordinghopkins/sounds/175301/'
+});
+async function cargarImpulsoReal(){
+  const OAC=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
+  if(!OAC||typeof document==='undefined'||typeof fetch!=='function')return null;
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8000);
+  try{
+    const r=await fetch(new URL('./audio/muelle/akg-bx20e1-01.flac',import.meta.url),{signal:ac.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const datos=await r.arrayBuffer(),c=new OAC(2,1,48000);
+    const b=await new Promise((ok,ko)=>c.decodeAudioData(datos,ok,ko));
+    if(b.numberOfChannels!==2||b.duration<.5||b.duration>8)throw new Error('IR no válida');
+    return b;
+  }catch(e){console.warn('SoundLab: muelle sintético de reserva (IR real no disponible).',e);return null;}
+  finally{clearTimeout(timer);}
+}
+const irReal=await cargarImpulsoReal();
+const irRealPorFrecuencia=new Map();
+function muelleReal(ctx){
+  if(!irReal)return null;
+  const sr=ctx.sampleRate;
+  if(sr===irReal.sampleRate)return irReal;
+  if(irRealPorFrecuencia.has(sr))return irRealPorFrecuencia.get(sr);
+  // Interpolación sinc con ventana Hann; evita alias al reducir frecuencia y
+  // mantiene sincronía temporal y respuesta de fase entre ambos canales.
+  const ratio=irReal.sampleRate/sr,n=Math.round(irReal.length/ratio);
+  const b=ctx.createBuffer(irReal.numberOfChannels,n,sr),mitad=12;
+  const fc=Math.min(1,1/ratio)*.95;
+  const src=Array.from({length:irReal.numberOfChannels},(_,ch)=>irReal.getChannelData(ch));
+  const dst=src.map((_,ch)=>b.getChannelData(ch));
+  const suma=new Float64Array(src.length);
+  for(let i=0;i<n;i++){
+    const pos=i*ratio,j0=Math.floor(pos);suma.fill(0);let peso=0;
+    for(let j=j0-mitad+1;j<=j0+mitad;j++){
+      const d=pos-j;if(Math.abs(d)>=mitad)continue;
+      const sinc=Math.abs(d)<1e-10?fc:Math.sin(Math.PI*fc*d)/(Math.PI*d);
+      const w=sinc*(.5+.5*Math.cos(Math.PI*d/mitad));peso+=w;
+      if(j>=0&&j<irReal.length)for(let ch=0;ch<src.length;ch++)suma[ch]+=src[ch][j]*w;
+    }
+    for(let ch=0;ch<src.length;ch++)dst[ch][i]=peso?suma[ch]/peso:0;
+  }
+  irRealPorFrecuencia.set(sr,b);return b;
+}
+export function estadoMuelle(){return irReal?{real:true,...INFO_MUELLE}:{real:false,nombre:'Muelle sintético de reserva'};}
 export function crearMuelle(ctx,destino,opciones={}){
   const entrada=ctx.createGain(), hp=filtro(ctx,'highpass',160), lp=filtro(ctx,'lowpass',hzSeguro(ctx,6500));
   const convolver=ctx.createConvolver(), retorno=ctx.createGain();
-  convolver.normalize=true; convolver.buffer=impulsoMuelle(ctx,opciones.duracion??1.8);
+  const real=opciones.sintetico===true||opciones.duracion!=null?null:muelleReal(ctx);
+  convolver.normalize=true;convolver.buffer=real??impulsoMuelle(ctx,opciones.duracion??1.8);
   retorno.gain.value=dbAGanancia(opciones.retorno??-15);
   entrada.connect(hp); hp.connect(lp); lp.connect(convolver); convolver.connect(retorno); retorno.connect(destino);
-  return {entrada, medidor: opciones.crearMedidor?.(retorno)??(()=>({pico:-100,rms:-100})),
+  return {entrada, origen:real?{real:true,...INFO_MUELLE}:{real:false,nombre:'Muelle sintético de reserva'},
+    medidor: opciones.crearMedidor?.(retorno)??(()=>({pico:-100,rms:-100})),
     setRetorno(dB,t){suavizar(retorno.gain,dbAGanancia(dB),tiempoAudio(ctx,t));},
     setFiltro(hz,t){suavizar(lp.frequency,hzSeguro(ctx,hz),tiempoAudio(ctx,t),.012);},
     duracionCola(){return convolver.buffer.duration+.1;},
@@ -122,9 +190,15 @@ export function crearMuelle(ctx,destino,opciones={}){
   };
 }
 
-// Envolventes temporales aditivas, independientes de los envíos normales del canal.
+// Envíos de interpretación independientes del valor permanente del proyecto.
+export function abrirEnvio(mezcla,i,tipo,nivel,t,origen){return mezcla.abrirEnvio(i,tipo,nivel,t,origen);}
+export function cerrarEnvio(mezcla,i,tipo,t,origen){return mezcla.cerrarEnvio(i,tipo,t,origen);}
+export function ajustarEnvioAbierto(mezcla,i,tipo,nivel,t,origen){return mezcla.ajustarEnvioAbierto(i,tipo,nivel,t,origen);}
+export function cerrarTodosLosEnvios(mezcla,t){return mezcla.cerrarTodosLosEnvios(t);}
+// Ventanas de duración fija compatibles con proyectos y actuaciones programadas.
 export function lanzarEco(mezcla,i,t,duracion=.25,nivel=1){return mezcla.lanzarEnvio(i,'eco',t,duracion,nivel);}
 export function lanzarReverb(mezcla,i,t,duracion=.25,nivel=1){return mezcla.lanzarEnvio(i,'rev',t,duracion,nivel);}
 export function filtroMaster(mezcla,tipo,hz,t){return mezcla.setFiltroMaster(tipo,hz,t);}
 export function drop(mezcla,i,t,duracion){return mezcla.drop(i,t,duracion);}
+
 
