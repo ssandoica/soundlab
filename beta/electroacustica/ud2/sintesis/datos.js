@@ -92,7 +92,7 @@ export function instrumentoMuestra(banco, nombre, env, nota) {
 }
 // Envolvente "abierta": no cambia la grabación mientras se mantiene la nota.
 export const ENV_ABIERTA = {a: 2, h: 0, hold: false, d: 10, s: 100, r: 60};
-const NOTA_REAL = {piano: 60, violin: 67, rhodes: 60, contrabajo: 36};
+const NOTA_REAL = {piano: 60, violin: 67, rhodes: 60, contrabajo: 36, 'bajo-electrico': 33};
 const NOMBRE_REAL = {caja: 'Golpe de caja', piano: 'Nota de piano', violin: 'Cuerda frotada con arco'};
 // Todas las grabaciones, con su envolvente propia abierta (no cambia la grabación mientras se mantiene la nota)
 export const REALES = Object.entries(BANCOS).map(([id, b]) => instrumentoMuestra(id, NOMBRE_REAL[id] || b.nombre,
