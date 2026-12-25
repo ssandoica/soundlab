@@ -4,6 +4,7 @@ import * as D from './datos.js';
 import {enviarInstrumento} from './proyecto.js';
 import {BANCOS, cargarBanco, duracionOriginal, bancoListo, siguienteMuestra} from './muestras.js';
 import {crearTeclado, nombreNota} from './teclado.js';
+import {unirMidi} from './midi.js';
 import {$, $$, esc, num, hz, tiempo, lienzo, aviso, debounce, pestanas} from './ui.js';
 
 const ICONO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
@@ -66,7 +67,7 @@ ${pestanas('envolvente')}
    <p class="sn-note">Cada casilla guarda el sonido, su envolvente y la pulsación.</p>
   </div>
  </div>
- <div class="sn-kbbar"><span class="sn-kbt">Teclado</span><button class="sn-btn sm" id="enKbB" aria-label="Bajar octava del teclado">−</button><span id="enKbO" class="sn-u"></span><button class="sn-btn sm" id="enKbS" aria-label="Subir octava del teclado">+</button><span class="sn-note">Mantén la tecla para oír el sostenimiento. También con Z S X D C… y Q 2 W 3 E…</span></div>
+ <div class="sn-kbbar" id="enKbBar"><span class="sn-kbt">Teclado</span><button class="sn-btn sm" id="enKbB" aria-label="Bajar octava del teclado">−</button><span id="enKbO" class="sn-u"></span><button class="sn-btn sm" id="enKbS" aria-label="Subir octava del teclado">+</button><span class="sn-note">Mantén la tecla para oír el sostenimiento. También con las teclas del ordenador: cada tecla lleva su letra.</span></div>
  <div id="enKb"></div>
 </div>
 
@@ -258,8 +259,8 @@ export function crearEnvolvente(raiz) {
     const paso = () => { if (!R.isConnected) return; if (dib.visible) dib.repintar(); if (vozMarcada()) st.raf = requestAnimationFrame(paso); else dib.repintar(); };
     st.raf = requestAnimationFrame(paso);
   }
-  function lanzar(ins, f, dur, muestra) {
-    M.activar(); const v = M.tocar(ins, f, {dur, muestra});
+  function lanzar(ins, f, dur, muestra, vel = 1) {
+    M.activar(); const v = M.tocar(ins, f, {dur, muestra, vel});
     if (!v) { aviso(R, 'Cargando la grabación, vuelve a pulsar en un momento.'); return null; }
     animar(); return v;
   }
@@ -281,12 +282,13 @@ export function crearEnvolvente(raiz) {
   });
 
   const kb = crearTeclado(q('#enKb'), {octava: 3,
-    onNota: m => { const v = lanzar(instrActual(), M.hzDeMidi(m), null, st.muestraId); if (v) st.teclas.set(m, v); },
+    onNota: (m, vel) => { const v = lanzar(instrActual(), M.hzDeMidi(m), null, st.muestraId, vel); if (v) st.teclas.set(m, v); },
     onSuelta: m => { const v = st.teclas.get(m); if (v) v.soltar(); }});
   const pintarOct = () => { q('#enKbO').textContent = 'Do' + kb.octava + ' – Do' + (kb.octava + 2); };
   q('#enKbB').addEventListener('click', () => { kb.setOctava(kb.octava - 1); pintarOct(); });
   q('#enKbS').addEventListener('click', () => { kb.setOctava(kb.octava + 1); pintarOct(); });
   pintarOct();
+  const midi = unirMidi(q('#enKbBar'), kb, {activar: M.activar});
   q('#enVol').value = Math.round(M.volumen() * 100); q('#enVolV').textContent = q('#enVol').value + ' %';
   q('#enVol').addEventListener('input', e => { M.setVolumen(+e.target.value / 100); q('#enVolV').textContent = e.target.value + ' %'; });
 
@@ -323,6 +325,6 @@ export function crearEnvolvente(raiz) {
   const onVis = () => { if (document.hidden) parar(); };
   document.addEventListener('visibilitychange', onVis);
   return {parar, desmontar() {
-    parar(); kb.destruir(); M.silenciarTodo(); cancelAnimationFrame(st.raf); render.cancel(); dib.destruir(); document.removeEventListener('visibilitychange', onVis);
+    parar(); midi.destruir(); kb.destruir(); M.silenciarTodo(); cancelAnimationFrame(st.raf); render.cancel(); dib.destruir(); document.removeEventListener('visibilitychange', onVis);
   }};
 }

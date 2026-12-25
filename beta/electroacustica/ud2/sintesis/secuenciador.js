@@ -50,6 +50,19 @@ export function programarNota(ctx, mezcla, poli, proyecto, i, n, t, vuelta = 0) 
   return voz;
 }
 
+/* Nota tocada a mano sobre una pista, por su canal de la mesa. Las de golpes suenan enteras; las
+   melódicas se mantienen hasta voz.soltar(). golpe: cuenta para alternar grabaciones. */
+export function tocarEnVivo(mezcla, proyecto, i, m, vel, golpe = 0) {
+  const c = M.contexto(), pista = proyecto.pistas[i], t = c.currentTime + 0.003;
+  if (pista.tipo === 'percusion') return programarNota(c, mezcla, null, proyecto, i, {p: 0, l: 1, m: null, vel}, t, golpe);
+  const nodo = mezcla.nodoEvento(i, {}, Infinity);
+  const voz = M.tocar(pista.instr, M.hzDeMidi(m), {t0: t, vel, muestra: muestraNota(pista, {p: 0}, golpe), destino: nodo, alCambiarFin: fin => mezcla.finalizarEvento(nodo, fin)});
+  // una grabación acaba sola aunque no se suelte la tecla
+  const fin = !voz ? c.currentTime : pista.instr.tipo === 'muestra' ? t + duracionDisparo(pista.instr, M.hzDeMidi(m), voz.muestra) + 0.05 : Infinity;
+  mezcla.finalizarEvento(nodo, fin);
+  return voz;
+}
+
 export function crearSecuenciador({proyecto, mezcla, alCambiar}) {
   const st = {corriendo: false, gen: 0, paso: 0, vuelta: 0, tPaso: 0, timer: 0, cola: [], voces: [], desde: 0};
   const total = () => proyecto().compases * PASOS;
