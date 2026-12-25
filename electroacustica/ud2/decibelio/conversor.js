@@ -13,7 +13,7 @@ const MARCAS = {
   dbv: [[-10, 'Nivel doméstico'], [0, '1 V'], [1.8, '+4 dBu']],
   dbm: [[0, '1 mW'], [30, '1 W']],
   dbw: [[-30, '1 mW'], [0, '1 W'], [20, '100 W']],
-  dbfs: [[-60, ''], [-18, 'Alineación EBU (0 dBu)'], [-6, 'Mitad de tensión'], [0, 'Techo: recorte']]
+  dbfs: [[-60, ''], [-18, 'Alineación EBU (0 dBu)'], [-6, 'Mitad de tensión'], [0, 'Techo de la escala']]
 };
 const RANGO = {spl: [-10, 140], sil: [-10, 140], swl: [-10, 150], dbu: [-40, 26], dbv: [-40, 24], dbm: [-40, 50], dbw: [-60, 30], dbfs: [-66, 3]};
 const POR_DEFECTO = {spl: 0.2, sil: 1e-5, swl: 0.01, dbu: 1.228, dbv: 0.316, dbm: 0.001, dbw: 100, dbfs: 0.125};
@@ -137,19 +137,21 @@ ${cabecera(1, 'El decibelio', 'Un decibelio siempre compara dos valores. Aquí p
   function pintarNivel(desde) {
     const r = F.REFS[st.nv];
     marcarSeg(q('#nvUnidades'), st.nv);
-    q('#nvInfo').innerHTML = `<b>${r.nombre}</b> · ${r.mide}. Referencia: ${r.refTxt}. <b>Factor ${r.factor}</b> (${r.factor === 10 ? 'es potencia' : st.nv === 'dbfs' ? 'se trata como una tensión' : 'presión o tensión'}). Lo verás en: ${r.donde.toLowerCase()}.`;
+    q('#nvInfo').innerHTML = `<b>${r.nombre}</b> · ${r.mide}. Referencia: ${r.refTxt}. <b>Factor ${r.factor}</b> (${r.factor === 10 ? 'es potencia' : st.nv === 'dbfs' ? 'amplitud relativa a la escala completa' : 'presión o tensión'}). Lo verás en: ${r.donde.toLowerCase()}.`;
     q('#nvValT').textContent = st.nv === 'dbfs' ? 'Valor (1 = escala completa)' : 'Valor';
     q('#nvValU').textContent = st.nv === 'dbfs' ? '× FS' : r.unidad; q('#nvLvlU').textContent = r.nombre;
     const L = F.nivel(st.nv, st.nvVal);
     if (desde !== 'val') q('#nvVal').value = isFinite(st.nvVal) ? mag(st.nvVal, 4) : '';
-    if (desde !== 'lvl') q('#nvLvl').value = isFinite(L) ? num(L) : '';
+    if (desde !== 'lvl') q('#nvLvl').value = isFinite(L) || L === -Infinity ? num(L) : '';
     const v = st.nvVal, refS = mag(r.ref), pasos = [];
     if (isFinite(L)) {
       pasos.push(`Fórmula: ${r.nombre} = ${r.factor} · log (${st.nv === 'dbfs' ? 'valor / escala completa' : 'X / ' + refS + ' ' + r.unidad})`);
       pasos.push(`Sustituimos: ${r.factor} · log (${mag(v)} / ${refS}) = ${r.factor} · log ${mag(v / r.ref)} = ${r.factor} × ${num(Math.log10(v / r.ref), 3)}`);
       pasos.push(`Resultado: ${signo(L)} ${r.nombre}`);
       pasos.push(`Vuelta: X = ${refS} · 10^(${num(L)} / ${r.factor}) = ${mag(v)} ${st.nv === 'dbfs' ? '× FS' : r.unidad}`);
-      if (st.nv === 'dbfs' && L > 0) pasos.push('Por encima de 0 dBFS no hay nada: esa señal se recortaría.');
+      if (st.nv === 'dbfs' && L > 0) pasos.push('Por encima de 0 dBFS no hay nada: lo que intenta pasar del techo se recorta.');
+    }
+    if (L === -Infinity) { pasos.length = 0; pasos.push('Un valor de cero da −∞ dB: no hay nada que comparar con la referencia.');
     }
     q('#nvPasos').innerHTML = pasos.map(p => `<li>${esc(p)}</li>`).join('');
     escala.repintar();
@@ -187,7 +189,7 @@ ${cabecera(1, 'El decibelio', 'Un decibelio siempre compara dos valores. Aquí p
     let html = '';
     const nDe = F.REFS[de].nombre, nA = F.REFS[a].nombre, L = st.cbL;
     if (de === a) html = 'Es la misma unidad.';
-    else if (p === 'dbu-dbv') { const r = de === 'dbu' ? L + F.DBU_A_DBV : L - F.DBU_A_DBV; html = `${signo(L)} ${nDe} = <b>${signo(r)} ${nA}</b>. Las dos son tensiones con referencia fija: la diferencia siempre es la misma, ${num(-F.DBU_A_DBV)} dB (los apuntes redondean a 2,2).`; }
+    else if (p === 'dbu-dbv') { const r = de === 'dbu' ? L + F.DBU_A_DBV : L - F.DBU_A_DBV; html = `${signo(L)} ${nDe} = <b>${signo(r)} ${nA}</b>. Las dos son tensiones con referencia fija: la diferencia siempre es la misma, ${num(-F.DBU_A_DBV)} dB (para el cálculo de cabeza, 2,2).`; }
     else if (p === 'dbm-dbw') { const r = de === 'dbw' ? L + 30 : L - 30; html = `${signo(L)} ${nDe} = <b>${signo(r)} ${nA}</b>. Las dos son potencias: 1 W son 1.000 mW, y ×1.000 en potencia son 30 dB.`; }
     else if (p === 'dbm-dbu') {
       ex.hidden = false; q('#cbExtraT').textContent = 'Impedancia'; q('#cbExtraU').textContent = 'Ω'; if (!q('#cbExtraV').value) q('#cbExtraV').value = '600';
