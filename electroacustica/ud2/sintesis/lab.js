@@ -4,8 +4,11 @@ import {crearTimbre} from './timbre.js';
 import {crearEnvolvente} from './envolvente.js';
 import {silenciarTodo} from './motor.js';
 import {crearStudio} from './studio.js';
+import {crearDub} from './dub-directo.js';
+import {cerrar as cerrarSesion} from './sesion.js';
 
-let actual = null, estilos = null;
+let actual = null, estilos = null, tipoActual = null;
+const MUSICA = ['studio', 'dub'];   // comparten la sesión: pasar de una a otra no corta la música
 function cargarEstilos() {
   if (estilos) return estilos;
   const css = new URL('./sintesis.css', import.meta.url).href;
@@ -15,10 +18,11 @@ function cargarEstilos() {
   return (estilos = new Promise(ok => { l.onload = ok; l.onerror = ok; }));
 }
 export async function montar(tipo, raiz) {
-  desmontar();
+  if (actual) desmontar(tipo);
   await cargarEstilos();
   if (!raiz.isConnected) return null;
-  actual = tipo === 'envolvente' ? crearEnvolvente(raiz) : tipo === 'studio' ? crearStudio(raiz) : crearTimbre(raiz);
+  actual = tipo === 'envolvente' ? crearEnvolvente(raiz) : tipo === 'studio' ? crearStudio(raiz) : tipo === 'dub' ? crearDub(raiz) : crearTimbre(raiz);
+  tipoActual = tipo;
   const sec = raiz.querySelector('.sn-lab');
   if (sec) {                 // parada general siempre visible
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sn-panic'; b.innerHTML = '<i></i>Parar todo';
@@ -27,4 +31,9 @@ export async function montar(tipo, raiz) {
   }
   return actual;
 }
-export function desmontar() { if (actual) { actual.desmontar(); actual = null; } silenciarTodo(); }
+export function desmontar(siguiente) {
+  const seguir = MUSICA.includes(tipoActual) && MUSICA.includes(siguiente);
+  if (actual) { actual.desmontar(); actual = null; }
+  if (!seguir) { cerrarSesion(); silenciarTodo(); }
+  tipoActual = null;
+}

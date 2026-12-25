@@ -17,3 +17,23 @@ Todas las muestras se han recortado (silencio inicial y duración), pasado a mon
 - Archivos usados: `Percussion/Snare2-HitNS_v1_rr1_Sum.wav` (golpe1), `Snare2-HitNS_v3_rr1_Sum.wav` (golpe2), `Snare2-HitNS_v5_rr1_Sum.wav` (golpe3), `Snare2-HitNS_v5_rr2_Sum.wav` (golpe4).
 
 Licencias comprobadas el 18/12/2026 en los archivos LICENSE de cada repositorio (CC BY 3.0 en Salamander, CC0 1.0 en VSCO 2 CE).
+
+## Batería (`bateria/`)
+- Origen: Gogodze Phu Vol II, de Karoryfer Samples (Karoryfer Lecolds, 2018). https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-ii
+- Licencia: CC0 1.0 (archivo LICENSE del repositorio). El readme indica uso libre comercial y no comercial.
+- Micrófono frontal (`Samples/front_mic`). Bombo `ks_vl5`, caja `sc_vl5`, aro (baqueta cruzada) `ss_vl3`, charles cerrado `hc_vl3`, abierto `ho_vl3`, pie `hf_vl2`, toms `th_vl4`, `tm_vl4`, `tl_vl4`; todos los golpes alternativos (rr1-rr4) de esa intensidad.
+- Cada pieza se normaliza con una ganancia común a sus golpes (pico −3 dBFS); el charles abierto se recorta a 2,5 s.
+
+## Percusión (`percusion/`)
+- Origen: Versilian Community Sample Library (VCSL), Versilian Studios. https://github.com/sgossner/VCSL · Licencia CC0 1.0.
+- Shaker: `Shaker, Small/Mid_ShakerHighFaster_{Down,Up}_rr{1,2}`. Claves: `Claves1_Hit_v{2,3}_rr1_Mid`. Cencerro: `Cowbell1_Hit_v3_rr1_Mid`, `Cowbell1_Normal_v3_rr1_Mid`. Pandereta: `Tamb1_Hit_v{1,2}_rr1_Mid`.
+
+## Piano eléctrico Rhodes (`rhodes/`)
+- Origen: jRhodes3d, Rhodes Mark I Stage 73 de 1977 grabado por Jeffrey Learman. https://github.com/sfzinstruments/jlearman.jRhodes3d
+- Licencia de las muestras: CC BY 4.0 (hay que citar al autor; este archivo y la interfaz lo citan). Versión mono, capa 3 (notas E2-F4) y capa 4 (B4, E5, A5). Recortadas a 4 s con fundido.
+
+## Contrabajo (`contrabajo/`)
+- Origen: contrabajo Otto Rubner de 1958, tocado y mapeado por D. Smolken. https://github.com/sfzinstruments/dsmolken.double-bass · Licencia CC0 1.0.
+- Pizzicato, intensidad media (`pizz_*_ma`): C1, Eb1, G1, Bb1, D2, F2, A2, C3, E3, G3. Afinación comprobada en G1 (49 Hz) y A2 (110 Hz). Recortadas a 3 s.
+
+Licencias de esta ampliación comprobadas el 18/12/2026 en los archivos LICENSE de cada repositorio.

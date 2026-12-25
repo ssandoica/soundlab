@@ -69,7 +69,7 @@ export const debounce = (f, ms) => { let h; const g = (...a) => { clearTimeout(h
 
 // Navegación entre las tres tarjetas del laboratorio
 export function pestanas(activa) {
-  const t = [['timbre', '01', 'Timbre y armónicos'], ['envolvente', '02', 'Envolvente y ADSR'], ['studio', '03', 'SoundLab Studio']];
+  const t = [['timbre', '01', 'Timbre y armónicos'], ['envolvente', '02', 'Envolvente y ADSR'], ['studio', '03', 'Studio · Composición'], ['dub', '04', 'Dub en directo']];
   return '<nav class="sn-tabs" aria-label="Tarjetas del laboratorio">' + t.map(([id, n, nom]) =>
     `<a href="#${id}"${id === activa ? ' aria-current="page"' : ''}><b>${n}</b>${nom}</a>`).join('') + '</nav>';
 }
