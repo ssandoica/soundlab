@@ -1,6 +1,6 @@
 # Créditos y licencias de las grabaciones · Síntesis (UD2)
 
-Todas las muestras se han recortado (silencio inicial y duración), pasado a mono, normalizado por pico a −3 dBFS y codificado en MP3 a 112-128 kbit/s. No se ha aplicado compresión de dinámica, para conservar su envolvente natural.
+Las muestras instrumentales (no las respuestas impulsionales) se han recortado (silencio inicial y duración), pasado a mono, normalizado por pico a −3 dBFS y codificado en MP3 a 112-128 kbit/s. No se ha aplicado compresión de dinámica, para conservar su envolvente natural.
 
 ## Piano (`piano/`)
 - Origen: Salamander Grand Piano V3, de Alexander Holm. Versión SFZ de sfzinstruments: https://github.com/sfzinstruments/SalamanderGrandPiano (archivo original: https://archive.org/details/SalamanderGrandPianoV3).
@@ -37,3 +37,16 @@ Licencias comprobadas el 18/12/2026 en los archivos LICENSE de cada repositorio 
 - Pizzicato, intensidad media (`pizz_*_ma`): C1, Eb1, G1, Bb1, D2, F2, A2, C3, E3, G3. Afinación comprobada en G1 (49 Hz) y A2 (110 Hz). Recortadas a 3 s.
 
 Licencias de esta ampliación comprobadas el 18/12/2026 en los archivos LICENSE de cada repositorio.
+
+
+## Muelle físico (`muelle/akg-bx20e1-01.flac`)
+- Origen: `BX20E1 01.wav`, de Hopkins IR Library (2012), grabación de la unidad analógica de muelles AKG BX20E1, por recordinghopkins / Hopkins Media Services. Descarga del paquete original: https://hopkinsmedia.services/ir
+- Ficha de la misma captura (4,821 s, estéreo, 48 kHz, 24 bits): https://freesound.org/people/recordinghopkins/sounds/175301/
+- Licencia: Creative Commons Reconocimiento 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ . Comprobada el 25/12/2026 en la web del autor y en la ficha de Freesound.
+- Conversión WAV a FLAC sin pérdidas, sin recortar, normalizar, mezclar a mono ni comprimir la dinámica. Se conserva la respuesta estéreo original. El DSP adapta la frecuencia de muestreo al contexto cuando es necesario.
+- Si el archivo no se puede cargar o decodificar, se utiliza una respuesta impulsional sintética original, no una grabación de muelles físicos.
+
+## Sirena acústica (`percusion/sirena/`)
+- Origen: Versilian Community Sample Library (VCSL), Versilian Studios, `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-002.wav` y `Main_SirenWhistle-005.wav` (g1 y g2). https://github.com/sgossner/VCSL
+- Licencia: CC0 1.0, comprobada en https://github.com/sgossner/VCSL/blob/master/LICENSE el 25/12/2026.
+- Conversión a mono, 44,1 kHz, ganancia común de +22,62 dB y MP3 a 128 kbit/s. No se ha modificado la duración ni aplicado compresión de dinámica. Grabación alternativa preparada para el catálogo; la sirena electrónica del motor permanece como instrumento distinto.
