@@ -5,10 +5,12 @@
 import * as M from './motor.js';
 import * as D from './datos.js';
 import * as P from './proyecto.js';
-import {programarNota, duracionPaso, renderizarProyecto, wav, dbDsp} from './secuenciador.js';
+import {programarNota, tocarEnVivo, duracionPaso, renderizarProyecto, wav, dbDsp} from './secuenciador.js';
 import {crearMezclador} from './studio-audio.js';
 import {sesion, escuchar} from './sesion.js';
-import {nombreNota} from './teclado.js';
+import {crearTeclado, nombreNota} from './teclado.js';
+import {unirMidi} from './midi.js';
+import {bancoListo, cargarBanco} from './muestras.js';
 import {$, $$, esc, num, lienzo, fader, segmento, marcarSeg, aviso, pestanas} from './ui.js';
 
 export const COLORES = ['#ff8a5c', '#ffd166', '#9fe870', '#36e2e8', '#7b8cff', '#d98cff'];
@@ -69,6 +71,8 @@ ${pestanas('studio')}
   <div class="st-gridw"><div class="st-grid" id="stGrid"></div></div>
   <div class="st-roll st-only-mel"><canvas id="stRoll" role="img" aria-label="Piano roll: clic para poner o quitar notas; arrastra el borde derecho para alargarlas"></canvas></div>
   <p class="sn-note" id="stHint"></p>
+  <div class="sn-kbbar" id="stKbBar"><span class="sn-kbt">Tocar</span><span class="sn-u" id="stKbP"></span><button class="sn-btn sm" id="stKbB" aria-label="Bajar octava del teclado">−</button><span id="stKbO" class="sn-u"></span><button class="sn-btn sm" id="stKbS" aria-label="Subir octava del teclado">+</button><span class="sn-note" id="stKbN"></span></div>
+  <div id="stKb"></div>
   <details class="sn-adv st-avz"><summary>Avanzado: mandar un golpe concreto al eco o al muelle</summary>
    <div class="sn-row"><div class="sn-seg sm" id="stTool2" role="group" aria-label="Envío por golpe"><button data-v="eco">Eco a un golpe</button><button data-v="rev">Muelle a un golpe</button></div>
    <span class="sn-note">Elige una y haz clic en un golpe o nota ya puesto. Se marca con un cuadradito (naranja: eco; violeta: muelle). Solo ese golpe va al efecto.</span></div>
@@ -277,6 +281,28 @@ export function crearStudio(raiz) {
     const ahora = x.notas.find(m => m.p === p); if (ahora && !S.seq.corriendo) oir(i, ahora);
   });
 
+  // ---------- tocar la pista elegida (ratón, teclas del ordenador o MIDI); no escribe notas ----------
+  const vivas = new Map(); let golpe = 0;
+  const kb = crearTeclado(q('#stKb'), {octava: 3,
+    onNota: (m, vel) => {
+      M.activar(); const x = S.p.pistas[st.sel], ins = x.instr;
+      if (ins.tipo === 'muestra' && !bancoListo(ins.banco)) { cargarBanco(ins.banco).catch(() => {}); aviso(R, 'Cargando la grabación, vuelve a pulsar en un momento.'); return; }
+      const v = tocarEnVivo(S.mezcla(), S.p, st.sel, m, vel, golpe++); if (v) vivas.set(m, v);
+    },
+    onSuelta: m => { const v = vivas.get(m); if (v) v.soltar(); vivas.delete(m); }});   // un golpe ya tiene su final: soltar no lo corta
+  const pintarKb = () => { q('#stKbO').textContent = 'Do' + kb.octava + ' – Do' + (kb.octava + kb.octavas); };
+  const octavaKb = o => { kb.setOctava(o); pintarKb(); };
+  q('#stKbB').addEventListener('click', () => octavaKb(kb.octava - 1)); q('#stKbS').addEventListener('click', () => octavaKb(kb.octava + 1));
+  const midi = unirMidi(q('#stKbBar'), kb, {activar: M.activar});
+  let pistaKb = null;
+  function pintarTocar() {
+    const x = S.p.pistas[st.sel], clave = st.sel + x.tipo;
+    q('#stKbP').textContent = x.nombre;
+    q('#stKbN').textContent = x.tipo === 'percusion' ? 'Cualquier tecla da el golpe de esta pista.' : 'Con las teclas del ordenador: cada tecla lleva su letra. Suena, pero no se graba en el compás.';
+    if (x.instr.tipo === 'muestra' && !bancoListo(x.instr.banco)) cargarBanco(x.instr.banco).catch(() => {});
+    if (clave !== pistaKb) { pistaKb = clave; octavaKb(x.tipo === 'melodica' ? Math.round(st.base / 12) - 1 : kb.octava); }
+  }
+
   // piano roll
   const FILAS = 24, TECLA = 46;
   function ajustarOctava(p = S.p) {
@@ -353,7 +379,7 @@ export function crearStudio(raiz) {
     $$(R, '.st-only-mel').forEach(el => { el.hidden = perc; });
     q('#stEsc').checked = S.p.escala.on; q('#stTon').value = S.p.escala.tonica; q('#stEscT').value = S.p.escala.tipo;
     marcarSeg(q('#stVista'), String(st.vista));
-    pintarEditorTitulo(); pintarOct(); pintarRejilla(); roll.repintar(); pintarHint();
+    pintarEditorTitulo(); pintarOct(); pintarRejilla(); roll.repintar(); pintarHint(); pintarTocar();
   }
   function pintarSeleccion() { $$(R, '.st-head').forEach(h => h.classList.toggle('sel', +h.dataset.i === st.sel)); pintarEditor(); dibTl.repintar(); }
 
@@ -439,11 +465,11 @@ export function crearStudio(raiz) {
     setTimeout(() => aviso(R, '«' + enviado.nombre + '» está ahora en la pista ' + (i + 1) + ' (' + S.p.pistas[i].nombre + '). Puedes cambiarlo en su selector.'), 300);
   }
   ajustarOctava(); pintarTodo(); bucle();
-  const onVis = () => { if (document.hidden && S.seq.corriendo) S.seq.pausar(); };
+  const onVis = () => { if (document.hidden) kb.soltarTodo(); if (document.hidden && S.seq.corriendo) S.seq.pausar(); };
   document.addEventListener('visibilitychange', onVis);
 
   return {
-    parar() { S.parar(); },
-    desmontar() { cancelAnimationFrame(st.raf); quitar(); roTl.disconnect(); window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); roll.destruir(); dibTl.destruir(); }
+    parar() { kb.soltarTodo(); S.parar(); },
+    desmontar() { midi.destruir(); kb.destruir(); cancelAnimationFrame(st.raf); quitar(); roTl.disconnect(); window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); roll.destruir(); dibTl.destruir(); }
   };
 }

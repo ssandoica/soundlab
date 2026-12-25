@@ -104,9 +104,13 @@
 .sn-lab .sn-kb .n{width:0;z-index:2;overflow:visible}
 .sn-lab .sn-kb .n::before{content:'';position:absolute;top:0;left:50%;width:min(28px,4.2vw);height:62%;transform:translateX(-50%);border-radius:0 0 4px 4px;background:linear-gradient(#2a3242,#0d1118);box-shadow:inset 0 -3px 0 #000,0 2px 4px #0008}
 .sn-lab .sn-kb .n span,.sn-lab .sn-kb .n kbd{position:absolute;left:50%;transform:translateX(-50%);z-index:3}
-.sn-lab .sn-kb .n kbd{top:calc(62% - 18px);color:#8ea0b8}
+.sn-lab .sn-kb .n kbd{top:calc(62% - 20px);color:#c3cede}
 .sn-lab .sn-kb .b span{margin-bottom:2px;color:#36475e}
-.sn-lab .sn-kb kbd{font:600 9px var(--mono);margin-bottom:6px;opacity:.75}
+.sn-lab .sn-kb kbd{font:700 12px var(--mono);margin-bottom:6px}
+.sn-lab .sn-midi{display:inline-flex;align-items:center;gap:7px}
+.sn-lab .sn-midi i{width:8px;height:8px;border-radius:50%;background:#4a5a70}
+.sn-lab .sn-midi.on{border-color:var(--electro)}.sn-lab .sn-midi.on i{background:#9fe870}
+.sn-lab .sn-midi-i:empty{display:none}
 .sn-lab .sn-kb .b.on{background:linear-gradient(#b9f6f8,#36e2e8);box-shadow:inset 0 -2px 0 #1a8f95,0 0 14px #36e2e866}
 .sn-lab .sn-kb .n.on::before{background:linear-gradient(#36e2e8,#1a8f95);box-shadow:0 0 14px #36e2e888}
 /* mis instrumentos */

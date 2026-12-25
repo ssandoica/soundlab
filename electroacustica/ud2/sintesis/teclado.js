@@ -1,5 +1,6 @@
 /* SoundLab · UD2 · Síntesis · teclado musical en pantalla y en el teclado del ordenador (Claude).
-   crearTeclado(contenedor, {octava, onNota(midi), onSuelta(midi)}) → {setOctava, destruir, soltarTodo} */
+   crearTeclado(contenedor, {octava, onNota(midi, fuerza), onSuelta(midi)}) → {setOctava, destruir, soltarTodo,
+   pulsarMidi, soltarNotaMidi, soltarMidi}. La fuerza va de 0 a 1 (1 con ratón o teclado del ordenador). */
 const NOMBRES = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
 export const nombreNota = m => NOMBRES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 // Fila inferior: octava base; fila superior: la siguiente (como en muchos programas de música).
@@ -22,7 +23,7 @@ export function crearTeclado(cont, op) {
     el.innerHTML = h;
   }
   const marcar = (m, on) => { const b = el.querySelector(`[data-m="${m}"]`); if (b) b.classList.toggle('on', on); };
-  function pulsar(m, origen) { if (pulsadas.has(m)) return; pulsadas.set(m, origen); marcar(m, true); op.onNota(m); }
+  function pulsar(m, origen, vel = 1) { if (pulsadas.has(m)) return; pulsadas.set(m, origen); marcar(m, true); op.onNota(m, vel); }
   function soltar(m) { if (!pulsadas.has(m)) return; pulsadas.delete(m); marcar(m, false); op.onSuelta && op.onSuelta(m); }
   let puntero = null;
   el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.preventDefault(); el.setPointerCapture(e.pointerId); puntero = +b.dataset.m; pulsar(puntero, 'p'); });
@@ -40,6 +41,11 @@ export function crearTeclado(cont, op) {
   }
   function ku(e) { const k = e.key.toLowerCase(); for (const [m, o] of pulsadas) if (o === 'k' + k) soltar(m); }
   const blur = () => { for (const m of [...pulsadas.keys()]) soltar(m); };
+  // Tras elegir con el ratón en un desplegable, las letras vuelven al teclado musical (con teclado no se toca el foco)
+  let conRaton = false;
+  const raton = e => { conRaton = e.type === 'pointerdown'; };
+  const elegido = e => { if (conRaton && e.target.tagName === 'SELECT') e.target.blur(); };
+  window.addEventListener('pointerdown', raton, true); window.addEventListener('keydown', raton, true); document.addEventListener('change', elegido);
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
   let ancho = cont.clientWidth; const ro = new ResizeObserver(() => { if ((cont.clientWidth < 560) !== (ancho < 560)) { ancho = cont.clientWidth; pintar(); } }); ro.observe(cont);
   pintar();
@@ -48,6 +54,9 @@ export function crearTeclado(cont, op) {
     get octava() { return octava; },
     get octavas() { return (cont.clientWidth || 800) < 560 ? 1 : 2; },
     soltarTodo: blur,
-    destruir() { ro.disconnect(); blur(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); el.remove(); }
+    pulsarMidi(m, vel) { if (pulsadas.get(m) === 'midi') soltar(m); pulsar(m, 'midi', vel); },
+    soltarNotaMidi(m) { if (pulsadas.get(m) === 'midi') soltar(m); },
+    soltarMidi() { for (const [m, o] of [...pulsadas]) if (o === 'midi') soltar(m); },
+    destruir() { ro.disconnect(); blur(); window.removeEventListener('pointerdown', raton, true); window.removeEventListener('keydown', raton, true); document.removeEventListener('change', elegido); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); el.remove(); }
   };
 }
