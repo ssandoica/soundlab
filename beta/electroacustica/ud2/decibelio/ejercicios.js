@@ -78,7 +78,7 @@ const GEN_DB = {
       return ej(c === 'dbv' ? 'De dBu a dBV' : 'dBu y dBm en una línea de 600 Ω', c === 'dbv' ? `Un nivel de ${signo(u)} dBu, ¿cuántos dBV son?` : `En una línea de 600 Ω hay ${signo(u)} dBu. ¿Cuántos dBm son?`,
         [dB('x', 'Nivel', x, c === 'dbv' ? 'dBV' : 'dBm')], c === 'dbv' ? 'dBV = dBu − 2,2' : 'Sobre 600 Ω, 0 dBm = 0,775 V = 0 dBu',
         c === 'dbv' ? `dBV = ${num(u)} − 2,2 = ${num(u - 2.2)}` : `P = V² / R = ${mag(F.valorDeNivel('dbu', u))}² / 600 → dBm ≈ dBu = ${num(x)}`,
-        c === 'dbv' ? 'La diferencia exacta es 2,21 dB; los apuntes la redondean a 2,2.' : 'Solo coinciden sobre 600 Ω. Sin conocer la impedancia, no se puede pasar de dBu (tensión) a dBm (potencia).'); }
+        c === 'dbv' ? 'La diferencia exacta es 2,21 dB; para el cálculo se redondea a 2,2.' : 'Solo coinciden sobre 600 Ω. Sin conocer la impedancia, no se puede pasar de dBu (tensión) a dBm (potencia).'); }
   ]
 };
 

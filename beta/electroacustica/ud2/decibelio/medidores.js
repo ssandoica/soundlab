@@ -19,7 +19,7 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
   <div class="db-gen">
    <div class="db-row"><button class="sn-play db-playb btn primary" id="mdPlay" aria-pressed="false">▶ Reproducir</button><button class="btn ghost" id="mdStop">■ Parar</button></div>
    <label class="db-f"><span>Señal</span></label>
-   <div class="db-seg" id="mdSen" role="group" aria-label="Señal"><button data-v="tono" aria-pressed="true">Tono 1 kHz</button><button data-v="rafagas">Ráfagas de tono</button><button data-v="bateria">Batería</button><button data-v="ruido">Ruido rosa</button></div>
+   <div class="db-seg" id="mdSen" role="group" aria-label="Señal"><button data-v="tono" aria-pressed="true">Tono 1 kHz</button><button data-v="rafagas">Ráfagas de tono</button><button data-v="bateria">Batería</button><button data-v="ruido">Ruido rosa</button><button data-v="voz">Voz</button></div>
    <div class="db-seg" id="mdRaf" role="group" aria-label="Duración de la ráfaga" hidden><button data-v="5">5 ms</button><button data-v="10" aria-pressed="true">10 ms</button><button data-v="50">50 ms</button><button data-v="300">300 ms</button></div>
    <label class="db-sl" style="grid-template-columns:1fr"><span>Nivel de entrada: <b id="mdNv"></b></span><input type="range" id="mdN" min="-20" max="24" step="1" value="4"></label>
    <p class="db-note">Es el nivel del tono. Las demás señales entran con los mismos picos que ese tono.</p>
@@ -32,12 +32,12 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
   </div>
   <div class="db-medidores">
    <div class="db-med"><h4>Vúmetro <small>media</small></h4><canvas id="mdVu" role="img" aria-label="Vúmetro"></canvas><div class="lee" id="mdVuL"></div></div>
-   <div class="db-med"><h4><span id="mdPpmT">PPM BBC</span> <small>picos</small></h4><canvas id="mdPp" role="img" aria-label="Picómetro"></canvas><div class="lee" id="mdPpL"></div></div>
-   <div class="db-med"><h4>Digital <small>pico, se retiene 2 s</small></h4><canvas id="mdFs" role="img" aria-label="Medidor digital en dBFS"></canvas><div class="lee" id="mdFsL"></div></div>
+   <div class="db-med"><h4><span id="mdPpmT">PPM BBC</span> <small>cuasipico</small></h4><canvas id="mdPp" role="img" aria-label="Picómetro"></canvas><div class="lee" id="mdPpL"></div></div>
+   <div class="db-med"><h4>Digital <small>pico de muestra</small></h4><canvas id="mdFs" role="img" aria-label="Medidor digital en dBFS"></canvas><div class="lee" id="mdFsL"></div></div>
    <div class="db-med db-osc"><h4>Osciloscopio <small>la misma señal, en voltios</small></h4><canvas id="mdOsc" role="img" aria-label="Forma de onda de la señal"></canvas></div>
   </div>
  </div>
- <table class="db-tabla"><thead><tr><th>Medidor</th><th>Marca</th><th>Su cero</th><th>En dBu</th></tr></thead><tbody id="mdTab"></tbody></table>
+ <table class="db-tabla"><thead><tr><th>Medidor</th><th>Qué mide</th><th>Marca</th><th>Su cero</th><th>En dBu</th></tr></thead><tbody id="mdTab"></tbody></table>
  <p class="db-note" id="mdNota"></p>
 </div>
 
@@ -65,7 +65,7 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
 </div>
 
 <div class="panel db-p"><div class="db-ph"><h3>Ejercicios</h3></div><div id="mdEj"></div></div>
-<details class="how"><summary>Hipótesis y límites</summary><p>Son simulaciones didácticas, no medidores certificados. El vúmetro sigue la media rectificada y está calibrado con un seno; el picómetro sigue los picos, sube muy deprisa y cae despacio; el digital mide el pico de las muestras. La señal interna se expresa en voltios y el medidor digital la traduce con la alineación elegida. La tabla de equivalencias vale para un tono estable: con batería, ráfagas o ruido cada medidor marca otra cosa por su balística, aunque la entrada sea la misma. El sonómetro de esta página no usa el micrófono del ordenador: sin una calibración acústica no se puede medir SPL real.</p></details>
+<details class="how"><summary>Hipótesis y límites</summary><p>Son simulaciones didácticas, no medidores certificados. Su balística está contrastada con la definición del vúmetro de la AES y con EBU Tech 3205 para el picómetro. El vúmetro sigue la media rectificada y está calibrado con un seno; el picómetro sigue los picos, sube muy deprisa y cae despacio; el digital mide el pico de las muestras (no el «true peak» entre muestras). 0 dBFS es el máximo de la escala digital; el indicador CLIP se enciende cuando la señal intenta pasar de ahí y se recorta. La señal interna se expresa en voltios y el medidor digital la traduce con la alineación elegida. La tabla de equivalencias vale para un tono estable: con batería, ráfagas o ruido cada medidor marca otra cosa por su balística, aunque la entrada sea la misma. El sonómetro de esta página no usa el micrófono del ordenador: sin una calibración acústica no se puede medir SPL real.</p></details>
 </section>`;
   const R = raiz.firstElementChild, q = s => $(R, s);
   const st = {sen: 'tono', raf: 10, dbu: 4, al: 'ebu', ppm: 'bbc', vol: 0.3, lect: null, sonando: false};
@@ -73,16 +73,21 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
   const HIST = 180, hist = [];
 
   // ---------- audio ----------
+  let gen = 0;
   async function arrancar() {
-    ctx = contexto(); parar(true);
-    if (!est) { est = crearEstacion(ctx); nivel = ctx.createGain(); escucha = ctx.createGain(); nivel.connect(est.entrada); nivel.connect(escucha); escucha.connect(ctx.destination); }
+    ctx = contexto(); parar(true); const mia = ++gen;
+    if (!est) { est = crearEstacion(ctx); est.setFondoEscala(vFondoEscala(st.al)); nivel = ctx.createGain(); escucha = ctx.createGain(); nivel.connect(est.entrada); nivel.connect(escucha); escucha.connect(ctx.destination); }
     escucha.gain.value = 0;
-    fuente = await crearFuente(ctx, st.sen, {ms: st.raf});
-    fuente.salida.connect(nivel); aplicarNivel(); est.reiniciar();
+    q('#mdPlay').textContent = '… Cargando';
+    let f;
+    try { f = await crearFuente(ctx, st.sen, {ms: st.raf}); } catch (e) { console.error(e); if (mia === gen) { q('#mdNota').textContent = 'No se ha podido cargar esta señal.'; pintarPlay(); } return; }
+    if (mia !== gen || !R.isConnected) { f.parar(); return; }          // se pulsó Parar u otra señal mientras se cargaba
+    fuente = f; fuente.salida.connect(nivel); aplicarNivel(); est.reiniciar();
     escucha.gain.setTargetAtTime(volumenEscucha(), ctx.currentTime, 0.03);
     st.sonando = true; pintarPlay();
   }
   function parar(silencioso) {
+    if (!silencioso) gen++;
     if (fuente) { const f = fuente; fuente = null; if (escucha) escucha.gain.setTargetAtTime(0, ctx.currentTime, 0.02); setTimeout(() => f.parar(), 120); }
     st.sonando = false; if (!silencioso) pintarPlay();
   }
@@ -95,7 +100,7 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
   segmento(q('#mdSen'), v => { st.sen = v; q('#mdRaf').hidden = v !== 'rafagas'; if (st.sonando) arrancar(); });
   segmento(q('#mdRaf'), v => { st.raf = +v; if (st.sonando) arrancar(); });
   q('#mdN').addEventListener('input', e => { st.dbu = +e.target.value; q('#mdNv').textContent = signo(st.dbu, 0) + ' dBu'; aplicarNivel(); });
-  segmento(q('#mdAl'), v => { st.al = v; });
+  segmento(q('#mdAl'), v => { st.al = v; if (est) est.setFondoEscala(vFondoEscala(v)); });
   segmento(q('#mdPpm'), v => { st.ppm = v; q('#mdPpmT').textContent = v === 'bbc' ? 'PPM BBC' : 'PPM EBU'; });
   q('#mdVol').addEventListener('input', e => { st.vol = +e.target.value; if (escucha && st.sonando) escucha.gain.setTargetAtTime(volumenEscucha(), ctx.currentTime, 0.03); });
 
@@ -161,17 +166,18 @@ ${cabecera(3, 'Medidores', 'Cada medidor tiene su escala y su cero, y unos ense�
 
   // ---------- lecturas ----------
   function tabla() {
-    const l = st.lect, vu = l ? l.vuDbu - 4 : NaN, pp = l ? l.ppmDbu : NaN, vfs = vFondoEscala(st.al), fs = l ? Math.min(0, 20 * Math.log10(Math.max(1e-9, l.picoMaxV) / vfs)) : NaN;   // el digital no pasa de 0 dBFS: recorta
+    if (!st.lect) { q('#mdVuL').innerHTML = q('#mdPpL').innerHTML = q('#mdFsL').innerHTML = '—'; }
+    const l = st.lect, vu = l ? l.vuDbu - 4 : NaN, pp = l ? l.ppmDbu : NaN, vfs = vFondoEscala(st.al), fs = l ? (l.picoMaxV > 0 ? Math.min(0, 20 * Math.log10(l.picoMaxV / vfs)) : -Infinity) : NaN;   // el digital no pasa de 0 dBFS: recorta
     const bbc = 4 + pp / 4, A = F.ALINEACIONES[st.al];
-    const fmt = (x, s = '') => isFinite(x) && x > -90 ? signo(Math.round(x * 10) / 10, 1) + s : '—';   // los medidores se leen redondeando
+    const fmt = (x, s = '') => x === -Infinity || (isFinite(x) && x <= -90) ? '−∞' + s : isFinite(x) ? signo(Math.round(x * 10) / 10, 1) + s : '—';   // −∞: no hay señal; —: sin lectura   // los medidores se leen redondeando
     q('#mdVuL').innerHTML = `${fmt(vu, ' VU')}<small>${fmt(vu + 4, ' dBu')}</small>`;
     q('#mdPpL').innerHTML = st.ppm === 'bbc' ? `${isFinite(bbc) && pp > -30 ? 'marca ' + num(Math.round(Math.max(0, bbc) * 10) / 10, 1) : '—'}<small>${fmt(pp, ' dBu')}</small>` : `${fmt(pp, ' dB')}<small>${fmt(pp, ' dBu')}</small>`;
     q('#mdFsL').innerHTML = `${fmt(fs, ' dBFS')}<small>${fmt(F.dbfsADbu(fs, st.al), ' dBu (pico de seno)')}</small>`;
     q('#mdTab').innerHTML = [
-      ['Vúmetro', fmt(vu, ' VU'), '0 VU = +4 dBu', fmt(vu + 4)],
-      [st.ppm === 'bbc' ? 'PPM británico' : 'PPM europeo', st.ppm === 'bbc' ? (pp > -30 ? 'marca ' + num(Math.round(Math.max(0, bbc) * 10) / 10, 1) : '—') : fmt(pp, ' dB'), st.ppm === 'bbc' ? 'marca 4 = 0 dBu, 4 dB por marca' : 'TEST = 0 dBu', fmt(pp)],
-      ['Digital', fmt(fs, ' dBFS'), A.txt, fmt(F.dbfsADbu(fs, st.al))],
-      ['Medidor en dBV', fmt(vu + 4 + F.DBU_A_DBV, ' dBV'), '0 dBV = 1 V · dBV = dBu − 2,2', fmt(vu + 4)]
+      ['Vúmetro', 'media rectificada', fmt(vu, ' VU'), '0 VU = +4 dBu', fmt(vu + 4)],
+      [st.ppm === 'bbc' ? 'PPM británico' : 'PPM europeo', 'cuasipico (integra 10 ms)', st.ppm === 'bbc' ? (pp > -30 ? 'marca ' + num(Math.round(Math.max(0, bbc) * 10) / 10, 1) : '—') : fmt(pp, ' dB'), st.ppm === 'bbc' ? 'marca 4 = 0 dBu, 4 dB por marca' : 'TEST = 0 dBu', fmt(pp)],
+      ['Digital', 'pico de muestra, retenido 2 s', fmt(fs, ' dBFS'), A.txt, fmt(F.dbfsADbu(fs, st.al))],
+      ['Medidor en dBV', 'media, como el vúmetro', fmt(vu + 4 + F.DBU_A_DBV, ' dBV'), '0 dBV = 1 V · dBV = dBu − 2,2', fmt(vu + 4)]
     ].map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('');
     const r = F.lecturas(st.dbu, st.al);
     q('#mdNota').textContent = st.sen === 'tono'
